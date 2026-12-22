@@ -1,6 +1,6 @@
 # Modifica PDF
 
-Editor PDF che lavora sul tuo computer, senza rete: modifica e aggiunge testo, evidenzia, trova e sostituisce, ruota, aggiunge, sposta ed elimina pagine, comprime e divide.
+Editor PDF che lavora sul tuo dispositivo, senza inviare nulla in rete: modifica e aggiunge testo, evidenzia, trova e sostituisce, ruota, aggiunge, sposta ed elimina pagine, comprime e divide.
 
 **Usalo subito nel browser: https://lb9104.github.io/modifica-pdf/**
 
