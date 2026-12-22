@@ -1,0 +1,123 @@
+{
+  "name": "modifica-pdf",
+  "productName": "Modifica PDF",
+  "version": "1.1.0",
+  "description": "Editor PDF: testo, evidenziazioni, pagine, compressione e divisione",
+  "author": "lb9104",
+  "private": true,
+  "license": "UNLICENSED",
+  "main": "electron/main.js",
+  "scripts": {
+    "vendor": "node scripts/vendor.mjs",
+    "start": "npm run vendor && electron .",
+    "test": "npm run vendor && node test/smoke.mjs",
+    "build": "npm run vendor && electron-builder --publish never",
+    "web": "npm run vendor && node scripts/web.mjs",
+    "test:web": "npm run web && node test/web.mjs"
+  },
+  "build": {
+    "appId": "it.lb9104.modificapdf",
+    "productName": "Modifica PDF",
+    "files": [
+      "app/**",
+      "electron/**",
+      "!**/node_modules/**"
+    ],
+    "electronLanguages": [
+      "it",
+      "en-US"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "Modifica-PDF-${version}-windows-portatile.exe"
+    },
+    "nsis": {
+      "artifactName": "Modifica-PDF-${version}-windows-installa.exe",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerLanguages": [
+        "it_IT"
+      ],
+      "language": "1040"
+    },
+    "copyright": "lb9104",
+    "fileAssociations": [
+      {
+        "ext": "pdf",
+        "name": "Documento PDF",
+        "role": "Editor",
+        "mimeType": "application/pdf",
+        "rank": "Alternate"
+      }
+    ],
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "category": "public.app-category.productivity",
+      "artifactName": "Modifica-PDF-${version}-mac.dmg"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "icon": "build/icon.png",
+      "category": "Office",
+      "maintainer": "lb9104 <lb9104@users.noreply.github.com>",
+      "synopsis": "Editor PDF che lavora in locale"
+    },
+    "appImage": {
+      "artifactName": "Modifica-PDF-${version}-linux.AppImage"
+    },
+    "deb": {
+      "artifactName": "Modifica-PDF-${version}-linux.deb"
+    }
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "5.3.2",
+    "@fontsource/space-grotesk": "5.3.1",
+    "jszip": "3.10.1",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "3.11.174"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "playwright-core": "1.66.1"
+  },
+  "homepage": "https://github.com/lb9104/modifica-pdf",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lb9104/modifica-pdf.git"
+  }
+}

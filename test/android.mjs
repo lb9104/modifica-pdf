@@ -1,0 +1,20 @@
+// Prova l'app Android su un emulatore gia' avviato e con l'app di prova installata.
+import { _android } from 'playwright-core';
+import { execFileSync } from 'node:child_process';
+import { writeFileSync, readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import { samplePdf, texts, editDates } from './common.mjs';
+const PKG = 'io.github.lb9104.modificapdf', adb = (...a) => execFileSync('adb', a, { encoding: 'utf8' });
+writeFileSync('/tmp/prova.pdf', await samplePdf()); adb('push', '/tmp/prova.pdf', '/data/local/tmp/prova.pdf'); adb('shell', `chmod 644 /data/local/tmp/prova.pdf; cat /data/local/tmp/prova.pdf | run-as ${PKG} sh -c "mkdir -p cache; cat > cache/prova.pdf"`);
+adb('shell', `am start -W -n ${PKG}/.MainActivity -a android.intent.action.VIEW -d file:///data/data/${PKG}/cache/prova.pdf`);
+const [dev] = await _android.devices(); dev.setDefaultTimeout(60000); const p = await (await dev.webView({ pkg: PKG })).page(), errors = []; p.on('pageerror', e => errors.push(e.message));
+try {
+  await p.waitForSelector('.pg .s'); assert.equal(await p.textContent('#fname'), 'prova.pdf'); await editDates(p);
+  assert.equal(await p.evaluate(() => window.hasChanges()), true); await p.evaluate(() => document.querySelector('#save').click());
+  await dev.wait({ text: /^(save|salva)$/i }); await dev.tap({ text: /^(save|salva)$/i }); await p.waitForFunction(() => /Salvato/.test(document.querySelector('#note').textContent));
+  assert.equal(await p.evaluate(() => window.hasChanges()), false);
+  const f = adb('shell', 'find /sdcard -name "prova-modificato*.pdf" 2>/dev/null').trim().split('\n')[0]; adb('pull', f, '/tmp/uscita.pdf');
+  assert.deepEqual(await texts(p, readFileSync('/tmp/uscita.pdf')), ['Scadenza 21/01/2027 pagina 1', 'Scadenza 21/01/2027 pagina 2']); assert.deepEqual(errors, []);
+  console.log('Prova Android superata.');
+} finally { writeFileSync('android-schermo.png', await dev.screenshot()); }
+await dev.close();

@@ -1,0 +1,106 @@
+name: Versioni
+# Ogni invio su main compila e prova tutte le versioni e aggiorna il sito.
+# Quando cambia "version" in package.json si crea anche la release con i file da scaricare.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: { group: versioni, cancel-in-progress: false }
+defaults: { run: { shell: bash } }
+jobs:
+  computer:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, sigla: windows, opzione: --win, programma: "dist/win-unpacked/Modifica PDF.exe" }
+          - { os: ubuntu-24.04, sigla: linux, opzione: --linux, programma: dist/linux-unpacked/modifica-pdf }
+          - { os: macos-latest, sigla: mac, opzione: --mac, programma: "dist/mac-universal/Modifica PDF.app/Contents/MacOS/Modifica PDF" }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run build -- ${{ matrix.opzione }}
+      - name: Prova il programma compilato
+        run: ${{ matrix.sigla == 'linux' && 'xvfb-run -a' || '' }} node test/smoke.mjs "${{ matrix.programma }}"
+      - uses: actions/upload-artifact@v7
+        with: { name: "${{ matrix.sigla }}", path: "dist/Modifica-PDF-*.*", retention-days: 1, if-no-files-found: error }
+
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v6
+        with: { gradle-version: "9.6.0" }
+      - run: npm ci && npm run vendor
+      - name: Compila
+        env: { KEYSTORE_B64: "${{ secrets.ANDROID_KEYSTORE }}", KEYSTORE_PASSWORD: "${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" }
+        run: |
+          [ -n "$KEYSTORE_B64" ] || { echo "Manca il secret ANDROID_KEYSTORE"; exit 1; }
+          export KEYSTORE_FILE="$RUNNER_TEMP/firma.jks"; echo "$KEYSTORE_B64" | base64 -d > "$KEYSTORE_FILE"
+          gradle -p android assembleDebug assembleRelease --no-daemon; rm "$KEYSTORE_FILE"
+          mkdir -p dist; cp android/app/build/outputs/apk/release/app-release.apk "dist/Modifica-PDF-$(node -p "require('./package.json').version")-android.apk"
+          "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner verify --print-certs dist/*.apk
+      - name: Avvia un telefono virtuale
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          B="$ANDROID_HOME/cmdline-tools/latest/bin"; I="system-images;android-35;google_apis;x86_64"
+          yes | "$B/sdkmanager" --install emulator platform-tools "$I" >/dev/null || true
+          echo no | "$B/avdmanager" create avd -n prova -k "$I" -d pixel_6 --force
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"; export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd prova -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 > emulatore.log 2>&1 &
+          timeout 400 bash -c 'adb wait-for-device; until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done' || { tail -30 emulatore.log; exit 1; }
+          adb shell input keyevent 82; adb shell settings put global window_animation_scale 0; sleep 10
+      - name: Prova l'app
+        run: |
+          adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+          node test/android.mjs
+          adb uninstall io.github.lb9104.modificapdf; adb install dist/*.apk
+          adb shell am start -W -n io.github.lb9104.modificapdf/.MainActivity; sleep 5; adb shell pidof io.github.lb9104.modificapdf
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: schermo-android, path: android-schermo.png, retention-days: 1, if-no-files-found: ignore }
+      - uses: actions/upload-artifact@v7
+        with: { name: android, path: dist/*.apk, retention-days: 1, if-no-files-found: error }
+
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions: { contents: read, pages: write, id-token: write }
+    environment: { name: github-pages, url: "${{ steps.sito.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run test:web
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: dist-web }
+      - id: sito
+        uses: actions/deploy-pages@v5
+
+  release:
+    needs: [computer, android, web]
+    runs-on: ubuntu-24.04
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { path: file, merge-multiple: true }
+      - name: Pubblica la release se la versione è nuova
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          v="v$(node -p "require('./package.json').version")"
+          if gh release view "$v" >/dev/null 2>&1; then echo "$v esiste già"; exit 0; fi
+          ls -la file; gh release create "$v" file/Modifica-PDF-* --target "$GITHUB_SHA" --title "Modifica PDF $v" --notes-file .github/note-release.md

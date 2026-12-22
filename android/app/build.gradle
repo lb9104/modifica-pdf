@@ -1,0 +1,14 @@
+plugins { id 'com.android.application' }
+// La versione e' quella di package.json, le pagine sono quelle di app/ (prima: npm run vendor).
+def ver = new groovy.json.JsonSlurper().parse(file('../../package.json')).version
+def n = ver.tokenize('.')*.toInteger()
+def store = System.getenv('KEYSTORE_FILE')
+android {
+    namespace = 'io.github.lb9104.modificapdf'
+    compileSdk = 36
+    defaultConfig { applicationId = 'io.github.lb9104.modificapdf'; minSdk = 26; targetSdk = 36; versionCode = n[0] * 10000 + n[1] * 100 + n[2]; versionName = ver }
+    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+    sourceSets { main { assets.srcDirs = ['../../app'] } }
+    if (store) signingConfigs { create('firma') { storeFile = file(store); storePassword = System.getenv('KEYSTORE_PASSWORD'); keyAlias = 'modificapdf'; keyPassword = System.getenv('KEYSTORE_PASSWORD') } }
+    buildTypes { release { minifyEnabled = false; if (store) signingConfig = signingConfigs.getByName('firma') } }
+}
