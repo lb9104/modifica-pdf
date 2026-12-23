@@ -13,6 +13,7 @@ Il programma è una pagina web senza framework, uguale per tutte le versioni. El
 | `site/` | pagina iniziale del sito |
 | `web/` | icone e manifesto dell'editor installabile |
 | `scripts/` | preparazione di librerie, sito, note di versione e immagini |
+| `licenze/` | licenze dei componenti compilati dentro altre librerie |
 | `test/` | prove automatiche |
 | `docs/` | documentazione |
 
@@ -20,7 +21,7 @@ Il programma è una pagina web senza framework, uguale per tutte le versioni. El
 
 1. `engine.js` legge gli operatori di testo della pagina e ricava posizione, carattere e contenuto di ogni glifo.
 2. I glifi vicini sulla stessa riga diventano un tratto modificabile.
-3. Al salvataggio i vecchi glifi vengono tolti dal contenuto e i nuovi scritti con lo stesso carattere. Se un glifo manca, si usa un carattere PDF standard.
+3. Al salvataggio i vecchi glifi vengono tolti e i nuovi scritti nello stesso punto del contenuto, con lo stesso carattere: così restano validi ordine, ritagli e trasparenze. Se un glifo manca, si usa un carattere PDF standard.
 
 Nelle scansioni Tesseract ricava parole e posizioni. `ocr.js` stima carattere, dimensione e inclinazione, cancella dall'immagine le parole cambiate e scrive quelle nuove come testo vero. Le altre diventano testo invisibile sopra l'immagine.
 
@@ -39,6 +40,8 @@ npm run test:web     # sito, in dist-web/ (serve Chrome)
 npm run schermate    # rifà le immagini (servono Chrome e ImageMagick)
 npm run vendor && gradle -p android assembleDebug
 ```
+
+Se aggiungi una libreria, inseriscila anche in `scripts/licenze.mjs`: senza la sua licenza la compilazione si ferma.
 
 ## Pubblicare una versione
 

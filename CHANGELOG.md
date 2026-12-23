@@ -2,6 +2,13 @@
 
 Le versioni seguono lo schema `maggiore.minore.correzione`.
 
+## 1.2.1 - 23 dicembre 2026
+
+- **Corretto:** modificando una riga coperta da un riquadro, il testo poteva ricomparire sopra il riquadro. Ora resta al suo posto, sotto.
+- Le modifiche rispettano meglio trasparenze, ritagli e ordine degli elementi. Verificato su circa 590 PDF di prova del progetto PDF.js.
+- Più veloce: circa la metà del tempo per una modifica in un documento di 400 pagine, un quarto per una sostituzione in migliaia di righe.
+- Nuova finestra Informazioni e licenze, con gli avvisi completi di tutti i componenti inclusi.
+
 ## 1.2.0 - 23 dicembre 2026
 
 - **Riconosci testo:** le scansioni si possono modificare, cercare ed evidenziare. Il riconoscimento avviene sul dispositivo, in italiano e inglese.

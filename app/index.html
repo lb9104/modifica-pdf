@@ -27,7 +27,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 #start p{margin:0;max-width:46ch}
 #drop{background:var(--hi);color:#0c0c0c}#drop.over{background:#fff3a8}
 #drop .btn{background:#0c0c0c;color:#fff}
-#drop button{border:0;padding:0;text-decoration:underline;text-underline-offset:3px;font-weight:500}
+#drop button,.lk{border:0;padding:0;text-decoration:underline;text-underline-offset:3px;font-weight:500}
 #drop :focus-within{outline:3px solid #2f6bff;outline-offset:2px}
 .file{position:absolute;opacity:0;width:1px;height:1px}
 @media(max-width:640px){#start{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}}
@@ -35,7 +35,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 <main id="start">
   <div><h1>Modifica PDF</h1>
     <p>Riscrivi il testo cliccandolo, aggiungine di nuovo, evidenzia, riordina le pagine, comprimi il file o dividilo in più PDF.</p>
-    <p style="color:var(--soft)">Il documento resta sul tuo dispositivo: la pagina non lo invia a nessuno.</p></div>
+    <p style="color:var(--soft)">Il documento resta sul tuo dispositivo: la pagina non lo invia a nessuno.</p><button id="info" class="lk">Informazioni e licenze</button></div>
   <div id="drop"><h2 style="font-size:28px">Trascina qui il PDF</h2>
     <label class="btn"><input class="file" type="file" id="file" accept="application/pdf,.pdf">Scegli un file</label>
     <button id="demo">Prova con una lettera di esempio</button>
@@ -89,6 +89,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 #list{list-style:none;margin:0;padding:0}#list li{border-top:1px solid var(--line);padding:10px 0;font-size:15px;overflow-wrap:anywhere;white-space:pre-wrap}
 #list del{color:var(--soft);display:block}#list small{display:block;font-size:13px;color:var(--soft)}#list mark{background:var(--c);color:#0c0c0c;padding:1px 3px}
 #list button{min-height:40px;border:0;padding:0;text-decoration:underline;font-weight:500;font-size:14px}
+#lic{max-height:46vh;overflow:auto;margin:0;padding:12px;border:1px solid var(--line);font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 #stat{grid-row:6;display:flex;align-items:center;gap:2px;border-top:1px solid var(--line);padding:0 8px;font-size:14px}#stat span{padding:0 8px;white-space:nowrap}#stat .sp{flex:1}#zv{min-width:5.2em;text-align:center}
 #editor{position:absolute;z-index:10;background:var(--bg);border:1.5px solid var(--ink);border-radius:8px;padding:10px;display:grid;gap:8px;box-shadow:0 8px 28px #0005}
 #editor .row{gap:6px}#editor select{font:15px Inter,system-ui,sans-serif;min-height:44px;border-radius:6px;border:1.5px solid var(--line);background:var(--bg);color:inherit;padding:0 8px;flex:1 1 110px}
@@ -130,6 +131,10 @@ input[type=radio],#cs{width:18px;height:18px;accent-color:#0c0c0c;flex:none}dial
 </div>
 <form id="editor" hidden><input type="text" id="val" aria-label="Nuovo testo" autocomplete="off" spellcheck="false"><p id="edmsg" role="alert"></p>
   <div class="row"><select id="al" aria-label="Allineamento"><option value="left">A sinistra</option><option value="center">Al centro</option><option value="right">A destra</option></select><select id="sf" aria-label="Carattere" hidden></select><button class="main">Applica</button><button type="button" id="esc">Chiudi</button></div></form>
+<dialog id="dinfo"><form method="dialog"><h2>Modifica PDF <span id="ver"></span></h2>
+  <p>Copyright (C) 2026 lb9104. Software libero con licenza GNU GPL versione 3: puoi usarlo, modificarlo e ridistribuirlo alle condizioni della licenza. È fornito senza alcuna garanzia.</p>
+  <p>Codice: github.com/lb9104/modifica-pdf</p>
+  <div class="row"><button type="button" data-lic="gpl-3.0.txt">Licenza GPL 3</button><button type="button" data-lic="licenze.txt">Componenti inclusi</button><button class="main">Chiudi</button></div><pre id="lic" tabindex="0" hidden></pre></form></dialog>
 <dialog id="docr"><form id="focr"><h2>Riconosci testo</h2>
   <p>Legge le parole nelle pagine scansionate, così puoi modificarle, cercarle ed evidenziarle. Avviene sul tuo dispositivo.</p>
   <fieldset id="ofs"><legend>Pagine</legend><label><input type="radio" name="op" id="op1" value="all" checked><span id="oall"></span></label><label><input type="radio" name="op" id="op2" value="one"><span id="oone"></span></label></fieldset>
@@ -159,10 +164,13 @@ input[type=radio],#cs{width:18px;height:18px;accent-color:#0c0c0c;flex:none}dial
 <script src="vendor/pdf.min.js"></script>
 <script src="vendor/jszip.min.js"></script>
 <script src="vendor/ocr/tesseract.min.js"></script>
+<script src="vendor/versione.js"></script>
 <script src="glyphs.js"></script>
 <script src="engine.js"></script>
 <script src="ocr.js"></script>
 <script>
+// Un solo processo di PDF.js per tutta la pagina, invece di uno nuovo a ogni modifica.
+let sharedWorker = null; const pdfWorker = () => sharedWorker = sharedWorker || new pdfjsLib.PDFWorker();
 {
 const $ = i => document.getElementById(i);
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
@@ -189,8 +197,8 @@ async function openFile(buf, fname) {
   try {
     const m = await Engine.open(new Uint8Array(buf), (i, n) => { $('msg').textContent = `Lettura del documento: pagina ${i} di ${n}`; });
     if (my !== loading) return;
-    ted = null; $('ta')?.remove(); closeEd(); docs = []; plan = register(m, docs, 0); name = fname; edits = new Map(); objs = []; past = []; future = []; zoom = 0; page = 0; sel = new Set([plan[0].id]);
-    $('pages').textContent = $('tl').textContent = ''; boxes = []; $('fname').textContent = fname; $('find').value = $('repl').value = ''; setTool('edit');
+    ted = null; $('ta')?.remove(); closeEd(); OCR.release(docs); docs = []; plan = register(m, docs, 0); name = fname; edits = new Map(); objs = []; past = []; future = []; zoom = 0; page = 0; sel = new Set([plan[0].id]);
+    $('pages').textContent = $('tl').textContent = ''; boxes = []; framed = null; $('fname').textContent = fname; $('find').value = $('repl').value = ''; setTool('edit');
     const segs = m.pages.reduce((n, p) => n + p.segs.length, 0), any = k => m.pages.some(p => p.info[k]), n = [];
     if (!segs) n.push(any('images') || any('hidden') ? 'Questo PDF è una scansione. Per modificare o cercare quello che c’è scritto, riconosci prima il testo.' : 'In questo PDF non c’è testo modificabile.');
     else {
@@ -210,9 +218,9 @@ async function openFile(buf, fname) {
 }
 
 // ---------- vista delle pagine ----------
-const pane = $('pane');
-const io = new IntersectionObserver(es => es.forEach(e => { const b = boxes.find(b => b.el === e.target); if (b) { b.on = e.isIntersecting; if (b.on) draw(b); } }), { root: pane, rootMargin: '500px' });
-const tio = new IntersectionObserver(es => es.forEach(e => { const b = boxes.find(b => b.li === e.target); if (b) { b.ton = e.isIntersecting; if (b.ton) thumb(b); } }), { root: $('tl'), rootMargin: '300px' });
+const pane = $('pane'), boxOf = new WeakMap(); // dal riquadro HTML alla sua pagina
+const io = new IntersectionObserver(es => es.forEach(e => { const b = boxOf.get(e.target); if (b) { b.on = e.isIntersecting; if (b.on) draw(b); } }), { root: pane, rootMargin: '500px' });
+const tio = new IntersectionObserver(es => es.forEach(e => { const b = boxOf.get(e.target); if (b) { b.ton = e.isIntersecting; if (b.ton) thumb(b); } }), { root: $('tl'), rootMargin: '300px' });
 function box(x) {
   const el = document.createElement('div'), li = document.createElement('li'), bt = document.createElement('div'), lab = document.createElement('span'); el.className = 'pg'; bt.className = 'th'; bt.tabIndex = 0; bt.setAttribute('role', 'button'); bt.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); bt.click(); } }; li.draggable = true; li.append(bt, lab);
   bt.onclick = e => { const i = plan.findIndex(y => y.id === x.id); if (e.shiftKey) { const [a, z] = [Math.min(anchor, i), Math.max(anchor, i)]; sel = new Set(plan.slice(a, z + 1).map(y => y.id)); } else if (e.ctrlKey || e.metaKey) { sel.has(x.id) && sel.size > 1 ? sel.delete(x.id) : sel.add(x.id); anchor = i; } else { sel = new Set([x.id]); anchor = i; } go(i); };
@@ -220,14 +228,16 @@ function box(x) {
   const half = e => { const r = li.getBoundingClientRect(); return e.clientY > r.top + r.height / 2; }, clear = () => li.classList.remove('before', 'after');
   li.ondragover = e => { if (!e.dataTransfer.types.includes('text/x-pagina')) return; e.preventDefault(); clear(); li.classList.add(half(e) ? 'after' : 'before'); }; li.ondragleave = clear;
   li.ondrop = e => { clear(); if (!e.dataTransfer.types.includes('text/x-pagina')) return; e.preventDefault(); e.stopPropagation(); let i = plan.findIndex(y => y.id === x.id) + half(e); i -= plan.slice(0, i).filter(y => sel.has(y.id)).length; const n = plan.filter(y => !sel.has(y.id)); n.splice(i, 0, ...plan.filter(y => sel.has(y.id))); step({ plan: n }); };
-  return { id: x.id, el, li, bt, lab, on: false, ton: false, seq: -1, tseq: -1 };
+  const b = { id: x.id, el, li, bt, lab, on: false, ton: false, seq: -1, tseq: -1 }; boxOf.set(el, b); boxOf.set(li, b); return b;
 }
 // Allinea i riquadri al piano delle pagine, riusando quelli gia' disegnati.
+let framed = null;
 async function frame(v, order) {
+  if (order === framed && boxes.length === order.length) return () => closeEd(); // le pagine non sono cambiate
   const old = new Map(boxes.map(b => [b.id, b])), next = [];
   for (let i = 0; i < order.length; i++) next.push([old.get(order[i].id) || box(order[i]), (await v.getPage(i + 1)).getViewport({ scale: 1 }), order[i]]);
   return () => {
-    closeEd(); const y = pane.scrollTop;
+    closeEd(); framed = order; const y = pane.scrollTop;
     boxes = next.map(([b, vp, x], i) => { b.i = i; b.vp = vp; b.x = x; b.el.setAttribute('aria-label', 'Pagina ' + (i + 1)); b.bt.style.aspectRatio = vp.width + '/' + vp.height; b.bt.style.width = (vp.width > vp.height ? 124 : 104) + 'px'; b.lab.textContent = i + 1; b.bt.setAttribute('aria-label', 'Vai alla pagina ' + (i + 1)); return b; });
     if ($('pages').children.length !== boxes.length || boxes.some((b, i) => $('pages').children[i] !== b.el)) {
       $('pages').replaceChildren(...boxes.map(b => b.el)); $('tl').replaceChildren(...boxes.map(b => b.li)); io.disconnect(); tio.disconnect(); boxes.forEach(b => { io.observe(b.el); tio.observe(b.li); });
@@ -256,7 +266,7 @@ async function thumb(b) {
 }
 function go(i) { const b = boxes[i]; if (!b) return; hold = performance.now() + 400; page = i; pane.scrollTop = b.el.offsetTop - 12; status(); }
 function where() { // pagina corrente durante lo scorrimento
-  if (performance.now() > hold) { const y = pane.scrollTop + pane.clientHeight * .4; let i = boxes.findIndex(b => b.el.offsetTop + b.el.offsetHeight >= y); if (i < 0) i = boxes.length - 1; page = i; if (sel.size <= 1 && plan[i]) { sel = new Set([plan[i].id]); anchor = i; } }
+  if (performance.now() > hold) { const y = pane.scrollTop + pane.clientHeight * .4; let i = 0, z = boxes.length - 1; while (i < z) { const k = (i + z) >> 1, e = boxes[k].el; e.offsetTop + e.offsetHeight >= y ? z = k : i = k + 1; } page = i; if (sel.size <= 1 && plan[i]) { sel = new Set([plan[i].id]); anchor = i; } }
   status();
 }
 pane.addEventListener('scroll', where, { passive: true });
@@ -301,7 +311,7 @@ async function update() {
   const my = ++job, order = plan;
   try {
     const out = await Engine.build(docs, order, [...edits.values()], objs); if (my !== job) return ready;
-    const v = await pdfjsLib.getDocument({ data: out.slice(), isEvalSupported: false }).promise, apply = my === job && await frame(v, order);
+    const v = await pdfjsLib.getDocument({ data: out.slice(), isEvalSupported: false, worker: pdfWorker() }).promise, apply = my === job && await frame(v, order);
     if (my !== job) { v.destroy(); return ready; }
     const old = view; view = v; bytes = out; seq++; apply(); boxes.forEach(b => { if (b.on) draw(b); if (b.ton) thumb(b); }); setTimeout(() => old && old !== view && old.destroy(), 1500);
   } catch (e) { console.error(e); if (my === job) note('Non sono riuscito ad applicare l’ultima modifica. Annullala e riprova in un altro modo.'); }
@@ -312,12 +322,14 @@ function panel() {
   $('pinfo').textContent = [rot && plural(rot, 'pagina ruotata', 'pagine ruotate'), add && plural(add, 'pagina aggiunta', 'pagine aggiunte'), del && plural(del, 'pagina eliminata', 'pagine eliminate'), mv && 'ordine cambiato'].filter(Boolean).join(', ');
   $('undo').disabled = !past.length; $('redo').disabled = !future.length; $('save').disabled = !n && untouched(); $('empty').hidden = n > 0 || $('pinfo').textContent; $('sh').textContent = n ? `Modifiche (${n})` : 'Modifiche';
   const rows = [...[...edits.values()].map(e => ({ p: pos(e.seg.d, e.seg.page), e })), ...objs.map(o => ({ p: pos(o.d, o.p), o }))].sort((a, b) => a.p - b.p);
-  $('list').replaceChildren(...rows.map(({ p, e, o }) => {
+  const LIMIT = 200, more = rows.length - LIMIT; // migliaia di voci bloccherebbero la pagina
+  $('list').replaceChildren(...rows.slice(0, LIMIT).map(({ p, e, o }) => {
     const li = document.createElement('li'), mk = (t, x) => { const n = document.createElement(t); n.textContent = x; li.append(n); return n; };
     if (e) { mk('del', e.seg.text); mk('span', e.text || '(testo eliminato)'); } else if (o.type === 'hl') mk('mark', o.text || 'Area evidenziata').style.setProperty('--c', o.color); else mk('span', o.text);
     mk('small', `${e ? (e.seg.scan ? 'Testo modificato nella scansione' : 'Testo modificato') : o.type === 'hl' ? 'Evidenziazione' : 'Testo aggiunto'}, pagina ${p + 1}`); if (e?.lay.fallback) mk('small', `Il carattere del PDF non contiene tutte le lettere nuove: usato ${e.lay.fallback.replace('-', ' ')}.`);
     mk('button', e ? 'Ripristina' : 'Rimuovi').onclick = () => e ? commit([[e.seg, null]]) : dropObj(o.id); return li;
   }));
+  if (more > 0) { const li = document.createElement('li'); li.textContent = `…e altre ${more} modifiche`; $('list').append(li); }
 }
 const dropObj = id => { if (hsel === id) hsel = 0; step({ objs: objs.filter(o => o.id !== id) }); options(); };
 $('undo').onclick = () => { if (past.length) { closeEd(); hsel = 0; future.push(snap()); ({ edits, plan, objs } = past.pop()); refresh(); options(); } };
@@ -414,7 +426,7 @@ function range(ls, a, z) {
 }
 const inside = (q, p) => { const P = [0, 2, 6, 4].map(i => [q[i], q[i + 1]]); let s = 0; return P.every((a, i) => { const b = P[(i + 1) % 4], c = (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]); if (!s) s = Math.sign(c); return c * s >= 0; }); };
 $('pages').addEventListener('pointerdown', e => {
-  const el = e.target.closest('.pg'), b = el && boxes.find(b => b.el === el); if (!b || e.button || ate || e.target.closest('#ta,#editor,.t')) return;
+  const el = e.target.closest('.pg'), b = el && boxOf.get(el); if (!b || e.button || ate || e.target.closest('#ta,#editor,.t')) return;
   if (tool === 'text') { e.preventDefault(); editText(b, null, point(e, b)); return; }
   if (tool !== 'hl') return;
   e.preventDefault(); const p0 = point(e, b), ls = lines(b), a = locate(ls, p0), free = !a || a.dist > a.sz * 2.5, v0 = b.vp.convertToViewportPoint(...p0); let r = null, tmp = null; el.setPointerCapture(e.pointerId);
@@ -587,6 +599,10 @@ $('fspl').onsubmit = async e => {
   } catch (x) { console.error(x); $('splmsg').textContent = 'Non sono riuscito a dividere questo file.'; } finally { $('gospl').disabled = false; }
 };
 $('zip').onclick = async () => { const z = new JSZip(); parts.forEach(p => z.file(p.f, p.u)); saveFile(stem() + '-diviso.zip', await z.generateAsync({ type: 'blob' }), say('splmsg')); };
+
+// ---------- informazioni ----------
+$('info').onclick = () => { $('ver').textContent = VERSIONE; $('lic').hidden = true; $('dinfo').showModal(); };
+document.querySelectorAll('[data-lic]').forEach(b => b.onclick = async () => { const p = $('lic'); p.textContent = await (await fetch('vendor/' + b.dataset.lic)).text(); p.hidden = false; p.scrollTop = 0; });
 
 // ---------- file ----------
 $('other').onclick = () => { closeEd(); $('app').hidden = true; $('start').hidden = false; $('back').hidden = false; };

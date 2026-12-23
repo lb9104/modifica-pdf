@@ -11,4 +11,8 @@ Modifica PDF è distribuito con la [GPL 3](LICENSE). Include questi componenti, 
 | [Electron](https://github.com/electron/electron) | MIT, solo nelle versioni per computer |
 | [Inter](https://github.com/rsms/inter), [Space Grotesk](https://github.com/floriankarsten/space-grotesk) | SIL Open Font License 1.1 |
 
-I testi completi delle licenze sono inclusi nei programmi, in `app/vendor`.
+Dentro queste librerie ce ne sono altre, tra cui Leptonica, libjpeg, libpng, LibTIFF, libwebp, GIFLIB, zlib, OpenLibm e musl. I nomi dei glifi in `app/glyphs.js` vengono dalla [Adobe Glyph List](https://github.com/adobe-type-tools/agl-aglfn) (BSD a 3 clausole).
+
+This software is based in part on the work of the Independent JPEG Group.
+
+I testi completi di tutte le licenze sono nel programma, in **Informazioni e licenze**, e si generano con `scripts/licenze.mjs`. Quelli dei componenti compilati dentro altre librerie sono in [`licenze/`](licenze).

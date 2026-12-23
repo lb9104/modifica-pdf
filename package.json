@@ -1,7 +1,7 @@
 {
   "name": "modifica-pdf",
   "productName": "Modifica PDF",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Editor PDF: testo, evidenziazioni, pagine, compressione e divisione",
   "author": "lb9104",
   "private": true,
@@ -11,7 +11,7 @@
     "vendor": "node scripts/vendor.mjs",
     "start": "npm run vendor && electron .",
     "test": "npm run vendor && node test/smoke.mjs",
-    "build": "npm run vendor && electron-builder --publish never",
+    "build": "npm run vendor && install-electron && electron-builder --publish never",
     "web": "npm run vendor && node scripts/web.mjs",
     "test:web": "npm run web && node test/web.mjs",
     "schermate": "npm run web && node scripts/schermate.mjs",
@@ -86,7 +86,17 @@
       "identity": "-",
       "hardenedRuntime": false,
       "category": "public.app-category.productivity",
-      "artifactName": "Modifica-PDF-${version}-mac.dmg"
+      "artifactName": "Modifica-PDF-${version}-mac.dmg",
+      "extraResources": [
+        {
+          "from": "node_modules/electron/dist/LICENSES.chromium.html",
+          "to": "LICENSES.chromium.html"
+        },
+        {
+          "from": "node_modules/electron/LICENSE",
+          "to": "LICENSE.electron.txt"
+        }
+      ]
     },
     "linux": {
       "target": [
@@ -103,6 +113,11 @@
     },
     "deb": {
       "artifactName": "Modifica-PDF-${version}-linux.deb"
+    },
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "onlyLoadAppFromAsar": true
     }
   },
   "dependencies": {

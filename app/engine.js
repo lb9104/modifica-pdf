@@ -10,7 +10,7 @@ const Engine = (() => {
     m[2] * n[0] + m[3] * n[2], m[2] * n[1] + m[3] * n[3],
     m[4] * n[0] + m[5] * n[2] + n[4], m[4] * n[1] + m[5] * n[3] + n[5]];
   const ID = [1, 0, 0, 1, 0, 0];
-  const num = v => { const s = (+v).toFixed(5).replace(/\.?0+$/, ''); return s === '-0' || s === '' ? '0' : s; };
+  const num = v => { const s = (+v).toFixed(Math.abs(v) < 1 ? 9 : 5).replace(/\.?0+$/, ''); return s === '-0' || s === '' ? '0' : s; };
   const toBin = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return s; };
   const fromBin = s => { const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
   const hex = s => { let h = ''; for (let i = 0; i < s.length; i++) h += s.charCodeAt(i).toString(16).padStart(2, '0'); return h; };
@@ -137,7 +137,7 @@ const Engine = (() => {
       const ws = nums(get(d, 'Widths')), fc = numOf(get(d, 'FirstChar'), 0), mw = hasFd ? numOf(get(fd, 'MissingWidth'), 0) / 1000 : 0;
       let k = 1 / 1000; if (sub === 'Type3') k = (nums(get(d, 'FontMatrix')) || [0.001])[0];
       const std = stdFor(f.name, f.flags);
-      f.w = ws ? c => { const v = ws[c - fc]; return v === undefined ? mw : v * k; } : c => stdWidth(std, f.u.get(c) || ' ') ?? 0.5;
+      f.w = ws ? c => { const v = ws[c - fc]; return v === undefined ? mw : v * k; } : c => f.u.get(c) ? stdWidth(std, f.u.get(c)) ?? 0.5 : 0;
       const subset = embedded && /^[A-Z]{6}\+/.test(base), zeros = ws && ws.some(v => v === 0);
       f.can = c => !embedded ? (sub !== 'Type3' && !/symbol|dingbat/i.test(f.name)) : (!ws || ws[c - fc] > 0) && (!subset || (tu && tu.has(c)) || zeros);
       if (!embedded && sub !== 'Type3' && /symbol|dingbat/i.test(f.name)) f.editable = false;
@@ -170,36 +170,47 @@ const Engine = (() => {
       if (!model.fonts.has(d)) model.fonts.set(d, loadFont(model.doc, d)); return model.fonts.get(d);
     };
     let g = { ctm: ID, fn: '', font: null, fs: 1, tc: 0, tw: 0, tz: 1, tl: 0, ts: 0, tr: 0, fill: '0 g', stroke: '0 G', lw: 1, gs: '', cs: '', CS: '' };
-    const st = []; let tm = ID, tlm = ID, glyphs = [];
-    const nl = (x, y) => { tm = tlm = mul([1, 0, 0, 1, x, y], tlm); };
+    const st = []; let tm = ID, tlm = ID, off = 0, glyphs = []; // off: avanzamento dall'inizio della riga
+    // Tracciati: servono i limiti dei ritagli e di cio' che viene dipinto tra una parola e l'altra.
+    const paints = []; let path = null, clipping = false;
+    const reach = (...p) => { for (let k = 0; k < p.length; k += 2) { const x = p[k] * g.ctm[0] + p[k + 1] * g.ctm[2] + g.ctm[4], y = p[k] * g.ctm[1] + p[k + 1] * g.ctm[3] + g.ctm[5]; path = path ? [Math.min(path[0], x), Math.min(path[1], y), Math.max(path[2], x), Math.max(path[3], y)] : [x, y, x, y]; } };
+    const endPath = paint => { if (paint && path) paints.push(path); if (clipping && path) { const c = g.clip; g = { ...g, clip: c ? [Math.max(c[0], path[0]), Math.max(c[1], path[1]), Math.min(c[2], path[2]), Math.min(c[3], path[3])] : path }; } path = null; clipping = false; };
+    const nl = (x, y) => { off = 0; tm = tlm = mul([1, 0, 0, 1, x, y], tlm); };
     const show = (items, i, pre) => {
       const f = g.font, rec = { pre, items: [], fs: g.fs }; ctx.shows[i] = rec;
       for (const it of items) {
-        if (typeof it === 'number') { rec.items.push(it); tm = mul([1, 0, 0, 1, -it / 1000 * g.fs * g.tz, 0], tm); continue; }
+        if (typeof it === 'number') { rec.items.push(it); const d = -it / 1000 * g.fs * g.tz; off += d; tm = mul([1, 0, 0, 1, d, 0], tm); continue; }
         if (!it || it.s === undefined) continue;
         const B = f ? f.bytes : 1;
         for (let k = 0; k + B <= it.s.length; k += B) {
           const code = B === 2 ? it.s.charCodeAt(k) * 256 + it.s.charCodeAt(k + 1) : it.s.charCodeAt(k), w = f ? f.w(code) : 0;
           const ex = g.tc + (B === 1 && code === 32 ? g.tw : 0), adv = w * g.fs + ex;
           const m = mul([g.fs * g.tz, 0, 0, g.fs, 0, g.ts], mul(tm, g.ctm));
-          const o = { op: i, raw: it.s.substr(k, B), code, u: f ? f.u.get(code) ?? null : null, w, ex: g.fs ? ex / g.fs : 0, adv, m, g };
-          if (f) f.used.add(code); rec.items.push(o); glyphs.push(o); tm = mul([1, 0, 0, 1, adv * g.tz, 0], tm);
+          const o = { op: i, raw: it.s.substr(k, B), code, u: f ? f.u.get(code) ?? null : null, w, ex: g.fs ? ex / g.fs : 0, adv, m, g, z: paints.length };
+          if (f) f.used.add(code); rec.items.push(o); glyphs.push(o); off += adv * g.tz; tm = mul([1, 0, 0, 1, adv * g.tz, 0], tm);
         }
       }
+      rec.tlm = tlm; rec.off = off;
     };
     ctx.ops.forEach((o, i) => {
       const a = o.a, raw = () => src.slice(o.start, o.end), set = x => { g = { ...g, ...x }; };
       switch (o.op) {
         case 'q': st.push(g); break;
         case 'Q': if (st.length) g = st.pop(); break;
+        case 're': if (a.length >= 4) { const [x, y, w, h] = a; reach(x, y, x + w, y, x, y + h, x + w, y + h); } break;
+        case 'm': case 'l': case 'c': case 'v': case 'y': reach(...a.filter(v => typeof v === 'number')); break;
+        case 'W': case 'W*': clipping = true; break; case 'n': endPath(false); break;
+        case 'f': case 'F': case 'f*': case 'b': case 'b*': case 'B': case 'B*': case 's': case 'S': endPath(true); break;
+        case 'sh': paints.push([-1e9, -1e9, 1e9, 1e9]); break;
+        case 'BI': reach(0, 0, 1, 0, 0, 1, 1, 1); endPath(true); break;
         case 'cm': if (a.length >= 6) set({ ctm: mul(a.slice(-6), g.ctm) }); break;
-        case 'BT': tm = tlm = ID; break;
+        case 'BT': tm = tlm = ID; off = 0; break;
         case 'Tf': if (a[0] && a[0].n !== undefined) set({ fn: a[0].n, font: font(a[0].n), fs: +a[1] || 0 }); break;
         case 'Tc': set({ tc: +a[0] || 0 }); break; case 'Tw': set({ tw: +a[0] || 0 }); break;
         case 'Tz': set({ tz: (+a[0] || 100) / 100 }); break; case 'TL': set({ tl: +a[0] || 0 }); break;
         case 'Ts': set({ ts: +a[0] || 0 }); break; case 'Tr': set({ tr: +a[0] || 0 }); break;
         case 'Td': nl(+a[0] || 0, +a[1] || 0); break; case 'TD': set({ tl: -a[1] || 0 }); nl(+a[0] || 0, +a[1] || 0); break;
-        case 'Tm': if (a.length >= 6) tm = tlm = a.slice(-6); break; case 'T*': nl(0, -g.tl); break;
+        case 'Tm': if (a.length >= 6) { tm = tlm = a.slice(-6); off = 0; } break; case 'T*': nl(0, -g.tl); break;
         case 'Tj': show([a[0]], i, ''); break; case 'TJ': show(Array.isArray(a[0]) ? a[0] : [], i, ''); break;
         case "'": nl(0, -g.tl); show([a[0]], i, 'T* '); break;
         case '"': set({ tw: +a[0] || 0, tc: +a[1] || 0 }); nl(0, -g.tl); show([a[2]], i, `${num(a[0])} Tw ${num(a[1])} Tc T* `); break;
@@ -211,6 +222,7 @@ const Engine = (() => {
           const n = a[0] && a[0].n, x = n && xo && xo.lookup(N(n));
           if (!(x instanceof PDFRawStream)) break;
           const t = nameOf(x.dict.lookup(N('Subtype')));
+          if (t === 'Image') { reach(0, 0, 1, 0, 0, 1, 1, 1); endPath(true); } else paints.push([-1e9, -1e9, 1e9, 1e9]);
           if (t === 'Image') { // quanto copre la pagina e con quale risoluzione, per riconoscere le scansioni
             info.images = true; const m = mul(g.ctm, base), w = Math.hypot(m[0], m[1]), W = numOf(x.dict.lookup(N('Width')), 0);
             (info.scans = info.scans || []).push({ area: Math.abs(m[0] * m[3] - m[1] * m[2]) / (info.size || 1), density: w ? W / w : 0, bpc: x.dict.lookup(N('ImageMask')) ? 1 : numOf(x.dict.lookup(N('BitsPerComponent')), 8) });
@@ -222,21 +234,25 @@ const Engine = (() => {
       }
     });
     ctx.depth = st.length;
-    segment(ctx, glyphs, info);
+    segment(ctx, glyphs, info, paints);
     return ctx;
   }
 
-  function segment(ctx, glyphs, info) {
+  // Il ritaglio lascia vedere per intero il tratto tra u0 e u1 (in em)?
+  const fits = (m, c, u0, u1) => { if (!c) return true; const t = 0.12 * Math.hypot(m[0], m[1]); return [u0, u1].every(u => { const x = m[4] + u * m[0], y = m[5] + u * m[1]; return x >= c[0] - t && x <= c[2] + t && y >= c[1] - t && y <= c[3] + t; }); };
+  // Qualcosa dipinto tra due parole copre la prima? Le linee sottili, come le sottolineature, non contano.
+  const covered = (paints, from, to, m, w) => { const s = Math.hypot(m[0], m[1]), xs = [m[4], m[4] + w * m[0], m[4] + .7 * m[2], m[4] + w * m[0] + .7 * m[2]], ys = [m[5], m[5] + w * m[1], m[5] + .7 * m[3], m[5] + w * m[1] + .7 * m[3]]; for (let k = from; k < to; k++) { const p = paints[k]; if (Math.min(p[2] - p[0], p[3] - p[1]) > .3 * s && p[0] < Math.max(...xs) && p[2] > Math.min(...xs) && p[1] < Math.max(...ys) && p[3] > Math.min(...ys)) return true; } return false; };
+  function segment(ctx, glyphs, info, paints) {
     let cur = null; const groups = [];
     for (const o of glyphs) {
       const [a, b, c, d, e, f] = o.m, q = a * a + b * b;
       if (o.g.tr === 3 || o.g.tr === 7) { if (o.u && o.u.trim()) info.hidden = true; continue; }
       if (!o.g.font || !o.g.font.editable || !q || o.u === null) { if (o.u === null || !o.g.font || !o.g.font.editable) info.locked = true; cur = null; continue; }
       if (cur) {
-        const p = cur.o, l = cur.last, same = o.g.fn === p.g.fn && o.g.fill === p.g.fill && o.g.tr === p.g.tr && [0, 1, 2, 3].every(i => Math.abs(o.m[i] - p.m[i]) < 1e-3 * Math.sqrt(q) + 1e-9);
+        const p = cur.o, l = cur.last, same = o.g.fn === p.g.fn && o.g.gs === p.g.gs && o.g.fill === p.g.fill && o.g.tr === p.g.tr && [0, 1, 2, 3].every(i => Math.abs(o.m[i] - p.m[i]) < 1e-3 * Math.sqrt(q) + 1e-9);
         const dx = ((e - p.m[4]) * a + (f - p.m[5]) * b) / q, dy = Math.abs((f - p.m[5]) * a - (e - p.m[4]) * b) / q;
         const gap = dx - (l.x + l.w + l.ex);
-        if (same && dy < 0.08 && gap > -0.6 && gap < 0.9) {
+        if (same && dy < 0.08 && gap > -0.6 && gap < 0.9 && (o.z === l.z || !covered(paints, l.z, o.z, p.m, dx + o.w))) {
           if (gap > 0.17 && l.u !== ' ' && o.u !== ' ') cur.gl.push({ u: ' ', w: gap, ex: 0, x: l.x + l.w + l.ex, virtual: true });
           o.x = dx; cur.gl.push(o); cur.last = o; continue;
         }
@@ -251,7 +267,7 @@ const Engine = (() => {
         while (part.length && part[part.length - 1].u.trim() === '') part.pop();
         if (part.length) {
           const x0 = part[0].x, l = part[part.length - 1];
-          ctx.segs.push({ id: ctx.segs.length, ctx, gl: part.map(o => ({ o, u: o.u, x: o.x - x0, w: o.w, ex: o.ex })), text: part.map(o => o.u).join(''), m: part[0].m, g: part[0].g, end: l.x - x0 + l.w });
+          ctx.segs.push({ id: ctx.segs.length, ctx, gl: part.map(o => ({ o, u: o.u, x: o.x - x0, w: o.w, ex: o.ex })), text: part.map(o => o.u).join(''), m: part[0].m, g: part[0].g, seen: part.every(o => o.virtual || fits(o.m, o.g.clip, 0, o.w)), end: l.x - x0 + l.w });
         }
         part = []; sp = 0;
       };
@@ -288,7 +304,7 @@ const Engine = (() => {
     let s = gl.length, si = text.length; while (s > p && si - gl[s - 1].u.length >= pi && text.startsWith(gl[s - 1].u, si - gl[s - 1].u.length)) si -= gl[--s].u.length;
     const mid = [...text.slice(pi, si).normalize('NFC')], tc = seg.g.fs ? seg.g.tc / seg.g.fs : 0, tw = seg.g.fs && f.bytes === 1 ? seg.g.tw / seg.g.fs : 0;
     const endAll = gl[gl.length - 1].x + gl[gl.length - 1].w + gl[gl.length - 1].ex, at = k => k < gl.length ? gl[k].x : endAll;
-    let x = at(p); const out = gl.slice(0, p).filter(o => !o.o.virtual).map(o => ({ x: o.x, w: o.w, raw: o.o.raw }));
+    let x = at(p); const out = gl.slice(0, p).filter(o => !o.o.virtual).map(o => ({ x: o.x, w: o.w, raw: o.o.raw, op: o.o.op }));
     const fb = mid.some(c => c !== ' ' && !rev.has(c)), bad = [];
     for (const c of mid) {
       if (!fb && rev.has(c)) { const code = rev.get(c), w = f.w(code); out.push({ x, w, raw: f.bytes === 2 ? String.fromCharCode(code >> 8, code & 255) : String.fromCharCode(code) }); x += w + tc + (c === ' ' && code === 32 ? tw : 0); }
@@ -297,16 +313,34 @@ const Engine = (() => {
     }
     if (bad.length) return { bad: [...new Set(bad)] };
     const sh = x - at(s);
-    for (const o of gl.slice(s)) if (!o.o.virtual) out.push({ x: o.x + sh, w: o.w, raw: o.o.raw });
+    for (const o of gl.slice(s)) if (!o.o.virtual) out.push({ x: o.x + sh, w: o.w, raw: o.o.raw, op: o.o.op });
     const end = s < gl.length ? seg.end + sh : out.length ? Math.max(...out.map(o => o.x + o.w)) : 0;
     const dx = align === 'right' ? seg.end - end : align === 'center' ? (seg.end - end) / 2 : 0;
     return { out, end, dx, fallback: fb ? f.fallback : null };
   }
 
   // ---------- scrittura ----------
+  // Il nuovo testo va scritto nello stesso punto del flusso in cui stava il vecchio: cosi' resta sotto cio' che lo copriva,
+  // dentro gli stessi ritagli e con gli stessi colori. Poi si ripristina lo stato, perche' il testo seguente dipende da esso.
+  const inverse = m => { const d = m[0] * m[3] - m[1] * m[2]; return d ? [m[3] / d, -m[1] / d, -m[2] / d, m[0] / d, (m[2] * m[5] - m[3] * m[4]) / d, (m[1] * m[4] - m[0] * m[5]) / d] : null; };
+  function inPlace(e, rec, fbName) {
+    const { m, g } = e.seg, inv = rec ? inverse(g.ctm) : ID, fs = g.fs; if (!inv || !fs || !e.lay.out.length) return '';
+    const runs = []; for (const o of e.lay.out) { const k = o.ch !== undefined, l = runs[runs.length - 1]; if (l && l.k === k && l.op === o.op) l.o.push(o); else runs.push({ k, op: o.op, o: [o] }); }
+    let out = ' 0 Tc 0 Tw 100 Tz 0 Ts';
+    for (const r of runs) {
+      const x = r.o[0].x + e.lay.dx, t = mul([m[0] / fs, m[1] / fs, m[2] / fs, m[3] / fs, m[4] + x * m[0], m[5] + x * m[1]], inv); let arr = '', cx = r.o[0].x;
+      for (const o of r.o) { const k = (cx - o.x) * 1000; if (Math.abs(k) > 0.05) arr += ` ${num(k)} `; arr += r.k ? fbName(e.lay.fallback).enc(o.ch) : `<${hex(o.raw)}>`; cx = o.x + o.w; }
+      out += ` /${r.k ? fbName(e.lay.fallback).name : g.fn} ${num(fs)} Tf ${t.map(num).join(' ')} Tm [${arr}] TJ`;
+    }
+    if (!rec) return out;
+    return out + ` /${g.fn} ${num(fs)} Tf ${num(g.tc)} Tc ${num(g.tw)} Tw ${num(g.tz * 100)} Tz ${num(g.ts)} Ts ${rec.tlm.map(num).join(' ')} Tm [${num(-rec.off * 1000 / (fs * g.tz))}] TJ`;
+  }
   function rewrite(ctx, edits, fbName, childNames) {
-    const gone = new Set(), hit = new Set();
+    const gone = new Set(), hit = new Set(), at = new Map();
+    for (const e of edits) if (e.seg.ctx === ctx) { const i = e.seg.gl[0].o.op; at.set(i, [...(at.get(i) || []), e]); }
     for (const e of edits) if (e.seg.ctx === ctx) for (const { o } of e.seg.gl) if (!o.virtual) { gone.add(o); hit.add(o.op); }
+    // Se il testo nuovo esce dal ritaglio che conteneva il vecchio (per esempio una cella), si scrive alla fine, dove non c'e' ritaglio.
+    const late = e => e.seg.seen && !fits(e.seg.m, e.seg.g.clip, e.lay.dx, e.lay.dx + e.lay.end);
     let out = 'q\n', pos = 0;
     ctx.ops.forEach((o, i) => {
       const nm = o.op === 'Do' && o.a[0] && childNames[o.a[0].n];
@@ -321,22 +355,10 @@ const Engine = (() => {
         else { fn(); h += hex(it.raw); }
       }
       fh(); fn(); out += `${r.pre}[${arr}] TJ`;
+      for (const e of at.get(i) || []) if (!late(e)) out += inPlace(e, r, fbName);
     });
     out += ctx.src.slice(pos) + '\n' + 'Q '.repeat(ctx.depth + 1) + '\n';
-    for (const e of edits) {
-      const s = e.seg; if (s.ctx !== ctx || !e.lay.out.length) continue;
-      const [a, b, c, d, x0, y0] = s.m, g = s.g, runs = [];
-      for (const o of e.lay.out) { const k = o.ch !== undefined, l = runs[runs.length - 1]; if (l && l.k === k) l.o.push(o); else runs.push({ k, o: [o] }); }
-      out += `q ${g.gs} ${g.fill} `;
-      if (g.tr % 4 === 1 || g.tr % 4 === 2) out += `${g.stroke} ${num(g.lw * Math.sqrt(Math.abs(g.ctm[0] * g.ctm[3] - g.ctm[1] * g.ctm[2])))} w `;
-      out += `BT ${g.tr % 4} Tr 0 Tc 0 Tw 100 Tz 0 Ts\n`;
-      for (const r of runs) {
-        const x = r.o[0].x + e.lay.dx; let arr = '', cx = r.o[0].x;
-        for (const o of r.o) { const k = (cx - o.x) * 1000; if (Math.abs(k) > 0.05) arr += ` ${num(k)} `; arr += r.k ? fbName(e.lay.fallback).enc(o.ch) : `<${hex(o.raw)}>`; cx = o.x + o.w; }
-        out += `/${r.k ? fbName(e.lay.fallback).name : g.fn} 1 Tf ${[a, b, c, d, x0 + x * a, y0 + x * b].map(num).join(' ')} Tm [${arr}] TJ\n`;
-      }
-      out += 'ET Q\n';
-    }
+    for (const e of edits) if (e.seg.ctx === ctx && e.lay.out.length && late(e)) { const g = e.seg.g, tr = g.tr % 4; out += `q ${g.gs} ${g.fill} ${tr ? `${g.stroke} ${num(g.lw * Math.sqrt(Math.abs(g.ctm[0] * g.ctm[3] - g.ctm[1] * g.ctm[2])))} w` : ''} BT ${tr} Tr${inPlace(e, null, fbName)} ET Q\n`; }
     return out;
   }
   // Carica una copia del documento e vi applica righe modificate (edits), testi aggiunti ed evidenziazioni (objs).
@@ -346,14 +368,15 @@ const Engine = (() => {
     if (!edits.length && !objs.length && !scans.length) return doc;
     const cx = doc.context, pages = doc.getPages(), embedded = {};
     for (const e of edits) if (e.lay.fallback && !embedded[e.lay.fallback]) embedded[e.lay.fallback] = doc.embedStandardFont(e.lay.fallback);
-    const process = (ctx, res) => {
+    const byPage = new Map(); for (const e of edits) { const l = byPage.get(e.seg.page); l ? l.push(e) : byPage.set(e.seg.page, [e]); }
+    const process = (ctx, res, edits) => {
       const r = res instanceof PDFDict ? res.clone(cx) : cx.obj({}), dictOf = k => { const d = r.lookup(N(k)), c = d instanceof PDFDict ? d.clone(cx) : cx.obj({}); r.set(N(k), c); return c; };
       let fonts = null; const names = {}, child = {};
       const fbName = f => { if (!names[f]) { fonts = fonts || dictOf('Font'); const n = 'EdFb' + f.replace(/\W/g, ''); fonts.set(N(n), embedded[f].ref); names[f] = { name: n, enc: ch => embedded[f].encodeText(ch).toString() }; } return names[f]; };
       const inside = c => edits.some(e => e.seg.ctx === c) || Object.values(c.forms).some(inside);
       let xo = null;
       for (const [n, c] of Object.entries(ctx.forms)) if (inside(c)) {
-        xo = xo || dictOf('XObject'); const x = xo.lookup(N(n)), inner = process(c, x.dict.lookup(N('Resources')) || res), ns = cx.flateStream(fromBin(inner.src));
+        xo = xo || dictOf('XObject'); const x = xo.lookup(N(n)), inner = process(c, x.dict.lookup(N('Resources')) || res, edits), ns = cx.flateStream(fromBin(inner.src));
         for (const [k, v] of x.dict.entries()) if (!['/Filter', '/DecodeParms', '/Length'].includes(k.asString())) ns.dict.set(k, v);
         ns.dict.set(N('Resources'), inner.res); child[n] = n + 'Ed'; xo.set(N(child[n]), cx.register(ns));
       }
@@ -361,7 +384,7 @@ const Engine = (() => {
     };
     for (const i of new Set([...edits.map(e => e.seg.page), ...objs.map(o => o.p), ...scans.map(s => s.i)])) {
       if (!model.pages[i].ctx) continue;
-      const node = pages[i].node, r = process(model.pages[i].ctx, node.Resources());
+      const node = pages[i].node, r = process(model.pages[i].ctx, node.Resources(), byPage.get(i) || []);
       node.set(N('Contents'), cx.register(cx.flateStream(fromBin(r.src)))); node.set(N('Resources'), r.res);
     }
     for (const s of scans) await writeScan(doc, pages[s.i], s.p, s.e);
@@ -430,8 +453,8 @@ const Engine = (() => {
   // Il piano e' l'elenco delle pagine finali: { d: documento, p: pagina di origine, r: rotazione aggiunta }.
   const SAVE = { updateFieldAppearances: false, objectsPerTick: 400 };
   const load = async (docs, plan, edits, objs) => {
-    const m = new Map();
-    for (const d of new Set(plan.map(x => x.d))) m.set(d, await apply(docs[d], edits.filter(e => e.seg.d === d && plan.some(x => x.d === d && x.p === e.seg.page)), objs.filter(o => plan.some(x => x.d === d && o.d === d && x.p === o.p))));
+    const m = new Map(), used = new Set(plan.map(x => x.d + ':' + x.p));
+    for (const d of new Set(plan.map(x => x.d))) m.set(d, await apply(docs[d], edits.filter(e => e.seg.d === d && used.has(d + ':' + e.seg.page)), objs.filter(o => o.d === d && used.has(d + ':' + o.p))));
     return m;
   };
   const turn = (page, r) => { if (r) page.setRotation(PDFLib.degrees((((page.getRotation().angle + r) % 360) + 360) % 360)); };
