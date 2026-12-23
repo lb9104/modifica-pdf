@@ -47,7 +47,7 @@ async function openInto(f) { // apre un file nella finestra gia' presente, chied
 // Mac: il menu Condividi vuole un file su disco. La copia sta in una cartella temporanea, tolta alla chiusura.
 const shared = [];
 ipcMain.handle('share', async (_, name, data) => {
-  const dir = await fs.mkdtemp(path.join(app.getPath('temp'), 'modifica-pdf-')); shared.push(dir);
+  const dir = await fs.mkdtemp(path.join(app.getPath('temp'), 'modifica-pdf-condividi-')); shared.push(dir);
   const file = path.join(dir, path.basename(name)); await fs.writeFile(file, data);
   new ShareMenu({ filePaths: [file] }).popup({ window: win });
 });
