@@ -1,3 +1,5 @@
+🇮🇹 Italiano · [🇬🇧 English](NOTICE.en.md)
+
 # Componenti di terze parti
 
 Modifica PDF è distribuito con la [GPL 3](LICENSE). Include questi componenti, ognuno con la propria licenza:

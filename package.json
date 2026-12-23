@@ -1,8 +1,8 @@
 {
   "name": "modifica-pdf",
   "productName": "Modifica PDF",
-  "version": "1.3.2",
-  "description": "Editor PDF: testo, evidenziazioni, pagine, compressione e divisione",
+  "version": "1.4.0",
+  "description": "PDF editor in English and Italian / Editor PDF in italiano e inglese",
   "author": "lb9104",
   "private": true,
   "license": "GPL-3.0-only",
@@ -59,6 +59,7 @@
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
       "installerLanguages": [
+        "en_US",
         "it_IT"
       ],
       "language": "1040"
@@ -67,7 +68,7 @@
     "fileAssociations": [
       {
         "ext": "pdf",
-        "name": "Documento PDF",
+        "name": "PDF",
         "role": "Editor",
         "mimeType": "application/pdf",
         "rank": "Alternate"
@@ -106,7 +107,13 @@
       "icon": "build/icon.png",
       "category": "Office",
       "maintainer": "lb9104 <lb9104@users.noreply.github.com>",
-      "synopsis": "Editor PDF che lavora in locale"
+      "synopsis": "PDF editor that works locally / Editor PDF che lavora in locale",
+      "desktop": {
+        "entry": {
+          "Comment": "PDF editor that works on your device",
+          "Comment[it]": "Editor PDF che lavora sul tuo dispositivo"
+        }
+      }
     },
     "appImage": {
       "artifactName": "Modifica-PDF-${version}-linux.AppImage"

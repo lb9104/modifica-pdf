@@ -7,7 +7,8 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..', 'app');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.wasm': 'application/wasm' };
 const CSP = "default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self' data: blob:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' blob: data:; base-uri 'none'; form-action 'none'";
-let win = null, waiting = null;
+let win = null, waiting = null, english = Intl.DateTimeFormat().resolvedOptions().timeZone !== 'Europe/Rome'; // poi vale la lingua scelta nella pagina
+const t = (it, en) => english ? en : it;
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
 const pdfArg = argv => argv.slice(1).find(a => /\.pdf$/i.test(a) && !a.startsWith('-'));
@@ -15,7 +16,7 @@ const pdfArg = argv => argv.slice(1).find(a => /\.pdf$/i.test(a) && !a.startsWit
 async function openPath(file) {
   if (!file || !win) return;
   try { const b = await fs.readFile(file); win.webContents.send('open', path.basename(file), b); }
-  catch { dialog.showErrorBox('Modifica PDF', 'Non riesco ad aprire il file:\n' + file); }
+  catch { dialog.showErrorBox('Modifica PDF', t('Non riesco ad aprire il file:\n', 'This file cannot be opened:\n') + file); }
 }
 
 function create(file) {
@@ -28,7 +29,7 @@ function create(file) {
   win.on('close', async e => {
     if (sure) return; e.preventDefault();
     const dirty = await win.webContents.executeJavaScript('window.hasChanges?.() ?? false').catch(() => false);
-    if (dirty && dialog.showMessageBoxSync(win, { type: 'question', message: 'Chiudere senza scaricare il PDF modificato?', detail: 'Le modifiche andranno perse.', buttons: ['Annulla', 'Chiudi'], defaultId: 0, cancelId: 0 }) !== 1) return;
+    if (dirty && dialog.showMessageBoxSync(win, { type: 'question', message: t('Chiudere senza scaricare il PDF modificato?', 'Close without downloading the edited PDF?'), detail: t('Le modifiche andranno perse.', 'Your changes will be lost.'), buttons: [t('Annulla', 'Cancel'), t('Chiudi', 'Close')], defaultId: 0, cancelId: 0 }) !== 1) return;
     sure = true; win.close();
   });
   win.on('closed', () => { win = null; });
@@ -39,9 +40,10 @@ async function openInto(f) { // apre un file nella finestra gia' presente, chied
   if (!win?.isReady) { waiting = f; if (!win && app.isReady()) create(); return; }
   if (win.isMinimized()) win.restore(); win.focus();
   const dirty = await win.webContents.executeJavaScript('window.hasChanges?.() ?? false').catch(() => false);
-  if (dirty && dialog.showMessageBoxSync(win, { type: 'question', message: 'Aprire un altro PDF?', detail: 'Le modifiche a quello aperto andranno perse.', buttons: ['Annulla', 'Apri'], defaultId: 0, cancelId: 0 }) !== 1) return;
+  if (dirty && dialog.showMessageBoxSync(win, { type: 'question', message: t('Aprire un altro PDF?', 'Open another PDF?'), detail: t('Le modifiche a quello aperto andranno perse.', 'Changes to the open one will be lost.'), buttons: [t('Annulla', 'Cancel'), t('Apri', 'Open')], defaultId: 0, cancelId: 0 }) !== 1) return;
   openPath(f);
 }
+ipcMain.on('language', (_, l) => { english = l !== 'it'; });
 app.on('open-file', (e, f) => { e.preventDefault(); openInto(f); }); // Mac: doppio clic o "Apri con"
 
 if (!app.requestSingleInstanceLock()) app.quit();
@@ -60,8 +62,8 @@ else {
     s.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'] }, (_, cb) => cb({ cancel: true }));
     s.on('will-download', (_, item) => {
       if (process.env.MODIFICA_PDF_TEST_SAVE) item.setSavePath(process.env.MODIFICA_PDF_TEST_SAVE); // usato solo dal test automatico
-      else item.setSaveDialogOptions({ title: 'Salva', defaultPath: path.join(app.getPath('downloads'), item.getFilename()) });
-      const full = /-modificato\.pdf$/.test(item.getFilename());
+      else item.setSaveDialogOptions({ title: t('Salva', 'Save'), defaultPath: path.join(app.getPath('downloads'), item.getFilename()) });
+      const full = /-(modificato|edited)\.pdf$/.test(item.getFilename());
       item.once('done', (_, state) => { if (state === 'completed' && full) win?.webContents.executeJavaScript('window.markSaved()').catch(() => {}); });
     });
     create(pdfArg(process.argv));

@@ -1,3 +1,5 @@
+🇮🇹 Italiano · [🇬🇧 English](en/installation.md)
+
 # Installazione e primo avvio
 
 Scarica i file solo dalle [release di questo repository](https://github.com/lb9104/modifica-pdf/releases/latest). I programmi non sono firmati con un certificato a pagamento, quindi il sistema può chiedere conferma la prima volta.

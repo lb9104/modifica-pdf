@@ -1,3 +1,5 @@
+🇮🇹 Italiano · [🇬🇧 English](en/development.md)
+
 # Come è fatto e come si compila
 
 Il programma è una pagina web senza framework, uguale per tutte le versioni. Electron la mette in una finestra su computer, una piccola app Java la mostra su Android.
@@ -5,6 +7,7 @@ Il programma è una pagina web senza framework, uguale per tutte le versioni. El
 | Cartella | Contenuto |
 | --- | --- |
 | `app/index.html` | interfaccia dell'editor |
+| `app/lingua.js`, `app/inglese.js` | lingua dell'interfaccia e testi inglesi |
 | `app/engine.js` | lettura e riscrittura dei PDF |
 | `app/pdfjs.mjs` | caricamento di PDF.js, che mostra le pagine |
 | `app/ocr.js` | riconoscimento e modifica delle scansioni |
@@ -17,7 +20,7 @@ Il programma è una pagina web senza framework, uguale per tutte le versioni. El
 | `scripts/` | preparazione di librerie, sito, note di versione e immagini |
 | `licenze/` | licenze dei componenti compilati dentro altre librerie |
 | `test/` | prove automatiche |
-| `docs/` | documentazione |
+| `docs/` | documentazione, con la versione inglese in `docs/en/` |
 
 ## Come cambia il testo
 
@@ -32,6 +35,12 @@ Nelle scansioni Tesseract ricava parole e posizioni. `ocr.js` stima carattere, d
 `forms.js` disegna la pagina, separa l'inchiostro dallo sfondo e cerca due cose: zone vuote chiuse da linee (celle, caselle) e tratti sottili con spazio libero sopra (righe, puntini). Scarta sottolineature, bordi, indici e fogli a quadretti. Il nome del campo viene dal testo vicino.
 
 Le modifiche partono sempre dal file originale, così annulla e ripeti sono esatti.
+
+## Le lingue
+
+Nel codice i testi dell'interfaccia sono in italiano e fanno da chiave: `T('Chiudi')` restituisce il testo nella lingua scelta, e quelli scritti nella pagina HTML vengono tradotti all'apertura. L'inglese sta in `app/inglese.js` per l'editor e in `site/inglese.js` per la pagina iniziale. `npm run test:web` fallisce se manca una traduzione.
+
+La prima volta decide il fuso orario del dispositivo: `Europe/Rome` dà l'italiano, ogni altro l'inglese, senza richieste di rete. Le finestre di sistema usano la stessa lingua: i loro testi sono in `electron/main.js` e `MainActivity.java`.
 
 ## In locale
 
@@ -51,8 +60,8 @@ Se aggiungi una libreria, inseriscila anche in `scripts/licenze.mjs`: senza la s
 
 ## Pubblicare una versione
 
-1. Descrivi le novità in `CHANGELOG.md`, in una sezione con il nuovo numero.
-2. Aumenta la versione: `npm version minor --no-git-tag-version`. Aggiorna da solo anche i link di download nel README.
+1. Descrivi le novità in `CHANGELOG.md` e `CHANGELOG.en.md`, in una sezione con il nuovo numero.
+2. Aumenta la versione: `npm version minor --no-git-tag-version`. Aggiorna da solo anche i link di download nei due README.
 3. Apri una pull request: GitHub compila e prova tutto. Quando la unisci a `main`, GitHub ricompila, crea la release e poi aggiorna il sito.
 
 L'app Android è firmata con la chiave nei secret `ANDROID_KEYSTORE` e `ANDROID_KEYSTORE_PASSWORD`. Senza la stessa chiave gli aggiornamenti non si installano sopra la versione precedente.

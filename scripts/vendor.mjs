@@ -23,5 +23,5 @@ for (const s of Object.keys(R)) {
   cpSync(`${M}/@fontsource-variable/inter/files/inter-${s}-wght-normal.woff2`, `${V}/inter-${s}.woff2`); css += `@font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(inter-${s}.woff2) format("woff2");unicode-range:${R[s]}}\n`;
   for (const w of [600, 700]) { cpSync(`${M}/@fontsource/space-grotesk/files/space-grotesk-${s}-${w}-normal.woff2`, `${V}/grotesk-${s}-${w}.woff2`); css += `@font-face{font-family:"Space Grotesk";font-weight:${w};font-display:swap;src:url(grotesk-${s}-${w}.woff2) format("woff2");unicode-range:${R[s]}}\n`; }
 }
-writeFileSync(`${V}/fonts.css`, css); writeFileSync(`${V}/licenze.txt`, licenze());
+writeFileSync(`${V}/fonts.css`, css); writeFileSync(`${V}/licenze.txt`, licenze()); writeFileSync(`${V}/licenses.txt`, licenze('en'));
 writeFileSync(`${V}/versione.js`, `const VERSIONE = '${JSON.parse(readFileSync('package.json', 'utf8')).version}';\n`); console.log('app/vendor:', readdirSync(V).length, 'file');

@@ -1,4 +1,5 @@
 blank_issues_enabled: false
 contact_links:
   - { name: Guida all'uso, url: "https://github.com/lb9104/modifica-pdf/blob/main/docs/guida.md", about: Come si usa ogni funzione e quali sono i limiti }
-  - { name: Problema di sicurezza, url: "https://github.com/lb9104/modifica-pdf/security/advisories/new", about: Segnalalo in privato }
+  - { name: User guide, url: "https://github.com/lb9104/modifica-pdf/blob/main/docs/en/guide.md", about: How to use each feature and what the limits are }
+  - { name: Problema di sicurezza / Security issue, url: "https://github.com/lb9104/modifica-pdf/security/advisories/new", about: Segnalalo in privato / Report it privately }

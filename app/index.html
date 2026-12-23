@@ -3,8 +3,10 @@
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Modifica PDF</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self' data: blob:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' blob: data:; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="claude:search" content="Editor PDF in italiano con barra strumenti, miniature delle pagine e zoom: si modifica il testo cliccandolo, si aggiunge testo, si evidenzia, si cerca e sostituisce, si ruotano, aggiungono, spostano ed eliminano pagine, si comprime il file o lo si divide. Tutto viene elaborato nel browser. PDF editor, annotate, highlight, merge, compress, split PDF.">
+<meta name="claude:search" content="Editor PDF in italiano e inglese con barra strumenti, miniature delle pagine e zoom: si modifica il testo cliccandolo, si aggiunge testo, si evidenzia, si cerca e sostituisce, si ruotano, aggiungono, spostano ed eliminano pagine, si comprime il file o lo si divide. Tutto viene elaborato nel browser. PDF editor, annotate, highlight, merge, compress, split PDF. Interface in Italian and English.">
 <link rel="stylesheet" href="vendor/fonts.css">
+<script src="lingua.js"></script>
+<script src="inglese.js"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#161616);--ink:light-dark(#0c0c0c,#f4f4f2);--soft:light-dark(#5c5c58,#aaa9a3);--line:light-dark(#d9d9d4,#3a3a38);--desk:light-dark(#dededa,#0b0b0b);--hover:light-dark(#efefeb,#2a2a29);--hi:#ffe14d;--err:light-dark(#b3180c,#ff8a7d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -21,7 +23,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-#start{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#start{position:relative;min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 #start>div{padding:clamp(24px,5vw,72px);display:flex;flex-direction:column;justify-content:center;gap:20px;align-items:flex-start}
 #start h1{font-size:clamp(34px,5vw,52px);font-weight:700}
 #start p{margin:0;max-width:46ch}
@@ -29,8 +31,9 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 #drop .btn{background:#0c0c0c;color:#fff}
 #drop button,.lk{border:0;padding:0;text-decoration:underline;text-underline-offset:3px;font-weight:500}
 #drop :focus-within{outline:3px solid #2f6bff;outline-offset:2px}
+#start>.lingua{position:absolute;padding:0;display:block;top:12px;right:16px;color:#0c0c0c}
 .file{position:absolute;opacity:0;width:1px;height:1px}
-@media(max-width:640px){#start{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}}
+@media(max-width:640px){#start>.lingua{color:inherit}#start{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}}
 </style>
 <main id="start">
   <div><h1>Modifica PDF</h1>
@@ -40,13 +43,15 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
     <label class="btn"><input class="file" type="file" id="file" accept="application/pdf,.pdf">Scegli un file</label>
     <button id="demo">Prova con una lettera di esempio</button>
     <p id="msg" role="status"></p><button id="back" hidden>Torna al documento aperto</button></div>
+  <span data-lingua></span>
 </main>
 <script>
+Lingua.button(document.querySelector('#start [data-lingua]')); Lingua.apply(document.getElementById('start'));
 // Finche' l'editor si carica, il PDF scelto o trascinato resta in attesa: lo apre lo script principale appena e' pronto.
 var early = { file: null, off: false };
 (function () {
   var el = function (i) { return document.getElementById(i); }, files = function (e) { return e.dataTransfer && e.dataTransfer.types.includes('Files'); };
-  var keep = function (f) { if (f && !early.off) { early.file = f; el('msg').textContent = 'L’editor si sta caricando: il PDF si apre appena è pronto.'; } };
+  var keep = function (f) { if (f && !early.off) { early.file = f; el('msg').textContent = T('L’editor si sta caricando: il PDF si apre appena è pronto.'); } };
   el('file').onchange = function (e) { keep(e.target.files[0]); e.target.value = ''; };
   window.ondragover = function (e) { if (files(e)) { e.preventDefault(); el('drop').classList.add('over'); } };
   window.ondragleave = function () { el('drop').classList.remove('over'); };
@@ -121,7 +126,7 @@ input[type=radio],#cs{width:18px;height:18px;accent-color:#0c0c0c;flex:none}dial
 <div id="app" data-tool="edit" hidden>
   <header id="top"><span id="fname"></span>
     <button class="i" id="undo" title="Annulla (Ctrl+Z)" aria-label="Annulla" disabled data-ic="undo"></button><button class="i" id="redo" title="Ripeti (Ctrl+Y)" aria-label="Ripeti" disabled data-ic="redo"></button>
-    <button class="i" id="other" title="Apri un altro PDF" aria-label="Apri un altro PDF" data-ic="open"><span class="lg">Apri</span></button><button id="save" class="main" title="Ctrl+S" disabled>Scarica PDF</button></header>
+    <button class="i" id="other" title="Apri un altro PDF" aria-label="Apri un altro PDF" data-ic="open"><span class="lg">Apri</span></button><button id="save" class="main" title="Ctrl+S" disabled>Scarica<span class="lg">&nbsp;PDF</span></button><span data-lingua></span></header>
   <div id="tb" role="toolbar" aria-label="Strumenti">
     <div class="g" role="group" aria-label="Testo"><button type="button" class="gb" id="gtext" aria-haspopup="true" aria-expanded="false" data-ic="edit"><span>Testo</span></button><div class="gi"><button id="tedit" data-tool="edit" aria-pressed="true" data-ic="edit">Modifica testo</button><button id="ttext" data-tool="text" aria-pressed="false" data-ic="text">Aggiungi testo</button><button id="thl" data-tool="hl" aria-pressed="false" data-ic="hl">Evidenzia</button><button id="tfind" aria-pressed="false" title="Ctrl+F" data-ic="find">Trova</button><button id="tocr" data-ic="ocr">Riconosci testo</button></div></div>
     <div class="g" role="group" aria-label="Moduli"><button type="button" class="gb" id="gform" aria-haspopup="true" aria-expanded="false" data-ic="fill"><span>Moduli</span></button><div class="gi"><button id="fdet" data-ic="det">Rileva campi</button><button id="tform" data-tool="form" aria-pressed="false" data-ic="fill">Compila campi</button></div></div>
@@ -186,9 +191,10 @@ input[type=radio],#cs{width:18px;height:18px;accent-color:#0c0c0c;flex:none}dial
 <script src="ocr.js"></script>
 <script src="forms.js"></script>
 <script type="module">
-try { await import('./pdfjs.mjs'); } catch (e) { early.off = true; document.getElementById('msg').textContent = 'Questo browser è troppo vecchio per aprire l’editor. Aggiornalo, oppure usa una versione recente di Chrome, Edge, Firefox o Safari.'; throw e; }
+try { await import('./pdfjs.mjs'); } catch (e) { early.off = true; document.getElementById('msg').textContent = T('Questo browser è troppo vecchio per aprire l’editor. Aggiornalo, oppure usa una versione recente di Chrome, Edge, Firefox o Safari.'); throw e; }
 {
 const $ = i => document.getElementById(i);
+Lingua.button(document.querySelector('#top [data-lingua]')); Lingua.apply(document.body);
 const IC = {
   undo: 'M4 5v6h6M4.500 11a8 8 0 1 1 1.500 6', redo: 'M20 5v6h-6M19.500 11a8 8 0 1 0-1.500 6', open: 'M3 19V5h6l2 3h9v3M3 19l3-8h16l-3 8z',
   edit: 'M4 6h10M4 11h7M4 16h5M13 19l1-4 6-6 3 3-6 6z', text: 'M4 7V4h12v3M10 4v13M7 17h6M19 14v7M15.500 17.500h7', hl: 'M4 21h16M8 14l3 3 9-9-3-3zM8 14l-2 4 5-1', ocr: 'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 9h8M8 12h8M8 15h5', find: 'M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13M15.500 15.500 21 21',
@@ -201,33 +207,35 @@ let tool = 'edit', findOn = false, zoom = 0, page = 0, sel = new Set(), anchor =
 const style = { font: 'Helvetica', size: 12, bold: false, italic: false, color: '#000000' };
 // Nell'artifact il salvataggio passa dalla piattaforma; aperto come file locale usa un normale download.
 const dl = window.claude?.use ? window.claude.use('downloads').catch(() => null) : null;
-const textOf = s => edits.get(s.key)?.text ?? s.text, plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
-const live = () => plan.flatMap(x => docs[x.d].pages[x.p].segs), note = t => { $('nocr').hidden = true; $('note').hidden = !t; $('note').firstChild.textContent = t; };
+const textOf = s => edits.get(s.key)?.text ?? s.text, plural = (n, a, b) => n + ' ' + T(n === 1 ? a : b);
+const live = () => plan.flatMap(x => docs[x.d].pages[x.p].segs), note = t => { $('nocr').hidden = true; $('note').hidden = !t; tell($('note').firstChild, t); };
+// Un messaggio puo' essere una funzione: cosi' se cambia la lingua si riscrive (vedi "lingua" in fondo).
+const told = new Map(), tell = (el, t) => { const x = typeof t === 'function' ? t() : t || ''; el.textContent = x; typeof t === 'function' ? told.set(el, [t, x]) : told.delete(el); };
 $('nx').onclick = () => note('');
 // Registra un documento: il primo e' quello aperto, gli altri sono pagine aggiunte.
 function register(m, list, d) { list[d] = m; m.fields = Forms.real(m, d); for (const p of m.pages) for (const s of p.segs) { s.d = d; s.key = d + ':' + s.key; } return m.pages.map((_, p) => ({ id: ++nid, d, p, r: 0 })); }
 
 async function openFile(buf, fname) {
-  const my = ++loading; $('msg').textContent = 'Lettura del documento…';
+  const my = ++loading; tell($('msg'), () => T('Lettura del documento…'));
   try {
-    const m = await Engine.open(new Uint8Array(buf), (i, n) => { $('msg').textContent = `Lettura del documento: pagina ${i} di ${n}`; });
+    const m = await Engine.open(new Uint8Array(buf), (i, n) => { tell($('msg'), () => T('Lettura del documento: pagina {i} di {n}', { i, n })); });
     if (my !== loading) return;
     ted = null; $('ta')?.remove(); closeEd(); finding++; $('fdet').disabled = false; fills = new Map(); OCR.release(docs); docs = []; plan = register(m, docs, 0); name = fname; edits = new Map(); objs = []; past = []; future = []; zoom = 0; page = 0; sel = new Set([plan[0].id]);
     $('pages').textContent = $('tl').textContent = ''; boxes = []; framed = null; $('fname').textContent = fname; $('find').value = $('repl').value = ''; setTool('edit');
     const segs = m.pages.reduce((n, p) => n + p.segs.length, 0), any = k => m.pages.some(p => p.info[k]), n = [];
-    if (!segs) n.push(any('images') || any('hidden') ? 'Questo PDF è una scansione. Per modificare o cercare quello che c’è scritto, riconosci prima il testo.' : 'In questo PDF non c’è testo modificabile.');
+    if (!segs) n.push(any('images') || any('hidden') ? () => T('Questo PDF è una scansione. Per modificare o cercare quello che c’è scritto, riconosci prima il testo.') : () => T('In questo PDF non c’è testo modificabile.'));
     else {
-      if (any('hidden')) n.push('Alcune pagine sono scansioni: per modificarne il testo bisogna prima riconoscerlo.');
-      if (any('locked')) n.push('Una parte del testo usa caratteri senza corrispondenza leggibile e non è cliccabile.');
+      if (any('hidden')) n.push(() => T('Alcune pagine sono scansioni: per modificarne il testo bisogna prima riconoscerlo.'));
+      if (any('locked')) n.push(() => T('Una parte del testo usa caratteri senza corrispondenza leggibile e non è cliccabile.'));
     }
-    if (m.signed) n.push('Il documento è firmato digitalmente: modificandolo la firma non sarà più valida.');
-    if (m.fields.length) n.push(`Il documento ha ${plural(m.fields.length, 'campo modulo', 'campi modulo')}: scegli “Compila campi” per riempirli.`);
-    note(n.join(' ')); $('nocr').hidden = !m.pages.some(OCR.isScan); $('start').hidden = true; $('app').hidden = false; $('thumbs').hidden = innerWidth <= 640; $('side').hidden = innerWidth < 1000; $('pane').scrollTop = 0; $('msg').textContent = '';
+    if (m.signed) n.push(() => T('Il documento è firmato digitalmente: modificandolo la firma non sarà più valida.'));
+    if (m.fields.length) n.push(() => T('Il documento ha {n}: scegli “Compila campi” per riempirli.', { n: plural(m.fields.length, 'campo modulo', 'campi modulo') }));
+    note(n.length && (() => n.map(f => f()).join(' '))); $('nocr').hidden = !m.pages.some(OCR.isScan); $('start').hidden = true; $('app').hidden = false; $('thumbs').hidden = innerWidth <= 640; $('side').hidden = innerWidth < 1000; $('pane').scrollTop = 0; tell($('msg'), '');
     refresh();
   } catch (e) {
     if (my !== loading) return;
     $('app').hidden = true; $('start').hidden = false;
-    $('msg').textContent = /encrypt/i.test(e.message) ? 'Il PDF è protetto da password o da restrizioni: serve una copia senza protezione.' : 'Non riesco a leggere questo file. Controlla che sia un PDF integro.';
+    tell($('msg'), /encrypt/i.test(e.message) ? () => T('Il PDF è protetto da password o da restrizioni: serve una copia senza protezione.') : () => T('Non riesco a leggere questo file. Controlla che sia un PDF integro.'));
     console.error(e);
   }
 }
@@ -247,13 +255,14 @@ function box(x) {
 }
 // Allinea i riquadri al piano delle pagine, riusando quelli gia' disegnati.
 let framed = null;
+function label(b) { b.el.setAttribute('aria-label', T('Pagina {n}', { n: b.i + 1 })); b.bt.setAttribute('aria-label', T('Vai alla pagina {n}', { n: b.i + 1 })); }
 async function frame(v, order) {
   if (order === framed && boxes.length === order.length) return () => { if (!ff) closeEd(); }; // le pagine non sono cambiate
   const old = new Map(boxes.map(b => [b.id, b])), next = [];
   for (let i = 0; i < order.length; i++) next.push([old.get(order[i].id) || box(order[i]), (await v.getPage(i + 1)).getViewport({ scale: 1 }), order[i]]);
   return () => {
     closeEd(); framed = order; const y = pane.scrollTop;
-    boxes = next.map(([b, vp, x], i) => { b.i = i; b.vp = vp; b.x = x; b.el.setAttribute('aria-label', 'Pagina ' + (i + 1)); b.bt.style.aspectRatio = vp.width + '/' + vp.height; b.bt.style.width = (vp.width > vp.height ? 124 : 104) + 'px'; b.lab.textContent = i + 1; b.bt.setAttribute('aria-label', 'Vai alla pagina ' + (i + 1)); return b; });
+    boxes = next.map(([b, vp, x], i) => { b.i = i; b.vp = vp; b.x = x; b.bt.style.aspectRatio = vp.width + '/' + vp.height; b.bt.style.width = (vp.width > vp.height ? 124 : 104) + 'px'; b.lab.textContent = i + 1; label(b); return b; });
     if ($('pages').children.length !== boxes.length || boxes.some((b, i) => $('pages').children[i] !== b.el)) {
       $('pages').replaceChildren(...boxes.map(b => b.el)); $('tl').replaceChildren(...boxes.map(b => b.li)); io.disconnect(); tio.disconnect(); boxes.forEach(b => { io.observe(b.el); tio.observe(b.li); });
     }
@@ -286,9 +295,9 @@ function where() { // pagina corrente durante lo scorrimento
 }
 pane.addEventListener('scroll', where, { passive: true });
 function status() {
-  $('pno').textContent = `Pagina ${page + 1} di ${plan.length}` + (sel.size > 1 ? `, ${sel.size} selezionate` : '');
+  $('pno').textContent = T('Pagina {i} di {n}', { i: page + 1, n: plan.length }) + (sel.size > 1 ? T(', {n} selezionate', { n: sel.size }) : '');
   boxes.forEach(b => { const s = sel.has(b.id); if (b.li.classList.contains('sel') !== s) { b.li.classList.toggle('sel', s); if (s && sel.size === 1) { const t = $('tl'), y = b.li.offsetTop - t.offsetTop; if (y < t.scrollTop || y + b.li.offsetHeight > t.scrollTop + t.clientHeight) t.scrollTop = y - 20; } } });
-  $('delp').disabled = sel.size >= plan.length; $('delp').lastChild.textContent = sel.size > 1 ? 'Elimina pagine' : 'Elimina pagina'; $('pup').disabled = sel.has(plan[0]?.id); $('pdn').disabled = sel.has(plan[plan.length - 1]?.id);
+  $('delp').disabled = sel.size >= plan.length; $('delp').lastChild.textContent = sel.size > 1 ? T('Elimina pagine') : T('Elimina pagina'); $('pup').disabled = sel.has(plan[0]?.id); $('pdn').disabled = sel.has(plan[plan.length - 1]?.id);
 }
 
 // Posizioni: pt converte dal sistema della riga (in em) ai punti della vista.
@@ -303,10 +312,10 @@ function marks(b) {
   else for (const s of docs[b.x.d].pages[b.x.p].segs) {
     const e = edits.get(s.key), pt = place(b, Engine.mul(s.m, s.ctx.base)), x0 = e ? e.lay.dx : 0, len = Math.max(e ? e.lay.end : s.end, 0.6), t = document.createElement('button');
     t.className = 's' + (e ? ' ed' : '') + (q && q.test(textOf(s)) ? ' hit' : ''); if (q) q.lastIndex = 0;
-    put(t, b, pt(x0, .85), pt(x0 + len, .85), pt(x0, -.25)); t.setAttribute('aria-label', 'Modifica: ' + (textOf(s) || 'testo eliminato')); t.onclick = () => openEd(s, b, t); f.append(t);
+    put(t, b, pt(x0, .85), pt(x0 + len, .85), pt(x0, -.25)); t.setAttribute('aria-label', T('Modifica: {t}', { t: textOf(s) || T('testo eliminato') })); t.onclick = () => openEd(s, b, t); f.append(t);
   }
   for (const o of mine(b)) if (o.type === 'text' && o !== ted?.o) {
-    const pt = place(b, frameOf(o)), z = Engine.textSize(o), t = document.createElement('button'); t.className = 't'; put(t, b, pt(0, 0), pt(Math.max(z.w, 6), 0), pt(0, -z.h)); t.setAttribute('aria-label', 'Testo aggiunto: ' + o.text); t.onpointerdown = e => dragText(e, o, b, t); t.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); editText(b, o); } if (e.key === 'Delete') dropObj(o.id); }; f.append(t);
+    const pt = place(b, frameOf(o)), z = Engine.textSize(o), t = document.createElement('button'); t.className = 't'; put(t, b, pt(0, 0), pt(Math.max(z.w, 6), 0), pt(0, -z.h)); t.setAttribute('aria-label', T('Testo aggiunto: {t}', { t: o.text })); t.onpointerdown = e => dragText(e, o, b, t); t.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); editText(b, o); } if (e.key === 'Delete') dropObj(o.id); }; f.append(t);
   }
   if (tool === 'form') for (const { x, i } of boxesOf(b.x)) f.append(fieldMark(b, x, i));
   b.el.append(f); if (ff?.b === b) { const t = [...b.el.querySelectorAll('.f')].find(e => e.box === ff.x); if (t) { ff.el = t; t.classList.add('now'); if (ff.typed) ff.show(); } } // il campo aperto resta aperto const h = mine(b).find(o => o.id === hsel); if (h) b.el.append(shape(b, h.quads, '', 'q on'));
@@ -337,23 +346,23 @@ async function update() {
     const v = await openPdf(out.slice()), apply = my === job && await frame(v, order);
     if (my !== job) { closePdf(v); return ready; }
     const old = view; view = v; bytes = out; seq++; apply(); boxes.forEach(b => { if (b.on) draw(b); if (b.ton) thumb(b); }); setTimeout(() => old && old !== view && closePdf(old), 1500);
-  } catch (e) { console.error(e); if (my === job) note('Non sono riuscito ad applicare l’ultima modifica. Annullala e riprova in un altro modo.'); }
+  } catch (e) { console.error(e); if (my === job) note(() => T('Non sono riuscito ad applicare l’ultima modifica. Annullala e riprova in un altro modo.')); }
 }
 const pos = (d, p) => plan.findIndex(x => x.d === d && x.p === p);
 function panel() {
   const own = plan.filter(x => !x.d), rot = plan.filter(x => x.r).length, add = plan.length - own.length, del = docs[0].pages.length - own.length, mv = own.some((x, i) => i && x.p < own[i - 1].p), n = edits.size + objs.length + fills.size;
-  $('pinfo').textContent = [rot && plural(rot, 'pagina ruotata', 'pagine ruotate'), add && plural(add, 'pagina aggiunta', 'pagine aggiunte'), del && plural(del, 'pagina eliminata', 'pagine eliminate'), mv && 'ordine cambiato'].filter(Boolean).join(', ');
-  $('undo').disabled = !past.length; $('redo').disabled = !future.length; $('save').disabled = !n && untouched(); $('empty').hidden = n > 0 || $('pinfo').textContent; $('sh').textContent = n ? `Modifiche (${n})` : 'Modifiche';
+  $('pinfo').textContent = [rot && plural(rot, 'pagina ruotata', 'pagine ruotate'), add && plural(add, 'pagina aggiunta', 'pagine aggiunte'), del && plural(del, 'pagina eliminata', 'pagine eliminate'), mv && T('ordine cambiato')].filter(Boolean).join(', ');
+  $('undo').disabled = !past.length; $('redo').disabled = !future.length; $('save').disabled = !n && untouched(); $('empty').hidden = n > 0 || $('pinfo').textContent; $('sh').textContent = n ? T('Modifiche ({n})', { n }) : T('Modifiche');
   const rows = [...[...edits.values()].map(e => ({ p: pos(e.seg.d, e.seg.page), e })), ...objs.map(o => ({ p: pos(o.d, o.p), o })), ...extras().filter(o => o.type === 'field').map(c => ({ p: pos(c.d, c.p), c }))].sort((a, b) => a.p - b.p);
   const LIMIT = 200, more = rows.length - LIMIT; // migliaia di voci bloccherebbero la pagina
   $('list').replaceChildren(...rows.slice(0, LIMIT).map(({ p, e, o, c }) => {
     const li = document.createElement('li'), mk = (t, x) => { const n = document.createElement(t); n.textContent = x; li.append(n); return n; };
-    if (c) { const show = v => c.f.kind === 'choice' ? v.split('\n').map(x => c.f.options.find(o => o.v === x)?.t ?? x).join(', ') : c.f.kind === 'check' ? (v ? 'Selezionato' : 'Non selezionato') : c.f.secret ? '•'.repeat(v.length) : v; if (c.f.value) mk('del', show(c.f.value)); mk('span', (c.f.label ? c.f.label + ': ' : '') + (show(c.value) || '(vuoto)')); mk('small', `Campo compilato, pagina ${p + 1}`); mk('button', c.f.value ? 'Ripristina' : 'Svuota').onclick = () => setFill(c.f, c.f.value); return li; }
-    if (e) { mk('del', e.seg.text); mk('span', e.text || '(testo eliminato)'); } else if (o.type === 'hl') mk('mark', o.text || 'Area evidenziata').style.setProperty('--c', o.color); else mk('span', o.text);
-    mk('small', `${e ? (e.seg.scan ? 'Testo modificato nell’immagine' : 'Testo modificato') : o.type === 'hl' ? 'Evidenziazione' : 'Testo aggiunto'}, pagina ${p + 1}`); if (e?.lay.fallback) mk('small', `Il carattere del PDF non contiene tutte le lettere nuove: usato ${e.lay.fallback.replace('-', ' ')}.`);
-    mk('button', e ? 'Ripristina' : 'Rimuovi').onclick = () => e ? commit([[e.seg, null]]) : dropObj(o.id); return li;
+    if (c) { const show = v => c.f.kind === 'choice' ? v.split('\n').map(x => c.f.options.find(o => o.v === x)?.t ?? x).join(', ') : c.f.kind === 'check' ? (v ? T('Selezionato') : T('Non selezionato')) : c.f.secret ? '•'.repeat(v.length) : v; if (c.f.value) mk('del', show(c.f.value)); mk('span', (c.f.label ? c.f.label + ': ' : '') + (show(c.value) || T('(vuoto)'))); mk('small', T('Campo compilato, pagina {n}', { n: p + 1 })); mk('button', c.f.value ? T('Ripristina') : T('Svuota')).onclick = () => setFill(c.f, c.f.value); return li; }
+    if (e) { mk('del', e.seg.text); mk('span', e.text || T('(testo eliminato)')); } else if (o.type === 'hl') mk('mark', o.text || T('Area evidenziata')).style.setProperty('--c', o.color); else mk('span', o.text);
+    mk('small', e ? (e.seg.scan ? T('Testo modificato nell’immagine, pagina {n}', { n: p + 1 }) : T('Testo modificato, pagina {n}', { n: p + 1 })) : o.type === 'hl' ? T('Evidenziazione, pagina {n}', { n: p + 1 }) : T('Testo aggiunto, pagina {n}', { n: p + 1 })); if (e?.lay.fallback) mk('small', T('Il carattere del PDF non contiene tutte le lettere nuove: usato {f}.', { f: e.lay.fallback.replace('-', ' ') }));
+    mk('button', e ? T('Ripristina') : T('Rimuovi')).onclick = () => e ? commit([[e.seg, null]]) : dropObj(o.id); return li;
   }));
-  if (more > 0) { const li = document.createElement('li'); li.textContent = `…e altre ${more} modifiche`; $('list').append(li); }
+  if (more > 0) { const li = document.createElement('li'); li.textContent = T('…e altre {n} modifiche', { n: more }); $('list').append(li); }
 }
 const dropObj = id => { if (hsel === id) hsel = 0; step({ objs: objs.filter(o => o.id !== id) }); options(); };
 $('undo').onclick = () => { if (past.length) { closeEd(); hsel = 0; future.push(snap()); ({ edits, plan, objs, fills } = past.pop()); refresh(); options(); } };
@@ -368,14 +377,14 @@ function options() {
   const s = ted || style; $('tfont').value = s.font; if (![...$('tsize').options].some(o => +o.value === s.size)) $('tsize').add(new Option(s.size)); $('tsize').value = s.size; $('tb1').setAttribute('aria-pressed', s.bold); $('ti1').setAttribute('aria-pressed', s.italic); $('tcol').value = s.color;
   const h = objs.find(o => o.id === hsel); $('hdel').hidden = !h; $('hhint').hidden = !!h; $('hcol').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === (h?.color || hcolor)));
   // il pulsante del gruppo mostra lo strumento attivo
-  const fm = tool === 'form', on = $(findOn ? 'tfind' : { edit: 'tedit', text: 'ttext', hl: 'thl', form: 'tedit' }[tool]), g = $('gtext'); g.classList.toggle('act', !fm); $('gform').classList.toggle('act', fm); g.querySelector('path').setAttribute('d', IC[on.dataset.ic]); g.dataset.on = on.textContent; g.setAttribute('aria-label', 'Testo: ' + on.textContent);
+  const fm = tool === 'form', on = $(findOn ? 'tfind' : { edit: 'tedit', text: 'ttext', hl: 'thl', form: 'tedit' }[tool]), g = $('gtext'); g.classList.toggle('act', !fm); $('gform').classList.toggle('act', fm); g.querySelector('path').setAttribute('d', IC[on.dataset.ic]); g.dataset.on = on.textContent; g.setAttribute('aria-label', T('Testo: {t}', { t: on.textContent }));
   if ($('app').offsetWidth) { collapse($('tb')); collapse($('ctx')); }
 }
 document.querySelectorAll('#tb [data-tool]').forEach(b => b.onclick = () => setTool(b.dataset.tool));
 $('tform').onclick = () => { setTool('form'); if (tool === 'form' && !allFields().length) $('fdet').click(); };
 $('tfind').onclick = () => { setTool('edit', !findOn); if (findOn) { $('find').focus(); $('find').select(); } };
 $('tsize').append(...[8, 9, 10, 11, 12, 13, 14, 16, 18, 20, 24, 28, 32, 40, 48, 60, 72].map(n => new Option(n)));
-$('hcol').append(...[['#ffe14d', 'Giallo'], ['#a5f08a', 'Verde'], ['#8fdcff', 'Azzurro'], ['#ffb3d1', 'Rosa'], ['#ffc27a', 'Arancione']].map(([c, t]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.c = c; b.title = t; b.setAttribute('aria-label', t); b.style.setProperty('--c', c); b.onclick = () => { hcolor = c; const o = objs.find(o => o.id === hsel); if (o && o.color !== c) step({ objs: objs.map(x => x === o ? { ...o, color: c } : x) }); options(); }; return b; }));
+$('hcol').append(...[['#ffe14d', 'Giallo'], ['#a5f08a', 'Verde'], ['#8fdcff', 'Azzurro'], ['#ffb3d1', 'Rosa'], ['#ffc27a', 'Arancione']].map(([c, t]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.c = c; b.title = t; b.setAttribute('aria-label', t); b.style.setProperty('--c', c); b.onclick = () => { hcolor = c; const o = objs.find(o => o.id === hsel); if (o && o.color !== c) step({ objs: objs.map(x => x === o ? { ...o, color: c } : x) }); options(); }; return b; })); Lingua.apply($('hcol'));
 $('hdel').onclick = () => dropObj(hsel);
 
 // ---------- gruppi che diventano menu quando manca spazio ----------
@@ -384,7 +393,7 @@ function collapse(bar) { // chiude un gruppo alla volta, partendo dall'ultimo, f
   const gs = groups$.filter(g => bar.contains(g)).reverse(), was = gs.map(g => g.classList.contains('min')).join(); gs.forEach(g => g.classList.remove('min')); bar.classList.remove('tight');
   for (const g of gs) { if (bar.scrollWidth <= bar.clientWidth) break; g.classList.add('min'); }
   if (bar.id === 'tb' && gs.every(g => g.classList.contains('min'))) bar.classList.add('tight');
-  if (bar.id === 'tb') $('gtext').querySelector('span').textContent = bar.classList.contains('tight') ? 'Testo' : $('gtext').dataset.on || 'Testo'; // il nome dello strumento non ci sta
+  if (bar.id === 'tb') $('gtext').querySelector('span').textContent = bar.classList.contains('tight') ? T('Testo') : $('gtext').dataset.on || T('Testo'); // il nome dello strumento non ci sta
   if (gs.map(g => g.classList.contains('min')).join() !== was) shut();
 }
 for (const g of groups$) {
@@ -402,7 +411,7 @@ const point = (e, b) => { const r = b.el.getBoundingClientRect(); return b.vp.co
 function editText(b, o, at) {
   commitText(); closeEd(); let s = o;
   if (!o) { const p = b.vp.convertToPdfPoint(0, 0), q = b.vp.convertToPdfPoint(100, 0); s = { ...style, type: 'text', d: b.x.d, p: b.x.p, a: Math.atan2(q[1] - p[1], q[0] - p[0]), text: '', x: 0, y: 0 }; const m = frameOf(s), up = style.size * .6; s.x = at[0] + m[2] * up; s.y = at[1] + m[3] * up; }
-  ted = { ...s, o, b }; const t = document.createElement('textarea'); t.id = 'ta'; t.value = s.text; t.spellcheck = false; t.wrap = 'off'; t.setAttribute('aria-label', 'Testo da aggiungere'); t.oninput = () => { ted.text = t.value; look(); };
+  ted = { ...s, o, b }; const t = document.createElement('textarea'); t.id = 'ta'; t.value = s.text; t.spellcheck = false; t.wrap = 'off'; t.setAttribute('aria-label', T('Testo da aggiungere')); t.oninput = () => { ted.text = t.value; look(); };
   t.onkeydown = e => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); cancelText(); } if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (commitText()) setTool('edit'); } };
   marks(b); b.el.append(t); look(); options(); t.focus({ preventScroll: true });
 }
@@ -413,7 +422,7 @@ function look() {
 function cancelText() { if (!ted) return; const b = ted.b; ted = null; $('ta')?.remove(); marks(b); options(); }
 function commitText() { // false se il testo contiene caratteri non disponibili
   if (!ted) return true; const { o, b, ...s } = ted, bad = Engine.missing(s.text, s);
-  if (bad.length) { $('terr').textContent = 'Caratteri non disponibili: ' + bad.join(' '); return false; }
+  if (bad.length) { $('terr').textContent = T('Caratteri non disponibili: {c}', { c: bad.join(' ') }); return false; }
   s.text = s.text.replace(/\s+$/, ''); const same = o && ['text', 'font', 'size', 'bold', 'italic', 'color'].every(k => o[k] === s[k]);
   if (same || (!s.text && !o)) { cancelText(); return true; }
   ted = null; $('ta')?.remove(); const n = { ...s, id: o?.id || ++nid }; step({ objs: o ? (s.text ? objs.map(x => x === o ? n : x) : objs.filter(x => x !== o)) : [...objs, n] }); options(); return true;
@@ -483,7 +492,7 @@ $('esc').onclick = closeEd;
 $('editor').onsubmit = e => {
   e.preventDefault(); if (!cur) return;
   const f = $('sf').value, r = make(cur, $('val').value, $('al').value, { font: f.replace('+', ''), bold: f.endsWith('+') });
-  if (r.bad) { $('edmsg').textContent = 'Questi caratteri non sono disponibili: ' + r.bad.join(' '); return; }
+  if (r.bad) { $('edmsg').textContent = T('Caratteri non disponibili: {c}', { c: r.bad.join(' ') }); return; }
   const o = edits.get(cur.key), s = cur; closeEd();
   if ((o?.text ?? s.text) !== (r.edit?.text ?? s.text) || (o && r.edit && (o.align !== r.edit.align || JSON.stringify(o.lay.st) !== JSON.stringify(r.edit.lay.st)))) commit([[s, r.edit]]);
 };
@@ -505,9 +514,9 @@ const extras = () => [...objs, ...[...fills.values()].map(({ f, value }) => { co
 function setFill(f, v) { if (v === filled(f)) return; const n = new Map(fills); v === f.value ? n.delete(f.key) : n.set(f.key, { f, value: v }); step({ fills: n }); if (tool === 'form') fieldHint(); }
 function fieldMark(b, x, i) {
   const t = document.createElement('button'), pt = place(b, frameOf(x)), v = filled(x.f), on = x.f.kind === 'check' && v === x.on; t.type = 'button'; t.className = 'f' + (x.f.kind === 'check' ? ' ck' : '') + (v ? ' ed' : ''); put(t, b, pt(0, 0), pt(x.w, 0), pt(0, -x.h)); t.box = x; t.dataset.k = x.f.key + '/' + i;
-  if (x.f.kind === 'check') { t.setAttribute('role', x.f.radio ? 'radio' : 'checkbox'); t.setAttribute('aria-checked', on); } t.setAttribute('aria-label', (x.f.label || 'Campo') + (x.f.kind !== 'check' && v && !x.f.secret ? ': ' + v : '')); return t;
+  if (x.f.kind === 'check') { t.setAttribute('role', x.f.radio ? 'radio' : 'checkbox'); t.setAttribute('aria-checked', on); } t.setAttribute('aria-label', (x.f.label || T('Campo')) + (x.f.kind !== 'check' && v && !x.f.secret ? ': ' + v : '')); return t;
 }
-function fieldHint() { const l = [...new Set(allFields().map(o => o.x.f))], n = l.filter(f => filled(f)).length; $('fnext1').hidden = !l.length; $('fhint').textContent = l.length ? `Compilati ${n} di ${l.length}` : 'Nessun campo: premi “Rileva campi” per cercarli.'; }
+function fieldHint() { const l = [...new Set(allFields().map(o => o.x.f))], n = l.filter(f => filled(f)).length; $('fnext1').hidden = !l.length; $('fhint').textContent = l.length ? T('Compilati {i} di {n}', { i: n, n: l.length }) : T('Nessun campo: premi “Rileva campi” per cercarli.'); }
 // Il clic si cerca per posizione: confermando un campo la pagina si ridisegna e il pulsante premuto puo' essere gia' stato sostituito.
 $('pages').addEventListener('click', e => { if (tool !== 'form' || e.target.closest('#fed')) return; const t = e.target.closest('.f') || (e.detail && document.elementsFromPoint(e.clientX, e.clientY).find(n => n.classList.contains('f'))); if (t) enter(t); });
 function enter(t) {
@@ -517,9 +526,9 @@ function enter(t) {
 }
 function openField(b, x, t) {
   closeEd(); const f = x.f, v = filled(f), ed = $('fed'), sel = f.kind === 'choice' && !(f.free && !f.options.some(o => o.v === v) && v), c = document.createElement(sel ? 'select' : f.multi ? 'textarea' : 'input'); c.id = 'fdval';
-  if (sel) { if (f.many) c.multiple = true; else c.append(new Option('(nessuna scelta)', '')); c.append(...f.options.map(o => new Option(o.t, o.v))); const s = v.split('\n'); [...c.options].forEach(o => { o.selected = f.many ? s.includes(o.value) : o.value === v; }); }
+  if (sel) { if (f.many) c.multiple = true; else c.append(new Option(T('(nessuna scelta)'), '')); c.append(...f.options.map(o => new Option(o.t, o.v))); const s = v.split('\n'); [...c.options].forEach(o => { o.selected = f.many ? s.includes(o.value) : o.value === v; }); }
   else { if (!f.multi) c.type = f.secret ? 'password' : 'text'; if (f.max) c.maxLength = f.max; c.autocomplete = 'off'; c.spellcheck = false; c.value = v; }
-  $('fdlab').textContent = f.label || (f.shape === 'comb' ? `Caselle: ${f.max} caratteri` : 'Campo senza nome'); $('fdlab').htmlFor = 'fdval'; $('fdin').replaceChildren(c); $('fderr').textContent = ''; t.classList.add('now');
+  $('fdlab').textContent = f.label || (f.shape === 'comb' ? T('Caselle: {n} caratteri', { n: f.max }) : T('Campo senza nome')); $('fdlab').htmlFor = 'fdval'; $('fdin').replaceChildren(c); $('fderr').textContent = ''; t.classList.add('now');
   const show = () => { const t = ff.el; t.classList.add('live'); t.classList.toggle('ml', !!f.multi); t.style.fontSize = (f.real ? Math.min(12, x.h * .7) : Engine.fillLayout(f, c.value).size) * b.k + 'px'; t.textContent = c.value; };
   ff = { x, b, el: t, c, show }; c.oninput = () => { $('fderr').textContent = ''; if (!sel && !f.secret) { ff.typed = true; show(); } };
   c.onkeydown = e => { if (e.key === 'Tab') { e.preventDefault(); walk(e.shiftKey ? -1 : 1); } else if (e.key === 'Enter' && !f.multi) { e.preventDefault(); walk(1); } };
@@ -529,8 +538,8 @@ function openField(b, x, t) {
 }
 function commitField() { // false se il valore non puo' essere scritto
   if (!ff) return true; const { x: { f }, c } = ff, v = c.tagName === 'SELECT' ? [...c.selectedOptions].map(o => o.value).filter(Boolean).join('\n') : c.value.replace(/\s+$/, '');
-  const bad = v === f.value ? [] : Engine.missing(f.kind === 'choice' ? v.split('\n').map(k => f.options.find(o => o.v === k)?.t ?? k).join('') : v, { font: 'Helvetica' }); if (bad.length) { $('fderr').textContent = 'Caratteri non disponibili: ' + bad.join(' '); return false; }
-  if (v && !f.real && Engine.fillLayout(f, v).over) { $('fderr').textContent = 'Il testo è troppo lungo per questo spazio.'; return false; }
+  const bad = v === f.value ? [] : Engine.missing(f.kind === 'choice' ? v.split('\n').map(k => f.options.find(o => o.v === k)?.t ?? k).join('') : v, { font: 'Helvetica' }); if (bad.length) { $('fderr').textContent = T('Caratteri non disponibili: {c}', { c: bad.join(' ') }); return false; }
+  if (v && !f.real && Engine.fillLayout(f, v).over) { $('fderr').textContent = T('Il testo è troppo lungo per questo spazio.'); return false; }
   closeEd(); setFill(f, v); return true;
 }
 function walk(k) { // passa al campo di testo o scelta vicino, anche su un'altra pagina
@@ -546,12 +555,12 @@ $('fdet').onclick = async () => {
   if (!commitText() || !commitField()) return; const my = ++finding, base = docs, order = plan; let found = 0, at = null, done = 0; const real = new Set(allFields().filter(o => o.x.f.real).map(o => o.x.f)).size; setTool('form'); $('fdet').disabled = true;
   try {
     for (const [i, x] of order.entries()) {
-      if (order.length > 2) note(`Cerco i campi: pagina ${i + 1} di ${order.length}`); const pg = docs[x.d].pages[x.p]; if (docs[x.d].fields.some(f => f.boxes.some(b => b.p === x.p))) { at ??= i; continue; } // la pagina ha gia' campi veri
+      if (order.length > 2) note(() => T('Cerco i campi: pagina {i} di {n}', { i: i + 1, n: order.length })); const pg = docs[x.d].pages[x.p]; if (docs[x.d].fields.some(f => f.boxes.some(b => b.p === x.p))) { at ??= i; continue; } // la pagina ha gia' campi veri
       let l = []; try { l = await Forms.detect(docs[x.d], x.d, x.p, x.r); } catch (e) { console.warn('pagina saltata', e); } if (my !== finding || docs !== base) return;
       const keep = (pg.drawn || []).filter(f => fills.has(f.key)), hit = (a, b) => Math.abs(a.x - b.x) < Math.min(a.w, b.w) * .6 && Math.abs(a.y - b.y) < Math.min(a.h, b.h) * .8; pg.drawn = [...keep, ...l.filter(f => !keep.some(k => k.key === f.key || hit(k.boxes[0], f.boxes[0])))]; // quelli gia' compilati restano
       if (pg.drawn.length) { at ??= i; done++; } found += pg.drawn.length; const b = boxes.find(b => b.id === x.id); if (b?.on && tool === 'form' && !ff) marks(b);
     }
-    const n = found + real; note(!n ? 'Non ho trovato campi da compilare. Puoi scrivere in qualsiasi punto con “Aggiungi testo”.' : [real && plural(real, 'campo modulo presente', 'campi modulo presenti') + ' nel PDF', found && `${plural(found, 'spazio da compilare riconosciuto', 'spazi da compilare riconosciuti')} in ${plural(done, 'pagina', 'pagine')}`].filter(Boolean).join(', ') + '. Tocca un campo per scriverci.');
+    const n = found + real; note(!n ? () => T('Non ho trovato campi da compilare. Puoi scrivere in qualsiasi punto con “Aggiungi testo”.') : () => [real && T('{n} nel PDF', { n: plural(real, 'campo modulo presente', 'campi modulo presenti') }), found && T('{n} in {p}', { n: plural(found, 'spazio da compilare riconosciuto', 'spazi da compilare riconosciuti'), p: plural(done, 'pagina', 'pagine') })].filter(Boolean).join(', ') + '. ' + T('Tocca un campo per scriverci.'));
     if (tool === 'form') { fieldHint(); if (at !== null && !order[page]) go(at); else if (at !== null && !boxesOf(plan[page] || plan[0]).length) go(at); }
   } finally { if (my === finding) $('fdet').disabled = false; }
 };
@@ -560,7 +569,7 @@ $('fdet').onclick = async () => {
 function needle() { const v = $('find').value; return v ? new RegExp(v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $('cs').checked ? 'g' : 'gi') : null; }
 function search() {
   const q = needle(); let n = 0; if (q) for (const s of live()) n += (textOf(s).match(q) || []).length;
-  $('count').textContent = q ? (n ? plural(n, 'risultato', 'risultati') : 'Nessun risultato') : ''; $('all').disabled = !n;
+  $('count').textContent = q ? (n ? plural(n, 'risultato', 'risultati') : T('Nessun risultato')) : ''; $('all').disabled = !n;
 }
 let ft = 0; for (const i of ['find', 'cs']) $(i).addEventListener('input', () => { clearTimeout(ft); ft = setTimeout(() => { search(); boxes.forEach(b => b.on && marks(b)); }, 150); });
 $('fr').onsubmit = async e => {
@@ -569,7 +578,7 @@ $('fr').onsubmit = async e => {
   const ch = [], bad = new Set(), to = $('repl').value;
   for (const s of live()) { const t = textOf(s), u = t.replace(q, () => to); if (u === t) continue; const r = make(s, u, edits.get(s.key)?.align || 'left'); if (r.bad) r.bad.forEach(c => bad.add(c)); else ch.push([s, r.edit]); }
   if (ch.length) commit(ch);
-  $('count').textContent = bad.size ? 'Caratteri non disponibili: ' + [...bad].join(' ') : plural(ch.length, 'riga aggiornata', 'righe aggiornate');
+  $('count').textContent = bad.size ? T('Caratteri non disponibili: {c}', { c: [...bad].join(' ') }) : plural(ch.length, 'riga aggiornata', 'righe aggiornate');
 };
 
 // ---------- pagine selezionate ----------
@@ -581,33 +590,33 @@ $('pup').onclick = () => shift(-1); $('pdn').onclick = () => shift(1); $('pall')
 $('vt').onclick = () => { $('thumbs').hidden = !$('thumbs').hidden; }; $('vs').onclick = () => { $('side').hidden = !$('side').hidden; };
 
 // ---------- salvataggio ----------
-const stem = () => name.replace(/\.pdf$/i, '');
+const stem = () => name.replace(/\.pdf$/i, ''), outName = () => stem() + T('-modificato') + '.pdf'; // -modificato e -edited sono riconosciuti anche in electron/main.js
 async function saveFile(filename, blob, say) {
-  const full = /-modificato\.pdf$/.test(filename);
+  const full = filename === outName();
   if (window.NativeApp) { // Android: il file passa a blocchi all'app, che chiede dove salvarlo
     const u = new Uint8Array(await blob.arrayBuffer()), done = new Promise(r => { window.nativeSaved = r; }); NativeApp.begin(filename, /\.zip$/.test(filename) ? 'application/zip' : 'application/pdf');
     for (let i = 0; i < u.length; i += 600000) { let s = ''; for (let j = i; j < Math.min(u.length, i + 600000); j += 8000) s += String.fromCharCode.apply(null, u.subarray(j, Math.min(u.length, i + 600000, j + 8000))); NativeApp.chunk(btoa(s)); }
-    NativeApp.end(); const r = await done; if (r === 'ok') { say('Salvato: ' + filename); if (full) window.markSaved(); } else if (r === 'errore') say('Il salvataggio non è riuscito. Prova un’altra cartella.'); return;
+    NativeApp.end(); const r = await done; if (r === 'ok') { say(() => T('Salvato: {f}', { f: filename })); if (full) window.markSaved(); } else if (r === 'errore') say(() => T('Il salvataggio non è riuscito. Prova un’altra cartella.')); return;
   }
   if (!dl) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click(); if (full && !window.desktop) window.markSaved(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); return; }
-  const d = await dl; if (!d) { say('Da questa vista non si possono salvare file: apri la pagina su claude.ai nel browser.'); return; }
-  try { await d.save({ filename, data: blob }); say('File consegnato al browser: ' + filename); }
-  catch (e) { if (e.code !== 'declined') say(e.code === 'rate_limited' ? 'C’è già un salvataggio in corso. Riprova tra qualche secondo.' : 'Il salvataggio non è riuscito. Prova ad aprire la pagina nel browser su un computer.'); }
+  const d = await dl; if (!d) { say(() => T('Da questa vista non si possono salvare file: apri la pagina su claude.ai nel browser.')); return; }
+  try { await d.save({ filename, data: blob }); say(() => T('File consegnato al browser: {f}', { f: filename })); }
+  catch (e) { if (e.code !== 'declined') say(e.code === 'rate_limited' ? () => T('C’è già un salvataggio in corso. Riprova tra qualche secondo.') : () => T('Il salvataggio non è riuscito. Prova ad aprire la pagina nel browser su un computer.')); }
 }
-const pdf = u => new Blob([u], { type: 'application/pdf' }), say = i => t => { $(i).textContent = t; };
+const pdf = u => new Blob([u], { type: 'application/pdf' }), say = i => t => tell($(i), t);
 let savedSeq = 0, pending = 0;
-$('save').onclick = async () => { await ready; pending = seq; saveFile(stem() + '-modificato.pdf', pdf(bytes), note); };
-const size = n => n < 1e6 ? Math.max(1, Math.round(n / 1000)) + ' KB' : (n / 1e6).toLocaleString('it-IT', { maximumFractionDigits: 1 }) + ' MB';
+$('save').onclick = async () => { await ready; pending = seq; saveFile(outName(), pdf(bytes), note); };
+const size = n => n < 1e6 ? Math.max(1, Math.round(n / 1000)) + ' KB' : (n / 1e6).toLocaleString(Lingua.locale, { maximumFractionDigits: 1 }) + ' MB';
 document.querySelectorAll('dialog .x').forEach(b => b.onclick = () => b.closest('dialog').close());
 
 // ---------- aggiungi ----------
-function fillWhere() { const o = [['0', 'All’inizio'], ...plan.map((_, i) => [i + 1, i + 1 === plan.length ? 'Alla fine' : 'Dopo la pagina ' + (i + 1)])]; $('where').replaceChildren(...o.map(([v, t]) => new Option(t, v))); $('where').value = page + 1; }
+function fillWhere() { const o = [['0', T('All’inizio')], ...plan.map((_, i) => [i + 1, i + 1 === plan.length ? T('Alla fine') : T('Dopo la pagina {n}', { n: i + 1 })])]; $('where').replaceChildren(...o.map(([v, t]) => new Option(t, v))); $('where').value = page + 1; }
 $('add').onclick = () => { closeEd(); fillWhere(); $('addmsg').textContent = ''; $('dadd').showModal(); };
 async function insert(list, at) { // list: [{ name, get: () => bytes di un PDF }]
-  const fresh = [], bad = [], base = docs; $('addmsg').textContent = 'Aggiunta in corso…';
+  const fresh = [], bad = [], base = docs; $('addmsg').textContent = T('Aggiunta in corso…');
   for (const f of list) try { const m = await Engine.open(await f.get()); if (docs !== base) return; fresh.push(...register(m, docs, docs.length)); } catch (e) { console.warn(e); bad.push(f.name); }
   if (fresh.length) { sel = new Set([fresh[0].id]); step({ plan: [...plan.slice(0, at), ...fresh, ...plan.slice(at)] }); ready.then(() => { sel = new Set([fresh[0].id]); go(at); }); };
-  const m = bad.length ? 'Non riesco ad aggiungere: ' + bad.join(', ') + '. Il file è protetto, danneggiato o di un formato non previsto.' : '';
+  const m = bad.length ? T('Non riesco ad aggiungere: {f}. Il file è protetto, danneggiato o di un formato non previsto.', { f: bad.join(', ') }) : '';
   $('addmsg').textContent = m; if (!m) $('dadd').close(); else if (!$('dadd').open) note(m);
 }
 const toPdf = f => ({ name: f.name, get: async () => {
@@ -617,31 +626,31 @@ const toPdf = f => ({ name: f.name, get: async () => {
   return Engine.fromImage(new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/jpeg', .92))).arrayBuffer()));
 } });
 $('addfile').onchange = e => { const l = [...e.target.files]; e.target.value = ''; if (l.length) insert(l.map(toPdf), +$('where').value); };
-$('blank').onclick = () => { const at = +$('where').value, v = boxes[Math.max(0, at - 1)]?.vp; insert([{ name: 'pagina bianca', get: () => Engine.blank(v?.width || 595.28, v?.height || 841.89) }], at); };
+$('blank').onclick = () => { const at = +$('where').value, v = boxes[Math.max(0, at - 1)]?.vp; insert([{ name: T('pagina bianca'), get: () => Engine.blank(v?.width || 595.28, v?.height || 841.89) }], at); };
 $('fadd').onsubmit = e => e.preventDefault();
 
 // ---------- riconosci testo ----------
-$('sf').append(...['Helvetica', 'Times', 'Courier'].flatMap(f => [new Option(f, f), new Option(f + ' grassetto', f + '+')]));
+$('sf').append(...['Helvetica', 'Times', 'Courier'].flatMap(f => [new Option(f, f), new Option(f + ' grassetto', f + '+')])); Lingua.apply($('sf')); $('olang').value = Lingua.now === 'it' ? 'ita' : 'eng';
 let ocrRun = 0, ocrBusy = false;
 const busyPage = x => [...edits.values()].some(e => e.seg.d === x.d && e.seg.page === x.p), scansIn = l => l.filter(x => OCR.isScan(docs[x.d].pages[x.p]) && !busyPage(x));
-function ocrIdle() { ocrBusy = false; $('goocr').disabled = false; $('ofs').disabled = $('olang').disabled = false; $('xocr').textContent = 'Chiudi'; }
+function ocrIdle() { ocrBusy = false; $('goocr').disabled = false; $('ofs').disabled = $('olang').disabled = false; $('xocr').textContent = T('Chiudi'); }
 $('tocr').onclick = $('nocr').onclick = () => {
-  commitText(); closeEd(); const all = scansIn(plan), one = scansIn([plan[page]]); ocrIdle(); $('oall').textContent = all.length === 1 ? 'L’unica scansione del documento' : `Tutte le scansioni (${all.length})`; $('oone').textContent = `Solo la pagina ${page + 1}`; $('op2').disabled = !one.length; $('op1').checked = true;
-  $('ocrmsg').textContent = all.length ? '' : plan.some(x => OCR.isScan(docs[x.d].pages[x.p])) ? 'Le scansioni hanno già modifiche: ripristinale per ripetere il riconoscimento.' : 'Non ci sono scansioni: il testo di questo documento si modifica già cliccandolo.'; $('goocr').disabled = !all.length; $('docr').showModal();
+  commitText(); closeEd(); const all = scansIn(plan), one = scansIn([plan[page]]); ocrIdle(); $('oall').textContent = all.length === 1 ? T('L’unica scansione del documento') : T('Tutte le scansioni ({n})', { n: all.length }); $('oone').textContent = T('Solo la pagina {n}', { n: page + 1 }); $('op2').disabled = !one.length; $('op1').checked = true;
+  $('ocrmsg').textContent = all.length ? '' : plan.some(x => OCR.isScan(docs[x.d].pages[x.p])) ? T('Le scansioni hanno già modifiche: ripristinale per ripetere il riconoscimento.') : T('Non ci sono scansioni: il testo di questo documento si modifica già cliccandolo.'); $('goocr').disabled = !all.length; $('docr').showModal();
 };
-$('xocr').onclick = () => { if (ocrBusy) { ocrRun++; OCR.stop(); $('ocrmsg').textContent = 'Riconoscimento interrotto.'; ocrIdle(); } else $('docr').close(); };
+$('xocr').onclick = () => { if (ocrBusy) { ocrRun++; OCR.stop(); $('ocrmsg').textContent = T('Riconoscimento interrotto.'); ocrIdle(); } else $('docr').close(); };
 $('docr').addEventListener('cancel', e => { if (ocrBusy) { e.preventDefault(); $('xocr').click(); } });
 $('focr').onsubmit = async e => {
   e.preventDefault(); if (ocrBusy) return; const my = ++ocrRun, base = docs, list = scansIn($('op2').checked ? [plan[page]] : plan); let done = 0, found = 0;
-  ocrBusy = true; $('goocr').disabled = $('ofs').disabled = $('olang').disabled = true; $('xocr').textContent = 'Interrompi'; $('ocrmsg').textContent = 'Preparazione…';
+  ocrBusy = true; $('goocr').disabled = $('ofs').disabled = $('olang').disabled = true; $('xocr').textContent = T('Interrompi'); $('ocrmsg').textContent = T('Preparazione…');
   try {
     for (const x of list) {
-      const segs = await OCR.recognize(docs[x.d], x.p, x.r, $('olang').value, k => { if (my === ocrRun) $('ocrmsg').textContent = (list.length > 1 ? `Pagina ${done + 1} di ${list.length}, ` : '') + Math.round(k * 100) + '%'; });
+      const segs = await OCR.recognize(docs[x.d], x.p, x.r, $('olang').value, k => { if (my === ocrRun) $('ocrmsg').textContent = (list.length > 1 ? T('Pagina {i} di {n}', { i: done + 1, n: list.length }) + ', ' : '') + Math.round(k * 100) + '%'; });
       if (docs !== base) return; segs.forEach((s, k) => { s.d = x.d; s.page = x.p; s.key = `${x.d}:${x.p}:o${k}`; }); done++; found += segs.length; if (my !== ocrRun) break;
     }
-    if (my !== ocrRun) return; ocrIdle(); if (!found) { $('ocrmsg').textContent = 'Non ho trovato testo leggibile in queste pagine.'; return; }
-    $('docr').close(); setTool('edit'); note(`Testo riconosciuto: ${plural(found, 'riga', 'righe')}. Tocca una riga per modificarla e rileggila: il riconoscimento può sbagliare qualche carattere.`);
-  } catch (x) { if (my === ocrRun) { console.error(x); ocrIdle(); $('ocrmsg').textContent = 'Il riconoscimento non è riuscito. Riprova con una sola pagina o aggiorna il browser.'; } }
+    if (my !== ocrRun) return; ocrIdle(); if (!found) { $('ocrmsg').textContent = T('Non ho trovato testo leggibile in queste pagine.'); return; }
+    $('docr').close(); setTool('edit'); note(() => T('Testo riconosciuto: {n}. Tocca una riga per modificarla e rileggila: il riconoscimento può sbagliare qualche carattere.', { n: plural(found, 'riga', 'righe') }));
+  } catch (x) { if (my === ocrRun) { console.error(x); ocrIdle(); $('ocrmsg').textContent = T('Il riconoscimento non è riuscito. Riprova con una sola pagina o aggiorna il browser.'); } }
   finally { if (done && docs === base) refresh(); if (my === ocrRun) OCR.stop(); }
 };
 
@@ -653,43 +662,43 @@ document.querySelectorAll('[name=lv]').forEach(r => r.onchange = compReset);
 $('fcomp').onsubmit = async e => {
   e.preventDefault(); if ($('gocomp').hidden) return; $('gocomp').disabled = true; const lv = document.querySelector('[name=lv]:checked').value, [dpi, q] = lv.split(',').map(Number);
   try {
-    const src = await Engine.build(docs, plan, [...edits.values()], extras()), r = await Engine.compress(src, { dpi, q }, (i, n) => { $('compmsg').textContent = `Elaborazione: ${i} di ${n}`; });
+    const src = await Engine.build(docs, plan, [...edits.values()], extras()), r = await Engine.compress(src, { dpi, q }, (i, n) => { $('compmsg').textContent = T('Elaborazione: {i} di {n}', { i, n }); });
     if (document.querySelector('[name=lv]:checked').value !== lv) return;
     const n = r.bytes.length, ok = n < src.length * .98; $('sizes').hidden = false; $('z0').textContent = size(src.length); $('z1').textContent = size(ok ? n : src.length); $('b1').style.width = (ok ? n / src.length * 100 : 100) + '%';
-    if (ok) { small = r.bytes; $('savecomp').hidden = false; $('gocomp').hidden = true; $('compmsg').textContent = `Peso ridotto del ${Math.round(100 - n / src.length * 100)}%.`; }
-    else $('compmsg').textContent = 'Il file è già compatto: con questa qualità non si riduce.';
-  } catch (x) { console.error(x); $('compmsg').textContent = 'La compressione non è riuscita su questo file.'; } finally { $('gocomp').disabled = false; }
+    if (ok) { small = r.bytes; $('savecomp').hidden = false; $('gocomp').hidden = true; $('compmsg').textContent = T('Peso ridotto del {n}%.', { n: Math.round(100 - n / src.length * 100) }); }
+    else $('compmsg').textContent = T('Il file è già compatto: con questa qualità non si riduce.');
+  } catch (x) { console.error(x); $('compmsg').textContent = T('La compressione non è riuscita su questo file.'); } finally { $('gocomp').disabled = false; }
 };
-$('savecomp').onclick = () => small && saveFile(stem() + '-compresso.pdf', pdf(small), say('compmsg'));
+$('savecomp').onclick = () => small && saveFile(stem() + T('-compresso') + '.pdf', pdf(small), say('compmsg'));
 
 // ---------- dividi ----------
 let parts = [];
-const spReset = () => { parts = []; $('parts').textContent = ''; $('zip').hidden = true; $('gospl').hidden = false; $('splmsg').textContent = docs[0]?.form ? 'I campi modulo resteranno visibili ma non più compilabili nei file divisi.' : ''; };
+const spReset = () => { parts = []; $('parts').textContent = ''; $('zip').hidden = true; $('gospl').hidden = false; $('splmsg').textContent = docs[0]?.form ? T('I campi modulo resteranno visibili ma non più compilabili nei file divisi.') : ''; };
 const how = () => document.querySelector('[name=sp]:checked').value;
-$('spl').onclick = () => { closeEd(); spReset(); $('dspl').showModal(); if (plan.length < 2) $('splmsg').textContent = 'Il documento ha una sola pagina.'; $('gospl').disabled = plan.length < 2; };
+$('spl').onclick = () => { closeEd(); spReset(); $('dspl').showModal(); if (plan.length < 2) $('splmsg').textContent = T('Il documento ha una sola pagina.'); $('gospl').disabled = plan.length < 2; };
 document.querySelectorAll('[name=sp]').forEach(r => r.onchange = () => { spReset(); $('ln').hidden = how() !== 'n'; $('lr').hidden = how() !== 'r'; });
 for (const i of ['every', 'ranges']) $(i).oninput = spReset;
 function groups() {
   const n = plan.length, w = how();
-  if (w !== 'r') { const k = w === 'one' ? 1 : Math.floor(+$('every').value); if (!(k >= 1)) throw 'Scrivi quante pagine mettere in ogni file.'; const o = []; for (let i = 1; i <= n; i += k) o.push([i, Math.min(n, i + k - 1)]); return o; }
-  const t = $('ranges').value.split(/[,;]/).map(x => x.trim()).filter(Boolean); if (!t.length) throw 'Scrivi almeno un intervallo, per esempio 1-3, 4-6.';
-  return t.map(x => { const m = /^(\d+)(?:\s*[-–]\s*(\d*))?$/.exec(x), a = m && +m[1], b = m && (m[2] === undefined ? a : m[2] === '' ? n : +m[2]); if (!m || a < 1 || b < a || b > n) throw `L’intervallo “${x}” non è valido: le pagine vanno da 1 a ${n}.`; return [a, b]; });
+  if (w !== 'r') { const k = w === 'one' ? 1 : Math.floor(+$('every').value); if (!(k >= 1)) throw T('Scrivi quante pagine mettere in ogni file.'); const o = []; for (let i = 1; i <= n; i += k) o.push([i, Math.min(n, i + k - 1)]); return o; }
+  const t = $('ranges').value.split(/[,;]/).map(x => x.trim()).filter(Boolean); if (!t.length) throw T('Scrivi almeno un intervallo, per esempio 1-3, 4-6.');
+  return t.map(x => { const m = /^(\d+)(?:\s*[-–]\s*(\d*))?$/.exec(x), a = m && +m[1], b = m && (m[2] === undefined ? a : m[2] === '' ? n : +m[2]); if (!m || a < 1 || b < a || b > n) throw T('L’intervallo “{x}” non è valido: le pagine vanno da 1 a {n}.', { x, n }); return [a, b]; });
 }
 $('fspl').onsubmit = async e => {
   e.preventDefault(); if ($('gospl').hidden) return; let g; try { g = groups(); } catch (x) { $('splmsg').textContent = x; return; }
   $('gospl').disabled = true;
   try {
-    const out = await Engine.split(docs, g.map(([a, b]) => plan.slice(a - 1, b)), [...edits.values()], extras(), (i, n) => { $('splmsg').textContent = `File ${i} di ${n}`; });
-    const w = String(plan.length).length, seen = {}; parts = out.map((u, i) => { const [a, b] = g[i], p = x => String(x).padStart(w, '0'); let f = `${stem()}-pag-${p(a)}${b > a ? '-' + p(b) : ''}`; seen[f] = (seen[f] || 0) + 1; if (seen[f] > 1) f += '_' + seen[f]; return { f: f + '.pdf', u }; });
-    $('parts').replaceChildren(...parts.map(p => { const li = document.createElement('li'), s = document.createElement('span'), b = document.createElement('button'); s.textContent = `${p.f} (${size(p.u.length)})`; b.type = 'button'; b.textContent = 'Scarica'; b.onclick = () => saveFile(p.f, pdf(p.u), say('splmsg')); li.append(s, b); return li; }));
+    const out = await Engine.split(docs, g.map(([a, b]) => plan.slice(a - 1, b)), [...edits.values()], extras(), (i, n) => { $('splmsg').textContent = T('File {i} di {n}', { i, n }); });
+    const w = String(plan.length).length, seen = {}; parts = out.map((u, i) => { const [a, b] = g[i], p = x => String(x).padStart(w, '0'); let f = `${stem()}${T('-pag-')}${p(a)}${b > a ? '-' + p(b) : ''}`; seen[f] = (seen[f] || 0) + 1; if (seen[f] > 1) f += '_' + seen[f]; return { f: f + '.pdf', u }; });
+    $('parts').replaceChildren(...parts.map(p => { const li = document.createElement('li'), s = document.createElement('span'), b = document.createElement('button'); s.textContent = `${p.f} (${size(p.u.length)})`; b.type = 'button'; b.textContent = T('Scarica'); b.onclick = () => saveFile(p.f, pdf(p.u), say('splmsg')); li.append(s, b); return li; }));
     $('splmsg').textContent = plural(parts.length, 'file pronto.', 'file pronti.'); $('zip').hidden = parts.length < 2; $('gospl').hidden = true;
-  } catch (x) { console.error(x); $('splmsg').textContent = 'Non sono riuscito a dividere questo file.'; } finally { $('gospl').disabled = false; }
+  } catch (x) { console.error(x); $('splmsg').textContent = T('Non sono riuscito a dividere questo file.'); } finally { $('gospl').disabled = false; }
 };
-$('zip').onclick = async () => { const z = new JSZip(); parts.forEach(p => z.file(p.f, p.u)); saveFile(stem() + '-diviso.zip', await z.generateAsync({ type: 'blob' }), say('splmsg')); };
+$('zip').onclick = async () => { const z = new JSZip(); parts.forEach(p => z.file(p.f, p.u)); saveFile(stem() + T('-diviso') + '.zip', await z.generateAsync({ type: 'blob' }), say('splmsg')); };
 
 // ---------- informazioni ----------
 $('info').onclick = () => { $('ver').textContent = VERSIONE; $('lic').hidden = true; $('dinfo').showModal(); };
-document.querySelectorAll('[data-lic]').forEach(b => b.onclick = async () => { const p = $('lic'); p.textContent = await (await fetch('vendor/' + b.dataset.lic)).text(); p.hidden = false; p.scrollTop = 0; });
+document.querySelectorAll('[data-lic]').forEach(b => b.onclick = async () => { const p = $('lic'); p.textContent = await (await fetch('vendor/' + (b.dataset.lic === 'licenze.txt' && Lingua.now !== 'it' ? 'licenses.txt' : b.dataset.lic))).text(); p.hidden = false; p.scrollTop = 0; });
 
 // ---------- file ----------
 $('other').onclick = () => { closeEd(); $('app').hidden = true; $('start').hidden = false; $('back').hidden = false; };
@@ -703,9 +712,9 @@ addEventListener('dragleave', () => $('drop').classList.remove('over'));
 addEventListener('drop', e => { if (!hasFiles(e)) return; e.preventDefault(); $('drop').classList.remove('over'); const l = [...e.dataTransfer.files]; if (!l.length || document.querySelector('dialog[open]')) return; if ($('app').hidden) take(l[0]); else insert(l.map(toPdf), plan.length); });
 $('demo').onclick = async () => {
   const d = await PDFLib.PDFDocument.create(), p = d.addPage([595, 842]), f = await d.embedFont('Times-Roman'), b = await d.embedFont('Times-Bold');
-  p.drawText('Associazione Il Glicine', { x: 60, y: 760, size: 20, font: b }); p.drawText('12 marzo 2027', { x: 455, y: 762, size: 12, font: f });
-  ['Gentili soci,', '', 'l’assemblea annuale si terrà il 21/03/2027 alle ore 18:00 nella sala grande.', 'Chi non può partecipare può delegare un altro socio entro il 21/03/2027.', '', 'Un cordiale saluto,', 'La segreteria'].forEach((t, i) => t && p.drawText(t, { x: 60, y: 690 - i * 22, size: 13, font: f }));
-  const u = await d.save(); openFile(u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength), 'lettera di esempio.pdf');
+  p.drawText(T('Associazione Il Glicine'), { x: 60, y: 760, size: 20, font: b }); p.drawText(T('12 marzo 2027'), { x: 455, y: 762, size: 12, font: f });
+  [T('Gentili soci,'), '', T('l’assemblea annuale si terrà il 21/03/2027 alle ore 18:00 nella sala grande.'), T('Chi non può partecipare può delegare un altro socio entro il 21/03/2027.'), '', T('Un cordiale saluto,'), T('La segreteria')].forEach((t, i) => t && p.drawText(t, { x: 60, y: 690 - i * 22, size: 13, font: f }));
+  const u = await d.save(); openFile(u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength), T('lettera di esempio.pdf'));
 };
 // Collegamenti con le versioni per computer (electron/main.js), Android (MainActivity.java) e web.
 window.hasChanges = () => docs.length > 0 && !$('save').disabled && savedSeq !== seq;
@@ -713,10 +722,17 @@ window.markSaved = () => { savedSeq = pending; };
 window.desktop?.onOpen((fname, data) => openFile(data, fname));
 window.receivePdf = async (fname, url) => openFile(await (await fetch(url)).arrayBuffer(), fname);
 window.goBack = () => { // tasto Indietro di Android
+  if (Lingua.close()) return 'fatto';
   const d = document.querySelector('dialog[open]'); if (d) { d.close(); return 'fatto'; } if (shut()) return 'fatto'; if (ted) { cancelText(); return 'fatto'; } if (cur || ff) { closeEd(); return 'fatto'; }
   if (!$('app').hidden && innerWidth <= 640) for (const i of ['side', 'thumbs']) if (!$(i).hidden) { $(i).hidden = true; return 'fatto'; }
   if ($('app').hidden && docs.length) { $('back').click(); return 'fatto'; } return window.hasChanges() ? 'chiedi' : 'esci';
 };
+// Cambio di lingua: si riscrive solo cio' che e' a schermo, il documento e le modifiche restano come sono.
+const native = () => { window.NativeApp ? NativeApp.language(Lingua.now) : window.desktop?.language(Lingua.now); }; native(); // le finestre di sistema usano la stessa lingua
+addEventListener('lingua', () => {
+  native(); $('olang').value = Lingua.now === 'it' ? 'ita' : 'eng'; for (const [el, [f, x]] of told) if (el.textContent === x) tell(el, f);
+  options(); if (!docs.length) return; boxes.forEach(b => { label(b); if (b.on) marks(b); }); panel(); search(); status(); if ($('ta')) $('ta').setAttribute('aria-label', T('Testo da aggiungere'));
+});
 if (window.NativeApp) NativeApp.ready();
 else if (!window.desktop) {
   addEventListener('beforeunload', e => { if (window.hasChanges()) e.preventDefault(); });

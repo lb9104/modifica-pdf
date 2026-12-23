@@ -1,6 +1,15 @@
+🇮🇹 Italiano · [🇬🇧 English](CHANGELOG.en.md)
+
 # Novità
 
 Le versioni seguono lo schema `maggiore.minore.correzione`.
+
+## 1.4.0 - 23 dicembre 2026
+
+- **Italiano e inglese:** editor online, sito, programmi per computer e app Android sono ora in due lingue. Si cambia con la bandiera in alto a destra, anche con un documento aperto.
+- La prima volta la lingua segue il paese del dispositivo, ricavato dal fuso orario: italiano in Italia, inglese altrove. Non viene inviato nulla in rete e la scelta resta memorizzata.
+- Anche documentazione, licenze e note di versione sono in inglese, e l'installazione per Windows segue la lingua del sistema.
+- In inglese i file scaricati finiscono in `-edited`, `-compressed` e `-split`.
 
 ## 1.3.2 - 23 dicembre 2026
 

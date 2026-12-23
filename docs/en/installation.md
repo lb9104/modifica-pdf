@@ -1,0 +1,39 @@
+[🇮🇹 Italiano](../installazione.md) · 🇬🇧 English
+
+# Installation and first start
+
+Download the files only from [this repository's releases](https://github.com/lb9104/modifica-pdf/releases/latest). The apps are not signed with a paid certificate, so your system may ask you to confirm the first time.
+
+## Browser
+
+The online editor needs Chrome or Edge 125, Safari 18 (iPhone and iPad with iOS 18), Firefox ESR, or later versions.
+
+## Windows
+
+You need 64-bit Windows 10 or 11.
+
+- `windows-portatile.exe`: the portable version. Double-click to start it, nothing is installed.
+- `windows-installa.exe`: the installer. It installs for the current user only and adds "Open with" to PDFs.
+
+If "Windows protected your PC" appears, choose **More info**, then **Run anyway**. On a work computer, company rules may block the app: ask your IT support.
+
+## Mac
+
+Open `mac.dmg` and drag the app to Applications. Try to open it once, then go to **System Settings > Privacy & Security** and choose **Open Anyway**.
+
+## Linux
+
+- Ubuntu, Debian and Mint: `sudo apt install ./Modifica-PDF-*-linux.deb`
+- Other distributions: `chmod +x Modifica-PDF-*-linux.AppImage`, then start it. Some need `libfuse2`.
+
+## Android
+
+You need Android 8 or later, with **Android System WebView** up to date from the Play Store. Open `android.apk` and allow installation from this source when the phone asks.
+
+## iPhone and iPad
+
+Open <https://lb9104.github.io/modifica-pdf/editor/> in Safari, then **Share > Add to Home Screen**.
+
+## Updating
+
+The apps do not update themselves: download the new version and install it over the previous one. The website updates itself when you open it again.
