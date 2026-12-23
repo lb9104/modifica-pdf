@@ -4,6 +4,10 @@
 
 Versions follow the `major.minor.patch` scheme.
 
+## 1.5.2 - 24 December 2026
+
+- Lighter apps: on Windows they take about 25 MB less disk space and downloads are smaller, on Linux the AppImage is smaller and opens faster.
+
 ## 1.5.1 - 24 December 2026
 
 - **Check for updates:** in the apps, under About and licences, a small link opens the download page in your browser. The app itself stays offline.

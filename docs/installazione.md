@@ -24,7 +24,7 @@ Apri `mac.dmg` e trascina il programma in Applicazioni. Prova ad aprirlo una vol
 ## Linux
 
 - Ubuntu, Debian e Mint: `sudo apt install ./Modifica-PDF-*-linux.deb`
-- Altre distribuzioni: `chmod +x Modifica-PDF-*-linux.AppImage`, poi avvialo. Alcune richiedono `libfuse2`.
+- Altre distribuzioni: `chmod +x Modifica-PDF-*-linux.AppImage`, poi avvialo. Se non parte, installa il pacchetto `fuse3`.
 
 ## Android
 

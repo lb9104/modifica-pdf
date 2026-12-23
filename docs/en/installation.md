@@ -24,7 +24,7 @@ Open `mac.dmg` and drag the app to Applications. Try to open it once, then go to
 ## Linux
 
 - Ubuntu, Debian and Mint: `sudo apt install ./Modifica-PDF-*-linux.deb`
-- Other distributions: `chmod +x Modifica-PDF-*-linux.AppImage`, then start it. Some need `libfuse2`.
+- Other distributions: `chmod +x Modifica-PDF-*-linux.AppImage`, then start it. If it does not start, install the `fuse3` package.
 
 ## Android
 
