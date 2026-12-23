@@ -1,3 +1,4 @@
+// Copyright (C) 2026 lb9104. SPDX-License-Identifier: GPL-3.0-only
 // Prepara il sito in dist-web/: la pagina iniziale (site/) e l'editor in editor/, installabile e utilizzabile senza rete.
 import { cpSync, rmSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';

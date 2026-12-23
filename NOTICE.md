@@ -1,5 +1,7 @@
 # Componenti di terze parti
 
+Modifica PDF è distribuito con la [GPL 3](LICENSE). Include questi componenti, ognuno con la propria licenza:
+
 | Componente | Licenza |
 | --- | --- |
 | [pdf-lib](https://github.com/Hopding/pdf-lib) | MIT |

@@ -8,6 +8,7 @@
 
 [![Versione](https://img.shields.io/github/v/release/lb9104/modifica-pdf?label=versione&color=ffe14d&labelColor=0c0c0c)](https://github.com/lb9104/modifica-pdf/releases/latest)
 [![Prove automatiche](https://github.com/lb9104/modifica-pdf/actions/workflows/versioni.yml/badge.svg)](https://github.com/lb9104/modifica-pdf/actions/workflows/versioni.yml)
+[![Licenza GPL 3](https://img.shields.io/badge/licenza-GPL_3-ffe14d?labelColor=0c0c0c)](LICENSE)
 
 [**Apri l'editor**](https://lb9104.github.io/modifica-pdf/editor/) · [Sito](https://lb9104.github.io/modifica-pdf/) · [Scarica](https://github.com/lb9104/modifica-pdf/releases/latest) · [Guida](docs/guida.md) · [Novità](CHANGELOG.md)
 
@@ -48,4 +49,8 @@ I file sono nell'[ultima release](https://github.com/lb9104/modifica-pdf/release
 
 ## Licenza
 
-Il codice è pubblico ma non ha ancora una licenza d'uso: i diritti restano all'autore. Le librerie incluse mantengono le proprie, elencate in [NOTICE.md](NOTICE.md).
+Copyright (C) 2026 lb9104.
+
+Modifica PDF è software libero, distribuito con la [GNU General Public License versione 3](LICENSE): puoi usarlo, studiarlo, modificarlo e ridistribuirlo. Se distribuisci una versione modificata devi farlo con la stessa licenza e rendere disponibile il codice. Il programma è fornito senza alcuna garanzia.
+
+Le librerie incluse mantengono le proprie licenze, elencate in [NOTICE.md](NOTICE.md).

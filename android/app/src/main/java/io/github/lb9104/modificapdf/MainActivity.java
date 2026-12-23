@@ -1,3 +1,4 @@
+// Copyright (C) 2026 lb9104. SPDX-License-Identifier: GPL-3.0-only
 package io.github.lb9104.modificapdf;
 
 import android.annotation.SuppressLint;

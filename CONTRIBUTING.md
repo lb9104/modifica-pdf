@@ -1,7 +1,7 @@
 # Contribuire
 
 - **Problemi e idee**: apri una [segnalazione](https://github.com/lb9104/modifica-pdf/issues/new/choose). Le segnalazioni sono pubbliche: non allegare documenti riservati, meglio un PDF di prova con lo stesso difetto.
-- **Codice**: per cambiamenti grandi apri prima una segnalazione. Il progetto non ha ancora una licenza d'uso, quindi conviene accordarsi prima di lavorarci.
+- **Codice**: per cambiamenti grandi apri prima una segnalazione. Ciò che proponi viene distribuito con la licenza del progetto, la [GPL 3](LICENSE).
 
 Per una pull request:
 

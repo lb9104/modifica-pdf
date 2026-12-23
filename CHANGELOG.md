@@ -2,6 +2,11 @@
 
 Le versioni seguono lo schema `maggiore.minore.correzione`.
 
+## 1.1.1 - 23 dicembre 2026
+
+- Modifica PDF è ora software libero, con licenza GPL 3. Il testo della licenza è incluso in tutte le versioni.
+- Nessun cambiamento nelle funzioni.
+
 ## 1.1.0 - 23 dicembre 2026
 
 - Versioni per Mac, Linux e Android, oltre a Windows.

@@ -1,3 +1,4 @@
+// Copyright (C) 2026 lb9104. SPDX-License-Identifier: GPL-3.0-only
 // Rifa' le immagini del sito e del README con un documento inventato: npm run schermate (servono Chrome e ImageMagick).
 import { chromium } from 'playwright-core';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';

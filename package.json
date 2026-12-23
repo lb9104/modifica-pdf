@@ -1,11 +1,11 @@
 {
   "name": "modifica-pdf",
   "productName": "Modifica PDF",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Editor PDF: testo, evidenziazioni, pagine, compressione e divisione",
   "author": "lb9104",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "GPL-3.0-only",
   "main": "electron/main.js",
   "scripts": {
     "vendor": "node scripts/vendor.mjs",

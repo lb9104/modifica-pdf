@@ -1,3 +1,4 @@
+// Copyright (C) 2026 lb9104. SPDX-License-Identifier: GPL-3.0-only
 // Motore di modifica: legge gli operatori di testo del PDF, li raggruppa in righe
 // e riscrive solo i glifi cambiati, usando quando possibile il font originale.
 // Dipende da PDFLib (pdf-lib) e GLYPHS (nome glifo -> esadecimale unicode).
