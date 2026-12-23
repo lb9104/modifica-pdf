@@ -4,6 +4,10 @@
 
 Le versioni seguono lo schema `maggiore.minore.correzione`.
 
+## 1.4.1 - 23 dicembre 2026
+
+- **Corretto:** cliccando un'evidenziazione non si vedeva quale fosse selezionata. Ora ha un contorno blu, che non finisce nel PDF.
+
 ## 1.4.0 - 23 dicembre 2026
 
 - **Italiano e inglese:** editor online, sito, programmi per computer e app Android sono ora in due lingue. Si cambia con la bandiera in alto a destra, anche con un documento aperto.

@@ -318,7 +318,8 @@ function marks(b) {
     const pt = place(b, frameOf(o)), z = Engine.textSize(o), t = document.createElement('button'); t.className = 't'; put(t, b, pt(0, 0), pt(Math.max(z.w, 6), 0), pt(0, -z.h)); t.setAttribute('aria-label', T('Testo aggiunto: {t}', { t: o.text })); t.onpointerdown = e => dragText(e, o, b, t); t.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); editText(b, o); } if (e.key === 'Delete') dropObj(o.id); }; f.append(t);
   }
   if (tool === 'form') for (const { x, i } of boxesOf(b.x)) f.append(fieldMark(b, x, i));
-  b.el.append(f); if (ff?.b === b) { const t = [...b.el.querySelectorAll('.f')].find(e => e.box === ff.x); if (t) { ff.el = t; t.classList.add('now'); if (ff.typed) ff.show(); } } // il campo aperto resta aperto const h = mine(b).find(o => o.id === hsel); if (h) b.el.append(shape(b, h.quads, '', 'q on'));
+  b.el.append(f); if (ff?.b === b) { const t = [...b.el.querySelectorAll('.f')].find(e => e.box === ff.x); if (t) { ff.el = t; t.classList.add('now'); if (ff.typed) ff.show(); } } // il campo aperto resta aperto
+  const h = mine(b).find(o => o.id === hsel); if (h) b.el.append(shape(b, h.quads, '', 'q on'));
 }
 // Testo sotto un'immagine: prima di modificarlo va collegato a cio' che si vede.
 const hiddenText = x => { const p = docs[x.d].pages[x.p]; return p.info.under && !p.ocr && !p.failed; };
