@@ -5,13 +5,22 @@ import { writeFileSync, readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { samplePdf, texts, editDates } from './common.mjs';
 const PKG = 'io.github.lb9104.modificapdf', adb = (...a) => execFileSync('adb', a, { encoding: 'utf8' });
+// Preme un pulsante di sistema cercandolo per testo nella schermata.
+async function tapText(re) {
+  for (let i = 0; i < 40; i++) {
+    let x = ''; try { x = adb('exec-out', 'sh', '-c', 'uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; cat /sdcard/ui.xml'); } catch { /* schermata in movimento */ }
+    for (const n of x.match(/<node [^>]*>/g) || []) { const t = /\btext="([^"]*)"/.exec(n)?.[1], b = /bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(n); if (t && re.test(t) && /enabled="true"/.test(n) && b) { adb('shell', 'input', 'tap', String((+b[1] + +b[3]) / 2 | 0), String((+b[2] + +b[4]) / 2 | 0)); return; } }
+    await new Promise(r => setTimeout(r, 1000));
+  }
+  throw Error('Pulsante non trovato: ' + re);
+}
 writeFileSync('/tmp/prova.pdf', await samplePdf()); adb('push', '/tmp/prova.pdf', '/data/local/tmp/prova.pdf'); adb('shell', `chmod 644 /data/local/tmp/prova.pdf; cat /data/local/tmp/prova.pdf | run-as ${PKG} sh -c "mkdir -p cache; cat > cache/prova.pdf"`);
 adb('shell', `am start -W -n ${PKG}/.MainActivity -a android.intent.action.VIEW -d file:///data/data/${PKG}/cache/prova.pdf`);
 const [dev] = await _android.devices(); dev.setDefaultTimeout(60000); const p = await (await dev.webView({ pkg: PKG })).page(), errors = []; p.on('pageerror', e => errors.push(e.message));
 try {
   await p.waitForSelector('.pg .s'); assert.equal(await p.textContent('#fname'), 'prova.pdf'); await editDates(p);
   assert.equal(await p.evaluate(() => window.hasChanges()), true); await p.evaluate(() => document.querySelector('#save').click());
-  await dev.wait({ text: /^(save|salva)$/i }); await dev.tap({ text: /^(save|salva)$/i }); await p.waitForFunction(() => /Salvato/.test(document.querySelector('#note').textContent));
+  await tapText(/^(save|salva)$/i); await p.waitForFunction(() => /Salvato/.test(document.querySelector('#note').textContent));
   assert.equal(await p.evaluate(() => window.hasChanges()), false);
   const f = adb('shell', 'find /sdcard -name "prova-modificato*.pdf" 2>/dev/null').trim().split('\n')[0]; adb('pull', f, '/tmp/uscita.pdf');
   assert.deepEqual(await texts(p, readFileSync('/tmp/uscita.pdf')), ['Scadenza 21/01/2027 pagina 1', 'Scadenza 21/01/2027 pagina 2']); assert.deepEqual(errors, []);
