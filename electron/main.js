@@ -1,7 +1,8 @@
 // Copyright (C) 2026 lb9104. SPDX-License-Identifier: GPL-3.0-only
 // Finestra per Windows, Mac e Linux: serve i file locali dallo schema app:// e non usa la rete.
-const { app, BrowserWindow, Menu, dialog, protocol, session, ipcMain } = require('electron');
+const { app, BrowserWindow, Menu, dialog, protocol, session, ipcMain, ShareMenu } = require('electron');
 const fs = require('fs/promises');
+const { rmSync } = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..', 'app');
@@ -43,6 +44,14 @@ async function openInto(f) { // apre un file nella finestra gia' presente, chied
   if (dirty && dialog.showMessageBoxSync(win, { type: 'question', message: t('Aprire un altro PDF?', 'Open another PDF?'), detail: t('Le modifiche a quello aperto andranno perse.', 'Changes to the open one will be lost.'), buttons: [t('Annulla', 'Cancel'), t('Apri', 'Open')], defaultId: 0, cancelId: 0 }) !== 1) return;
   openPath(f);
 }
+// Mac: il menu Condividi vuole un file su disco. La copia sta in una cartella temporanea, tolta alla chiusura.
+const shared = [];
+ipcMain.handle('share', async (_, name, data) => {
+  const dir = await fs.mkdtemp(path.join(app.getPath('temp'), 'modifica-pdf-')); shared.push(dir);
+  const file = path.join(dir, path.basename(name)); await fs.writeFile(file, data);
+  new ShareMenu({ filePaths: [file] }).popup({ window: win });
+});
+app.on('quit', () => { for (const d of shared) try { rmSync(d, { recursive: true, force: true }); } catch { /* la toglie il sistema */ } });
 ipcMain.on('language', (_, l) => { english = l !== 'it'; });
 app.on('open-file', (e, f) => { e.preventDefault(); openInto(f); }); // Mac: doppio clic o "Apri con"
 

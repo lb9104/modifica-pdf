@@ -56,6 +56,12 @@ Scegli la qualità, controlla il peso prima e dopo, poi scarica. Si riducono sop
 
 Un file per pagina, uno ogni tot pagine oppure intervalli, per esempio `1-3, 4, 5-8`. I file si scaricano uno per uno o in uno ZIP.
 
+## Scaricare e condividere
+
+In alto a destra ci sono due icone, attive appena modifichi qualcosa. La freccia in basso scarica il PDF. La freccia che esce dal riquadro lo passa a un'altra app, per esempio posta o messaggi, con la finestra di condivisione del dispositivo.
+
+Condividere non equivale a scaricare: se chiudi senza aver scaricato, l'editor ti avvisa ancora. Se il dispositivo o il browser non sa condividere i file, l'icona non compare: succede nei programmi per Windows e Linux e in alcuni browser per computer.
+
 ## Lingua
 
 La bandiera in alto a destra passa dall'italiano all'inglese in qualsiasi momento, anche con un documento aperto: le modifiche restano al loro posto. La scelta viene ricordata su quel dispositivo.

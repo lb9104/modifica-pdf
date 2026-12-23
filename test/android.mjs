@@ -24,7 +24,13 @@ try {
   await tapText(/^(save|salva)$/i); await p.waitForFunction(() => /Salvato/.test(document.querySelector('#note').textContent));
   assert.equal(await p.evaluate(() => window.hasChanges()), false);
   const f = adb('shell', 'find /sdcard/ /storage/emulated/0/ -name "prova-modificato*.pdf" 2>/dev/null').trim().split('\n')[0]; adb('pull', f, '/tmp/uscita.pdf');
-  assert.deepEqual(await texts(p, readFileSync('/tmp/uscita.pdf')), ['Scadenza 21/01/2027 pagina 1', 'Scadenza 21/01/2027 pagina 2']); await editScan(p); assert.deepEqual(errors, []);
+  assert.deepEqual(await texts(p, readFileSync('/tmp/uscita.pdf')), ['Scadenza 21/01/2027 pagina 1', 'Scadenza 21/01/2027 pagina 2']); await editScan(p);
+  // Condividi: si apre la finestra di sistema e il file messo da parte e' quello modificato.
+  assert.ok(await p.isVisible('#share')); await p.evaluate(() => document.querySelector('#share').click());
+  let focus = ''; for (let i = 0; i < 40 && !/chooser|resolver/i.test(focus); i++) { await new Promise(r => setTimeout(r, 1000)); focus = adb('shell', 'dumpsys window | grep mCurrentFocus'); } assert.match(focus, /chooser|resolver/i);
+  writeFileSync('android-condividi.png', await dev.screenshot()); adb('shell', 'input', 'keyevent', 'BACK');
+  const id = adb('shell', `run-as ${PKG} ls cache/condivisi`).trim().split(/\s+/).at(-1), sent = execFileSync('adb', ['exec-out', 'run-as', PKG, 'cat', `cache/condivisi/${id}`], { maxBuffer: 1e8 }); assert.match((await texts(p, sent))[0], /31\/01\/2027/);
+  assert.deepEqual(errors, []);
   console.log('Prova Android superata.');
 } finally { writeFileSync('android-schermo.png', await dev.screenshot()); }
 await dev.close();

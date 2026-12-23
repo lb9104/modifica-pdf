@@ -5,6 +5,8 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.database.Cursor;
@@ -54,6 +56,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
+        SharedFile.clean(this);
         web = new WebView(this);
         FrameLayout root = new FrameLayout(this);
         root.addView(web);
@@ -166,6 +169,18 @@ public class MainActivity extends Activity {
                 if (failed) { saved("errore"); return; }
                 Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(saveType).putExtra(Intent.EXTRA_TITLE, saveName);
                 try { startActivityForResult(i, SAVE); } catch (ActivityNotFoundException e) { saved("errore"); }
+            });
+        }
+        /** Come end(), ma apre la finestra di condivisione: l'altra app riceve il permesso di leggere solo questo file. */
+        @JavascriptInterface public void share() {
+            try { if (stream != null) stream.close(); } catch (IOException e) { failed = true; }
+            Uri u = failed ? null : SharedFile.keep(MainActivity.this, out, saveName);
+            runOnUiThread(() -> {
+                if (u == null) { saved("errore"); return; }
+                Intent i = new Intent(Intent.ACTION_SEND).setType(saveType).putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                i.setClipData(ClipData.newRawUri(saveName, u));
+                Intent c = Intent.createChooser(i, null).putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, new ComponentName[]{getComponentName()});
+                try { startActivity(c); saved("ok"); } catch (ActivityNotFoundException e) { saved("errore"); }
             });
         }
     }

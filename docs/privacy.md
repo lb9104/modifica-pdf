@@ -2,7 +2,7 @@
 
 # Privacy
 
-**I PDF non lasciano il dispositivo.** Vengono letti, modificati e salvati in locale in tutte le versioni.
+**I PDF non lasciano il dispositivo.** Vengono letti, modificati e salvati in locale in tutte le versioni. L'unica eccezione la decidi tu: con **Condividi** il file passa all'app che scegli, e da lì valgono le sue regole.
 
 | Versione | Rete |
 | --- | --- |

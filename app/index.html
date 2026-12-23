@@ -64,7 +64,7 @@ var early = { file: null, off: false };
 #app button.i{border:0;padding:0 11px;font-weight:500;font-size:14px;gap:7px}#app button.i:hover:enabled{background:var(--hover)}
 /* Barra fissa e opaca: senza, iOS 26 la sfuma quando l'editor si apre dalla schermata Home. #app::before le tiene il posto nella griglia. */
 #top{position:fixed;top:0;left:0;right:0;height:56px;z-index:20;background:var(--bg);display:flex;align-items:center;gap:4px;padding:6px 12px}#app::before{content:"";height:56px}
-#top button:disabled{opacity:.55}#top .main:disabled{opacity:1;background:none;color:var(--soft);border-color:var(--line)}
+#top .main{width:44px;padding:0;margin-inline:4px}#top button:disabled{opacity:.55}#top .main:disabled{opacity:1;background:none;color:var(--soft);border-color:var(--line)}
 #fname{flex:1;font:600 17px/1.2 "Space Grotesk",Inter,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tb{display:flex;overflow-x:auto;border-block:1px solid var(--line);padding:4px 6px;scrollbar-width:thin}
 #tb>.g{flex:none;padding:0 6px;border-right:1px solid var(--line)}#tb>.g:last-child{border:0}
@@ -123,12 +123,12 @@ input[type=radio],#cs{width:18px;height:18px;accent-color:#0c0c0c;flex:none}dial
 #parts{list-style:none;margin:0;padding:0;max-height:240px;overflow:auto}#parts li{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);font-size:15px}#parts span{flex:1;overflow-wrap:anywhere}#parts button{border:0;padding:0;text-decoration:underline}
 @media(max-width:999px){#side{position:absolute;right:0;top:0;bottom:0;z-index:15;box-shadow:-6px 0 20px #0003}}
 @media(max-width:860px){#ctx form{flex-wrap:wrap;flex:1 1 100%;padding-block:4px}#ctx form>input[type=text]{flex:1 1 120px}}
-@media(max-width:640px){#tok{order:-1}#thumbs{position:absolute;left:0;top:0;bottom:0;z-index:15;box-shadow:6px 0 20px #0003}#side{width:min(290px,86vw)}#pages{padding:12px 8px}.lg{display:none}#top{padding:6px 8px}#top .main{padding:0 12px}#stat{padding:0 2px;font-size:13px}#stat span{padding:0 3px}#app #stat button.i{padding:0 7px;font-size:13px;gap:0}#zv{min-width:3.2em}}
+@media(max-width:640px){#tok{order:-1}#thumbs{position:absolute;left:0;top:0;bottom:0;z-index:15;box-shadow:6px 0 20px #0003}#side{width:min(290px,86vw)}#pages{padding:12px 8px}.lg{display:none}#top{padding:6px 8px}#stat{padding:0 2px;font-size:13px}#stat span{padding:0 3px}#app #stat button.i{padding:0 7px;font-size:13px;gap:0}#zv{min-width:3.2em}}
 </style>
 <div id="app" data-tool="edit" hidden>
   <header id="top"><span id="fname"></span>
     <button class="i" id="undo" title="Annulla (Ctrl+Z)" aria-label="Annulla" disabled data-ic="undo"></button><button class="i" id="redo" title="Ripeti (Ctrl+Y)" aria-label="Ripeti" disabled data-ic="redo"></button>
-    <button class="i" id="other" title="Apri un altro PDF" aria-label="Apri un altro PDF" data-ic="open"><span class="lg">Apri</span></button><button id="save" class="main" title="Ctrl+S" disabled>Scarica<span class="lg">&nbsp;PDF</span></button><span data-lingua></span></header>
+    <button class="i" id="other" title="Apri un altro PDF" aria-label="Apri un altro PDF" data-ic="open"><span class="lg">Apri</span></button><button class="i" id="share" title="Condividi il PDF" aria-label="Condividi il PDF" disabled hidden data-ic="share"></button><button id="save" class="main" title="Scarica il PDF (Ctrl+S)" aria-label="Scarica il PDF" disabled data-ic="save"></button><span data-lingua></span></header>
   <div id="tb" role="toolbar" aria-label="Strumenti">
     <div class="g" role="group" aria-label="Testo"><button type="button" class="gb" id="gtext" aria-haspopup="true" aria-expanded="false" data-ic="edit"><span>Testo</span></button><div class="gi"><button id="tedit" data-tool="edit" aria-pressed="true" data-ic="edit">Modifica testo</button><button id="ttext" data-tool="text" aria-pressed="false" data-ic="text">Aggiungi testo</button><button id="thl" data-tool="hl" aria-pressed="false" data-ic="hl">Evidenzia</button><button id="tfind" aria-pressed="false" title="Ctrl+F" data-ic="find">Trova</button><button id="tocr" data-ic="ocr">Riconosci testo</button></div></div>
     <div class="g" role="group" aria-label="Moduli"><button type="button" class="gb" id="gform" aria-haspopup="true" aria-expanded="false" data-ic="fill"><span>Moduli</span></button><div class="gi"><button id="fdet" data-ic="det">Rileva campi</button><button id="tform" data-tool="form" aria-pressed="false" data-ic="fill">Compila campi</button></div></div>
@@ -198,6 +198,7 @@ try { await import('./pdfjs.mjs'); } catch (e) { early.off = true; document.getE
 const $ = i => document.getElementById(i);
 Lingua.button(document.querySelector('#top [data-lingua]')); Lingua.apply(document.body);
 const IC = {
+  share: 'M12 15V3M7.500 7.500L12 3l4.500 4.500M8 11H5v10h14V11h-3', save: 'M12 3v12M7 10.500l5 5 5-5M4 20h16',
   undo: 'M4 5v6h6M4.500 11a8 8 0 1 1 1.500 6', redo: 'M20 5v6h-6M19.500 11a8 8 0 1 0-1.500 6', open: 'M3 19V5h6l2 3h9v3M3 19l3-8h16l-3 8z',
   edit: 'M4 6h10M4 11h7M4 16h5M13 19l1-4 6-6 3 3-6 6z', text: 'M4 7V4h12v3M10 4v13M7 17h6M19 14v7M15.500 17.500h7', hl: 'M4 21h16M8 14l3 3 9-9-3-3zM8 14l-2 4 5-1', ocr: 'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 9h8M8 12h8M8 15h5', find: 'M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13M15.500 15.500 21 21',
   rl: 'M9 10h11v11H9zM4 13V9a5 5 0 0 1 5-5h4M10 1 13 4l-3 3', rr: 'M4 10h11v11H4zM20 13V9a5 5 0 0 0-5-5h-4M14 1l-3 3 3 3', add: 'M13 3H5v18h7M13 3l5 5v4M13 3v5h5M18 15v7M14.500 18.500h7', del: 'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6',
@@ -355,7 +356,7 @@ const pos = (d, p) => plan.findIndex(x => x.d === d && x.p === p);
 function panel() {
   const own = plan.filter(x => !x.d), rot = plan.filter(x => x.r).length, add = plan.length - own.length, del = docs[0].pages.length - own.length, mv = own.some((x, i) => i && x.p < own[i - 1].p), n = edits.size + objs.length + fills.size;
   $('pinfo').textContent = [rot && plural(rot, 'pagina ruotata', 'pagine ruotate'), add && plural(add, 'pagina aggiunta', 'pagine aggiunte'), del && plural(del, 'pagina eliminata', 'pagine eliminate'), mv && T('ordine cambiato')].filter(Boolean).join(', ');
-  $('undo').disabled = !past.length; $('redo').disabled = !future.length; $('save').disabled = !n && untouched(); $('empty').hidden = n > 0 || $('pinfo').textContent; $('sh').textContent = n ? T('Modifiche ({n})', { n }) : T('Modifiche');
+  $('undo').disabled = !past.length; $('redo').disabled = !future.length; $('share').disabled = $('save').disabled = !n && untouched(); $('empty').hidden = n > 0 || $('pinfo').textContent; $('sh').textContent = n ? T('Modifiche ({n})', { n }) : T('Modifiche');
   const rows = [...[...edits.values()].map(e => ({ p: pos(e.seg.d, e.seg.page), e })), ...objs.map(o => ({ p: pos(o.d, o.p), o })), ...extras().filter(o => o.type === 'field').map(c => ({ p: pos(c.d, c.p), c }))].sort((a, b) => a.p - b.p);
   const LIMIT = 200, more = rows.length - LIMIT; // migliaia di voci bloccherebbero la pagina
   $('list').replaceChildren(...rows.slice(0, LIMIT).map(({ p, e, o, c }) => {
@@ -594,12 +595,15 @@ $('vt').onclick = () => { $('thumbs').hidden = !$('thumbs').hidden; }; $('vs').o
 
 // ---------- salvataggio ----------
 const stem = () => name.replace(/\.pdf$/i, ''), outName = () => stem() + T('-modificato') + '.pdf'; // -modificato e -edited sono riconosciuti anche in electron/main.js
+async function toApp(filename, blob, go) { // Android: il file passa a blocchi all'app, che poi chiede dove salvarlo o con chi condividerlo
+  const u = new Uint8Array(await blob.arrayBuffer()), done = new Promise(r => { window.nativeSaved = r; }); NativeApp.begin(filename, /\.zip$/.test(filename) ? 'application/zip' : 'application/pdf');
+  for (let i = 0; i < u.length; i += 600000) { let s = ''; for (let j = i; j < Math.min(u.length, i + 600000); j += 8000) s += String.fromCharCode.apply(null, u.subarray(j, Math.min(u.length, i + 600000, j + 8000))); NativeApp.chunk(btoa(s)); }
+  NativeApp[go](); return done;
+}
 async function saveFile(filename, blob, say) {
   const full = filename === outName();
-  if (window.NativeApp) { // Android: il file passa a blocchi all'app, che chiede dove salvarlo
-    const u = new Uint8Array(await blob.arrayBuffer()), done = new Promise(r => { window.nativeSaved = r; }); NativeApp.begin(filename, /\.zip$/.test(filename) ? 'application/zip' : 'application/pdf');
-    for (let i = 0; i < u.length; i += 600000) { let s = ''; for (let j = i; j < Math.min(u.length, i + 600000); j += 8000) s += String.fromCharCode.apply(null, u.subarray(j, Math.min(u.length, i + 600000, j + 8000))); NativeApp.chunk(btoa(s)); }
-    NativeApp.end(); const r = await done; if (r === 'ok') { say(() => T('Salvato: {f}', { f: filename })); if (full) window.markSaved(); } else if (r === 'errore') say(() => T('Il salvataggio non è riuscito. Prova un’altra cartella.')); return;
+  if (window.NativeApp) {
+    const r = await toApp(filename, blob, 'end'); if (r === 'ok') { say(() => T('Salvato: {f}', { f: filename })); if (full) window.markSaved(); } else if (r === 'errore') say(() => T('Il salvataggio non è riuscito. Prova un’altra cartella.')); return;
   }
   if (!dl) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click(); if (full && !window.desktop) window.markSaved(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); return; }
   const d = await dl; if (!d) { say(() => T('Da questa vista non si possono salvare file: apri la pagina su claude.ai nel browser.')); return; }
@@ -608,6 +612,19 @@ async function saveFile(filename, blob, say) {
 }
 const pdf = u => new Blob([u], { type: 'application/pdf' }), say = i => t => tell($(i), t);
 let savedSeq = 0, pending = 0;
+// Condividere non conta come scaricare: non si sa se l'altra app ha davvero conservato il file.
+const canShare = () => { try { return !!(window.NativeApp || window.desktop?.share || navigator.canShare?.({ files: [new File(['%PDF'], 'a.pdf', { type: 'application/pdf' })] })); } catch { return false; } };
+$('share').hidden = !canShare(); let sharing = false;
+$('share').onclick = async () => {
+  if (sharing) return; sharing = true;
+  try {
+    await ready; const f = outName();
+    if (window.NativeApp) { if (await toApp(f, pdf(bytes), 'share') !== 'ok') throw Error('condivisione'); }
+    else if (window.desktop) await window.desktop.share(f, bytes);
+    else await navigator.share({ files: [new File([bytes], f, { type: 'application/pdf' })] });
+  } catch (e) { if (e.name === 'NotAllowedError') note(() => T('Il PDF è pronto: tocca di nuovo Condividi.')); else if (e.name !== 'AbortError') note(() => T('La condivisione non è riuscita. Scarica il PDF e invialo dall’altra app.')); }
+  finally { sharing = false; }
+};
 $('save').onclick = async () => { await ready; pending = seq; saveFile(outName(), pdf(bytes), note); };
 const size = n => n < 1e6 ? Math.max(1, Math.round(n / 1000)) + ' KB' : (n / 1e6).toLocaleString(Lingua.locale, { maximumFractionDigits: 1 }) + ' MB';
 document.querySelectorAll('dialog .x').forEach(b => b.onclick = () => b.closest('dialog').close());

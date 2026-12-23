@@ -75,7 +75,7 @@ jobs:
           adb shell am start -W -n io.github.lb9104.modificapdf/.MainActivity; sleep 5; adb shell pidof io.github.lb9104.modificapdf
       - if: always()
         uses: actions/upload-artifact@v7
-        with: { name: schermo-android, path: android-schermo.png, retention-days: 1, if-no-files-found: ignore }
+        with: { name: schermo-android, path: "android-*.png", retention-days: 1, if-no-files-found: ignore }
       - uses: actions/upload-artifact@v7
         with: { name: android, path: dist/*.apk, retention-days: 1, if-no-files-found: error }
 

@@ -105,3 +105,18 @@ export async function checkTopBar(browser, url, width, colorScheme) {
   assert.ok(contrast.off); assert.ok(contrast.value >= 4.5, `Scarica disattivato si legge male: contrasto ${contrast.value.toFixed(1)}`);
   await p.click('#top .lingua>button'); await p.click('#top .lingua [data-l=en]'); assert.match(await p.textContent('#pno'), /^Page 1/); await c.close();
 }
+// Condividi e Scarica sono due icone; Condividi passa al sistema il PDF modificato, non conta come scaricato e non compare dove non si puo' usare.
+export async function checkShare(browser, url, width) {
+  const c = await browser.newContext({ timezoneId: 'Europe/Rome', serviceWorkers: 'block', viewport: { width, height: 700 } }), errors = [], file = async () => ({ name: 'prova.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await samplePdf()) });
+  const none = await c.newPage(); await none.addInitScript(() => { Object.defineProperty(navigator, 'canShare', { value: undefined }); }); await none.goto(url); await none.setInputFiles('#file', await file()); await none.waitForSelector('.pg .s'); assert.ok(await none.isHidden('#share')); assert.ok(await none.isVisible('#save')); await none.close();
+  const p = await c.newPage(); p.on('pageerror', e => errors.push(e.message));
+  await p.addInitScript(() => { Object.defineProperty(navigator, 'canShare', { value: d => d.files?.[0]?.type === 'application/pdf' }); Object.defineProperty(navigator, 'share', { value: async d => { if (window.fail) throw new DOMException('', window.fail); const f = d.files[0]; window.shared = { keys: Object.keys(d), name: f.name, type: f.type, active: navigator.userActivation.isActive, data: [...new Uint8Array(await f.arrayBuffer())] }; } }); });
+  await p.goto(url); await p.setInputFiles('#file', await file()); await p.waitForSelector('.pg .s'); assert.ok(await p.isVisible('#share')); assert.ok(await p.isDisabled('#share'));
+  await editDates(p);
+  for (const i of ['#share', '#save']) { const r = await p.locator(i).boundingBox(); assert.ok(r.width >= 44 && r.height >= 44 && r.x + r.width <= width, i); assert.equal((await p.textContent(i)).trim(), ''); assert.ok(await p.getAttribute(i, 'aria-label')); }
+  if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT.replace(/(\.\w+)?$/, `-condividi-${width}$1`) });
+  await p.click('#share'); await p.waitForFunction(() => window.shared); const s = await p.evaluate(() => window.shared); assert.deepEqual([s.keys, s.name, s.type, s.active], [['files'], 'prova-modificato.pdf', 'application/pdf', true]);
+  assert.deepEqual(await texts(p, Buffer.from(s.data)), ['Scadenza 21/01/2027 pagina 1', 'Scadenza 21/01/2027 pagina 2']); assert.equal(await p.evaluate(() => window.hasChanges()), true);
+  const said = async (e, re) => { await p.evaluate(e => { window.fail = e; }, e); await p.click('#share'); await p.waitForTimeout(200); assert.match(await p.isVisible('#note') ? await p.textContent('#note') : '', re); }; await said('AbortError', /^((?!ondivi).)*$/s); await said('NotAllowedError', /tocca di nuovo/); await said('DataError', /non è riuscita/);
+  assert.deepEqual(errors, []); await c.close();
+}

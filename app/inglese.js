@@ -12,6 +12,9 @@ Lingua.add('en', {
   'L’editor si sta caricando: il PDF si apre appena è pronto.': 'The editor is still loading: your PDF will open as soon as it is ready.',
   'Questo browser è troppo vecchio per aprire l’editor. Aggiornalo, oppure usa una versione recente di Chrome, Edge, Firefox o Safari.': 'This browser is too old to run the editor. Update it, or use a recent version of Chrome, Edge, Firefox or Safari.',
   'È uscita una nuova versione. Scarica il PDF, poi ricarica la pagina per usarla.': 'A new version is out. Download your PDF, then reload the page to use it.',
+  // scaricare e condividere
+  'Scarica il PDF (Ctrl+S)': 'Download the PDF (Ctrl+S)', 'Scarica il PDF': 'Download the PDF', 'Condividi il PDF': 'Share the PDF',
+  'Il PDF è pronto: tocca di nuovo Condividi.': 'Your PDF is ready: tap Share again.', 'La condivisione non è riuscita. Scarica il PDF e invialo dall’altra app.': 'Sharing did not work. Download the PDF and send it from the other app.',
   // apertura
   'Lettura del documento…': 'Reading the document…',
   'Lettura del documento: pagina {i} di {n}': 'Reading the document: page {i} of {n}',
