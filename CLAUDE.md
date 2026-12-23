@@ -23,6 +23,7 @@ Il progetto si porta avanti da Claude Code. Quello che serve sapere sta nel repo
 - Guarda le schermate e il PDF scaricato, non solo l'esito delle prove.
 - Non cambiare parti che non c'entrano con la richiesta.
 - Lavora su un ramo e apri una pull request. **Non unirla senza l'ok di `lb9104`**: unirla a `main` pubblica subito la versione nuova.
+- Prima di unire, controlla quale autore finirà nel commit: il pulsante e l'API di GitHub usano l'email del profilo, che può essere quella personale. Se non è un indirizzo `noreply`, non unire e avvisa.
 - Alla fine scrivi in italiano, in poche righe e senza gergo: cosa è cambiato, cosa hai provato, quali limiti restano.
 
 Nelle sessioni cloud non c'è uno schermo:
