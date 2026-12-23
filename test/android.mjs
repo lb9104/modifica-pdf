@@ -7,12 +7,13 @@ import { samplePdf, texts, editDates } from './common.mjs';
 const PKG = 'io.github.lb9104.modificapdf', adb = (...a) => execFileSync('adb', a, { encoding: 'utf8' });
 // Preme un pulsante di sistema cercandolo per testo nella schermata.
 async function tapText(re) {
+  let x = '';
   for (let i = 0; i < 40; i++) {
-    let x = ''; try { x = adb('exec-out', 'sh', '-c', 'uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; cat /sdcard/ui.xml'); } catch { /* schermata in movimento */ }
+    x = ''; try { x = adb('exec-out', 'uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; cat /sdcard/ui.xml'); } catch { /* schermata in movimento */ }
     for (const n of x.match(/<node [^>]*>/g) || []) { const t = /\btext="([^"]*)"/.exec(n)?.[1], b = /bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(n); if (t && re.test(t) && /enabled="true"/.test(n) && b) { adb('shell', 'input', 'tap', String((+b[1] + +b[3]) / 2 | 0), String((+b[2] + +b[4]) / 2 | 0)); return; } }
     await new Promise(r => setTimeout(r, 1000));
   }
-  throw Error('Pulsante non trovato: ' + re);
+  throw Error(`Pulsante non trovato: ${re}. Testi a schermo: ${[...x.matchAll(/ text="([^"]+)"/g)].map(m => m[1]).join(' | ')} ${adb('shell', 'dumpsys window | grep mCurrentFocus')}`);
 }
 writeFileSync('/tmp/prova.pdf', await samplePdf()); adb('push', '/tmp/prova.pdf', '/data/local/tmp/prova.pdf'); adb('shell', `chmod 644 /data/local/tmp/prova.pdf; cat /data/local/tmp/prova.pdf | run-as ${PKG} sh -c "mkdir -p cache; cat > cache/prova.pdf"`);
 adb('shell', `am start -W -n ${PKG}/.MainActivity -a android.intent.action.VIEW -d file:///data/data/${PKG}/cache/prova.pdf`);
