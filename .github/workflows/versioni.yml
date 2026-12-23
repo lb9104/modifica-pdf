@@ -19,7 +19,7 @@ jobs:
         include:
           - { os: windows-latest, sigla: windows, opzione: --win, programma: "dist/win-unpacked/Modifica PDF.exe" }
           - { os: ubuntu-24.04, sigla: linux, opzione: --linux, programma: dist/linux-unpacked/modifica-pdf }
-          - { os: macos-15, sigla: mac, opzione: --mac, programma: "dist/mac-universal/Modifica PDF.app/Contents/MacOS/Modifica PDF" }
+          - { os: macos-15-intel, sigla: mac, opzione: --mac, programma: "dist/mac-universal/Modifica PDF.app/Contents/MacOS/Modifica PDF" }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     steps:
