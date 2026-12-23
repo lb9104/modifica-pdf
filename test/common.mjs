@@ -66,3 +66,16 @@ export async function checkCovered(p, bytes) { // a destra di "Ri" il pulsante d
   const n = await p.evaluate(async b64 => { const v = await (await openPdf(Uint8Array.from(atob(b64), c => c.charCodeAt(0)))).getPage(1), vp = v.getViewport({ scale: 2 }), c = document.createElement('canvas'); c.width = 800; c.height = 600; await v.render({ canvas: c, viewport: vp }).promise; const n = (x, w) => { const d = c.getContext('2d').getImageData(x, 175, w, 28).data; let k = 0; for (let i = 0; i < d.length; i += 4) k += d[i] > 180; return k; }; return [n(168, 40), n(215, 70)]; }, Buffer.from(bytes).toString('base64'));
   assert.ok(n[0] > 40, 'il testo nuovo non si vede'); assert.ok(n[1] < 5, 'il testo vecchio si vede ancora'); assert.ok(!(await texts(p, bytes))[0].includes('Ricarica'));
 }
+// Un PDF scelto o trascinato mentre l'editor si sta ancora caricando deve aprirsi appena e' pronto. "late" e' il file che arriva in ritardo.
+export async function checkEarly(browser, url, late, drop, width) {
+  const c = await browser.newContext({ serviceWorkers: 'block', viewport: { width, height: 800 } }), p = await c.newPage(), errors = []; p.on('pageerror', e => errors.push(e.message));
+  let go; const gate = new Promise(r => { go = r; }); await p.route('**/' + late, async r => { await gate; await r.continue(); });
+  await p.goto(url, { waitUntil: 'commit' }); await p.waitForSelector('#file', { state: 'attached' }); await p.waitForTimeout(300); const pdf = Buffer.from(await samplePdf());
+  if (drop) assert.deepEqual(await p.evaluate(b64 => {
+    const t = new DataTransfer(); t.items.add(new File([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], 'presto.pdf', { type: 'application/pdf' }));
+    return ['dragover', 'drop'].map(n => !document.querySelector('#drop').dispatchEvent(new DragEvent(n, { dataTransfer: t, bubbles: true, cancelable: true }))); // se non viene fermato, il browser lascia l'editor e mostra il PDF
+  }, pdf.toString('base64')), [true, true], 'il trascinamento non viene fermato');
+  else await p.setInputFiles('#file', { name: 'presto.pdf', mimeType: 'application/pdf', buffer: pdf });
+  const wait = await p.textContent('#msg'); if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT.replace(/(\.\w+)?$/, `-attesa-${width}$1`) }); go();
+  await p.waitForSelector('.pg .s', { timeout: 15000 }); assert.equal(await p.textContent('#fname'), 'presto.pdf'); assert.match(wait, /si apre appena/); assert.equal(await p.textContent('#msg'), ''); assert.deepEqual(errors, []); await c.close();
+}

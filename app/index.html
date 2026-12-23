@@ -41,6 +41,18 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
     <button id="demo">Prova con una lettera di esempio</button>
     <p id="msg" role="status"></p><button id="back" hidden>Torna al documento aperto</button></div>
 </main>
+<script>
+// Finche' l'editor si carica, il PDF scelto o trascinato resta in attesa: lo apre lo script principale appena e' pronto.
+var early = { file: null, off: false };
+(function () {
+  var el = function (i) { return document.getElementById(i); }, files = function (e) { return e.dataTransfer && e.dataTransfer.types.includes('Files'); };
+  var keep = function (f) { if (f && !early.off) { early.file = f; el('msg').textContent = 'L’editor si sta caricando: il PDF si apre appena è pronto.'; } };
+  el('file').onchange = function (e) { keep(e.target.files[0]); e.target.value = ''; };
+  window.ondragover = function (e) { if (files(e)) { e.preventDefault(); el('drop').classList.add('over'); } };
+  window.ondragleave = function () { el('drop').classList.remove('over'); };
+  window.ondrop = function (e) { if (files(e)) { e.preventDefault(); el('drop').classList.remove('over'); keep(e.dataTransfer.files[0]); } };
+})();
+</script>
 
 <style>
 #app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto auto auto auto minmax(0,1fr) auto;overflow:hidden}
@@ -174,7 +186,7 @@ input[type=radio],#cs{width:18px;height:18px;accent-color:#0c0c0c;flex:none}dial
 <script src="ocr.js"></script>
 <script src="forms.js"></script>
 <script type="module">
-try { await import('./pdfjs.mjs'); } catch (e) { document.getElementById('msg').textContent = 'Questo browser è troppo vecchio per aprire l’editor. Aggiornalo, oppure usa una versione recente di Chrome, Edge, Firefox o Safari.'; throw e; }
+try { await import('./pdfjs.mjs'); } catch (e) { early.off = true; document.getElementById('msg').textContent = 'Questo browser è troppo vecchio per aprire l’editor. Aggiornalo, oppure usa una versione recente di Chrome, Edge, Firefox o Safari.'; throw e; }
 {
 const $ = i => document.getElementById(i);
 const IC = {
@@ -685,6 +697,7 @@ $('back').onclick = () => { $('start').hidden = true; $('app').hidden = false; }
 const take = async f => { if (f) openFile(await f.arrayBuffer(), f.name); };
 $('file').onchange = e => { take(e.target.files[0]); e.target.value = ''; };
 const hasFiles = e => e.dataTransfer?.types.includes('Files');
+window.ondragover = window.ondragleave = window.ondrop = null; // da qui valgono i comandi veri, non quelli dell'attesa
 addEventListener('dragover', e => { if (hasFiles(e)) { e.preventDefault(); $('drop').classList.add('over'); } });
 addEventListener('dragleave', () => $('drop').classList.remove('over'));
 addEventListener('drop', e => { if (!hasFiles(e)) return; e.preventDefault(); $('drop').classList.remove('over'); const l = [...e.dataTransfer.files]; if (!l.length || document.querySelector('dialog[open]')) return; if ($('app').hidden) take(l[0]); else insert(l.map(toPdf), plan.length); });
@@ -710,6 +723,7 @@ else if (!window.desktop) {
   window.launchQueue?.setConsumer(async p => { if (p.files?.length) take(await p.files[0].getFile()); });
 }
 let rt = 0; const ro = new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { if (!boxes.length || $('app').hidden || !pane.clientWidth) return; if (!zoom) { fit(); if (ted) look(); boxes.forEach(b => b.on && draw(b)); } }, 120); }); ro.observe(pane);
+if (early.file) take(early.file); early.file = null;
 }
 </script>
 </body></html>
