@@ -56,3 +56,5 @@ Se aggiungi una libreria, inseriscila anche in `scripts/licenze.mjs`: senza la s
 3. Invia su `main`. GitHub compila e prova tutto, crea la release e poi aggiorna il sito.
 
 L'app Android è firmata con la chiave nei secret `ANDROID_KEYSTORE` e `ANDROID_KEYSTORE_PASSWORD`. Senza la stessa chiave gli aggiornamenti non si installano sopra la versione precedente.
+
+Le regole di lavoro e i punti delicati del codice sono in [CLAUDE.md](../CLAUDE.md), scritto per gli assistenti ma utile a chiunque contribuisca.

@@ -1,0 +1,36 @@
+# Modifica PDF: indicazioni per Claude
+
+Editor di PDF in italiano, uguale su web, Windows, Mac, Linux e Android. Prima di iniziare leggi `docs/sviluppo.md`: struttura, comandi e pubblicazione sono lì.
+
+## Regole decise
+
+- Interfaccia, documentazione, commenti e messaggi di commit in italiano semplice.
+- Il repo è pubblico. Titolare e autore sono `lb9104`: nessun nome vero, nemmeno nei metadati dei file o dei commit. Negli esempi e nelle prove solo dati inventati.
+- Mai mettere nel repo, nei log o nelle risposte chiavi, password o token. La firma Android sta solo nei secret di GitHub.
+- I PDF non lasciano il dispositivo: niente richieste di rete, statistiche o servizi esterni.
+- Licenza GPL 3. Ogni libreria nuova deve essere compatibile e va aggiunta a `scripts/licenze.mjs` e `NOTICE.md`.
+- Nessun framework: pagina HTML, JavaScript e librerie copiate da `scripts/vendor.mjs`.
+- Aspetto da programma professionale. Su schermo stretto i comandi si raccolgono in menu per funzione: ogni novità va controllata anche a 390 px di larghezza.
+- La pagina GitHub del repo fa da home page: README con link per scaricare, link all'editor online e struttura delle cartelle.
+
+## Punti delicati
+
+- **Il testo sostituito deve sparire dal file**, non solo dalla vista: `sweep()` in `engine.js` toglie gli oggetti rimasti orfani, `assertGone` lo verifica.
+- **Il testo nuovo va scritto nel punto del flusso in cui stava il vecchio** (`inPlace`): scriverlo alla fine farebbe ricomparire testi coperti.
+- **Testo nascosto sotto un'immagine:** `unseen` in `engine.js` lo riconosce, `adopt` in `ocr.js` lo collega a ciò che si vede. Dopo una modifica quella pagina viene salvata come immagine con il testo sopra.
+- **Le modifiche partono sempre dal file originale**: `Engine.build` ricostruisce tutto a ogni passo, così annulla e ripeti sono esatti.
+- **PDF.js:** non si includono il motore degli script dei PDF né i font Liberation. La versione è fissata; se la cambi, controlla i browser minimi in `docs/installazione.md`.
+- **Campi disegnati** (`forms.js`): si riconoscono dalla pagina disegnata a 144 punti per pollice. Se cambi una soglia, prova anche un modulo scansionato e leggermente storto, un indice con i puntini e un foglio a quadretti.
+- Un aggiornamento del documento avviene mentre l'utente può già scrivere nel campo successivo: non chiudere i riquadri aperti (`ff`) quando la pagina si ridisegna.
+
+## Prima di pubblicare
+
+1. `npm run test:web` e `npm test` devono passare. Per un difetto corretto aggiungi una prova che prima falliva.
+2. Aggiorna `CHANGELOG.md`, `docs/guida.md` se cambia l'uso, e il numero di esempio in `.github/ISSUE_TEMPLATE/problema.yml`.
+3. `npm version X.Y.Z --no-git-tag-version`, poi invia su `main`: GitHub compila, prova, crea la release e aggiorna il sito.
+4. Le modifiche ai soli file `.md` non avviano la compilazione.
+5. Se la compilazione per Mac resta in coda e viene annullata, di solito mancano macchine libere su GitHub: rilanciala.
+
+## Limiti noti
+
+PDF con password non apribili; ogni riga è indipendente; calcoli automatici dei moduli non eseguiti; la firma digitale perde validità dopo una modifica; l'app per Mac è provata solo su Mac Intel.
