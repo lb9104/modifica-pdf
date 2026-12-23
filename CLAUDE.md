@@ -9,6 +9,7 @@ Editor di PDF in italiano e inglese, uguale su web, Windows, Mac, Linux e Androi
 - Il repo è pubblico. Titolare e autore sono `lb9104`: nessun nome vero, nemmeno nei metadati dei file o dei commit. Negli esempi e nelle prove solo dati inventati.
 - Mai mettere nel repo, nei log o nelle risposte chiavi, password o token. La firma Android sta solo nei secret di GitHub.
 - I PDF non lasciano il dispositivo: niente richieste di rete, statistiche o servizi esterni.
+- Niente aggiornamento automatico nei programmi: dovrebbero collegarsi alla rete. "Cerca aggiornamenti", in Informazioni e licenze, apre la pagina di download nel browser, con l'indirizzo fisso in `electron/main.js` e `MainActivity.java`.
 - Licenza GPL 3. Ogni libreria nuova deve essere compatibile e va aggiunta a `scripts/licenze.mjs` e `NOTICE.md`.
 - Nessun framework: pagina HTML, JavaScript e librerie copiate da `scripts/vendor.mjs`.
 - Aspetto da programma professionale. Su schermo stretto i comandi si raccolgono in menu per funzione: ogni novità va controllata anche a 390 px di larghezza.

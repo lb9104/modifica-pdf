@@ -115,7 +115,7 @@ var early = { file: null, off: false };
 #editor .row,#fed .row{gap:6px}#fed label{font-weight:600;font-size:14px;overflow-wrap:anywhere}#fed textarea{font:16px/1.4 Inter,system-ui,sans-serif;padding:8px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%;height:96px;resize:vertical}#fed select[multiple]{height:140px}#fderr{color:var(--err);font-size:14px;margin:0}#fderr:empty{display:none}#editor select,#fed select{font:15px Inter,system-ui,sans-serif;min-height:44px;border-radius:6px;border:1.5px solid var(--line);background:var(--bg);color:inherit;padding:0 8px;flex:1 1 110px}
 #edmsg{color:var(--err);font-size:14px;margin:0}#edmsg:empty,#msg:empty,#pinfo:empty,.out:empty,#terr:empty{display:none}#terr{color:var(--err)!important}
 dialog{border:1.5px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink);padding:22px;width:min(480px,calc(100vw - 24px));max-height:calc(100vh - 32px);overflow:auto}
-dialog::backdrop{background:#0009}dialog form{display:grid;gap:14px}dialog h2{font-size:24px}dialog p{margin:0;font-size:15px}
+#upd{font-size:14px;color:var(--soft);margin-bottom:-12px}dialog::backdrop{background:#0009}dialog form{display:grid;gap:14px}dialog h2{font-size:24px}dialog p{margin:0;font-size:15px}
 dialog fieldset{border:0;margin:0;padding:0;display:grid;gap:4px}dialog legend{font-weight:600;padding:0 0 4px}
 dialog label{display:flex;gap:10px;align-items:center;min-height:44px}dialog label.t{display:grid;gap:4px;font-weight:600;font-size:15px}
 input[type=radio],#cs{width:18px;height:18px;accent-color:#0c0c0c;flex:none}dialog select,dialog input[type=number]{font:16px Inter,system-ui,sans-serif;min-height:44px;border-radius:6px;border:1.5px solid var(--line);background:var(--bg);color:inherit;padding:0 10px;width:100%}
@@ -155,7 +155,7 @@ input[type=radio],#cs{width:18px;height:18px;accent-color:#0c0c0c;flex:none}dial
   <div class="row"><select id="al" aria-label="Allineamento"><option value="left">A sinistra</option><option value="center">Al centro</option><option value="right">A destra</option></select><select id="sf" aria-label="Carattere" hidden></select><button class="main">Applica</button><button type="button" id="esc">Chiudi</button></div></form>
 <form id="fed" hidden><label id="fdlab"></label><div id="fdin"></div><p id="fderr" role="alert"></p>
   <div class="row"><button type="button" id="fprev" aria-label="Campo precedente">Precedente</button><button type="button" id="fnext" class="main" aria-label="Campo successivo">Successivo</button><button id="fdone">Fatto</button></div></form>
-<dialog id="dinfo"><form method="dialog"><h2>Modifica PDF <span id="ver"></span></h2>
+<dialog id="dinfo"><form method="dialog"><div><h2>Modifica PDF <span id="ver"></span></h2><button type="button" id="upd" class="lk" title="Apre la pagina di download nel browser" hidden>Cerca aggiornamenti</button></div>
   <p>Copyright (C) 2026 lb9104. Software libero con licenza GNU GPL versione 3: puoi usarlo, modificarlo e ridistribuirlo alle condizioni della licenza. È fornito senza alcuna garanzia.</p>
   <p>Codice: github.com/lb9104/modifica-pdf</p>
   <div class="row"><button type="button" data-lic="gpl-3.0.txt">Licenza GPL 3</button><button type="button" data-lic="licenze.txt">Componenti inclusi</button><button class="main">Chiudi</button></div><pre id="lic" tabindex="0" hidden></pre></form></dialog>
@@ -717,6 +717,8 @@ $('fspl').onsubmit = async e => {
 $('zip').onclick = async () => { const z = new JSZip(); parts.forEach(p => z.file(p.f, p.u)); saveFile(stem() + T('-diviso') + '.zip', await z.generateAsync({ type: 'blob' }), say('splmsg')); };
 
 // ---------- informazioni ----------
+// Solo nei programmi: il sito si aggiorna da solo. L'indirizzo e' fisso nel programma, che resta senza rete: si collega il browser.
+const updates = window.NativeApp ? () => NativeApp.updates() : window.desktop?.updates; $('upd').hidden = !updates; $('upd').onclick = () => updates();
 $('info').onclick = () => { $('ver').textContent = VERSIONE; $('lic').hidden = true; $('dinfo').showModal(); };
 document.querySelectorAll('[data-lic]').forEach(b => b.onclick = async () => { const p = $('lic'); p.textContent = await (await fetch('vendor/' + (b.dataset.lic === 'licenze.txt' && Lingua.now !== 'it' ? 'licenses.txt' : b.dataset.lic))).text(); p.hidden = false; p.scrollTop = 0; });
 

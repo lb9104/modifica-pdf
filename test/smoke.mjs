@@ -27,6 +27,10 @@ if (process.platform === 'darwin') {
   const T = await app.evaluate(({ app }) => app.getPath('temp')), dirs = readdirSync(T).filter(d => d.startsWith('modifica-pdf-condividi-')).flatMap(d => readdirSync(join(T, d)).map(f => join(T, d, f))); assert.equal(dirs.length, 1); assert.match(dirs[0], /-modificato\.pdf$/); assert.match((await texts(p, readFileSync(dirs[0])))[0], /31\/01\/2027/);
 }
 if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
+// "Cerca aggiornamenti" apre la pagina di download nel browser, senza che il programma si colleghi.
+await app.evaluate(({ shell }) => { shell.openExternal = async u => { globalThis.opened = u; }; }); await p.evaluate(() => document.querySelector('#info').click()); assert.ok(await p.isVisible('#upd'));
+if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT.replace(/(\.\w+)?$/, '-info$1') });
+await p.click('#upd'); await p.waitForTimeout(300); assert.equal(await app.evaluate(() => globalThis.opened), 'https://lb9104.github.io/modifica-pdf/#scarica'); await p.evaluate(() => document.querySelector('#dinfo').close());
 // La lingua si cambia a documento aperto e vale anche per il nome del file e le finestre di sistema.
 await p.click('#top .lingua>button'); await p.click('#top .lingua [data-l=en]'); assert.match(await p.textContent('#pno'), /^Page 1 of/); await p.evaluate(() => document.querySelector('#rr').click()); await p.waitForFunction(() => window.hasChanges()); await p.waitForTimeout(500);
 await p.click('#save'); await p.waitForFunction(() => !window.hasChanges()); // il programma riconosce anche "-edited"
