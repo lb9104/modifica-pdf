@@ -2,6 +2,12 @@
 
 Le versioni seguono lo schema `maggiore.minore.correzione`.
 
+## 1.3.0 - 23 dicembre 2026
+
+- **Rileva campi:** trova i campi modulo del PDF e riconosce gli spazi soltanto disegnati, anche nelle scansioni: righe, puntini, riquadri, celle vuote, caselle da barrare e caselle per un carattere alla volta.
+- **Compila campi:** si entra in un campo con un tocco, si scrive e si passa al successivo con Invio o Tab. Funziona con testi, caselle, scelte singole ed elenchi.
+- Il testo si adatta allo spazio e va a capo nei riquadri grandi.
+
 ## 1.2.2 - 23 dicembre 2026
 
 - PDF.js, che mostra le pagine, passa dalla versione 3.11 del 2023 alla 6.5: chiude una falla di sicurezza nota e mostra correttamente più documenti.

@@ -36,3 +36,24 @@ export async function checkTricky(p, bytes) { // pixel neri fuori dal riquadro, 
   const [white, outside] = await p.evaluate(async b64 => { const v = await (await pdfjsLib.getDocument({ data: Uint8Array.from(atob(b64), c => c.charCodeAt(0)) }).promise).getPage(1), vp = v.getViewport({ scale: 2 }), c = document.createElement('canvas'); c.width = 800; c.height = 600; const g = c.getContext('2d'); await v.render({ canvasContext: g, viewport: vp }).promise; const n = (x, y, w, h, t) => { const d = g.getImageData(x, y, w, h).data; let k = 0; for (let i = 0; i < d.length; i += 4) if (t(d[i])) k++; return k; }; return [n(64, 76, 352, 60, v => v > 60), n(270, 350, 200, 60, v => v < 100)]; }, Buffer.from(bytes).toString('base64'));
   assert.equal(white, 0, 'il testo coperto e\' ricomparso'); assert.ok(outside > 50, 'il testo lungo e\' tagliato dalla cella');
 }
+// Moduli: campi veri nella prima pagina, un modulo soltanto disegnato (su pagina ruotata) nella seconda.
+export async function formPdf() {
+  const d = await PDFDocument.create(), f = await d.embedFont(StandardFonts.Helvetica), a = d.addPage([595, 842]), F = d.getForm();
+  const t = F.createTextField('nome'); t.setText('Valore vecchio'); t.addToPage(a, { x: 60, y: 700, width: 200, height: 22, font: f }); F.createCheckBox('socio').addToPage(a, { x: 60, y: 660, width: 14, height: 14 });
+  const r = F.createRadioGroup('rata'); r.addOptionToPage('mensile', a, { x: 60, y: 630, width: 14, height: 14 }); r.addOptionToPage('annuale', a, { x: 100, y: 630, width: 14, height: 14 });
+  const c = F.createDropdown('corso'); c.addOptions(['Potatura', 'Semina']); c.addToPage(a, { x: 60, y: 590, width: 200, height: 22, font: f });
+  const b = d.addPage([842, 595]), { degrees } = await import('pdf-lib'), say = (s, x, y) => b.drawText(s, { x: 842 - y, y: x, size: 11, font: f, rotate: degrees(90) }), box = (x, y, w, h) => b.drawRectangle({ x: 842 - y - h, y: x, width: h, height: w, borderWidth: 1, opacity: 0 }); b.setRotation(degrees(90));
+  say('Cognome ______________________________', 60, 700); say('Codice', 60, 650); for (let i = 0; i < 6; i++) box(120 + i * 18, 645, 18, 18); box(60, 600, 10, 10); say('Accetto le condizioni', 80, 601); box(60, 480, 400, 80); say('Indice del documento ........................ 3', 60, 440);
+  return d.save();
+}
+export async function fillForms(p, bytes) {
+  await p.evaluate(u => window.receivePdf('modulo.pdf', u), 'data:application/pdf;base64,' + Buffer.from(bytes).toString('base64')); await p.waitForFunction(() => document.querySelector('#fname').textContent === 'modulo.pdf' && document.querySelector('.pg canvas'));
+  await p.evaluate(() => document.querySelector('#fdet').click()); await p.waitForFunction(() => !document.querySelector('#fdet').disabled); assert.match(await p.textContent('#note'), /4 campi modulo presenti nel PDF, 5 spazi/);
+  const f = n => p.locator(`.f[aria-label^="${n}"]`).first(), type = async (n, v) => { await f(n).click(); await p.fill('#fdval', v); await p.click('#fdone'); await p.waitForTimeout(400); };
+  await type('nome', 'Lorena Bianchi'); await f('socio').click(); await p.waitForTimeout(400); await p.locator('.f[aria-label="rata"]').nth(1).click(); await p.waitForTimeout(400); await f('corso').click(); await p.selectOption('#fdval', 'Semina'); await p.click('#fdone'); await p.waitForTimeout(400);
+  await p.locator('.th').nth(1).click(); await p.waitForTimeout(400); await type('Cognome', 'Verdi'); await type('Codice', 'AB12CD'); await f('Accetto').click(); await p.waitForTimeout(400); assert.match(await p.textContent('#fhint'), /Compilati 7 di 9/);
+}
+export async function checkForms(p, bytes) {
+  const d = await PDFDocument.load(bytes), F = d.getForm(); assert.equal(F.getTextField('nome').getText(), 'Lorena Bianchi'); assert.ok(F.getCheckBox('socio').isChecked()); assert.equal(F.getRadioGroup('rata').getSelected(), 'annuale'); assert.deepEqual(F.getDropdown('corso').getSelected(), ['Semina']);
+  const t = (await texts(p, bytes))[1]; assert.match(t, /Verdi/); assert.match(t.replace(/\s/g, ''), /AB12CD/); await assertGone(bytes, 'Valore vecchio');
+}

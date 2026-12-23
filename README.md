@@ -30,15 +30,15 @@ Su iPhone e iPad aprilo in Safari, poi **Condividi > Aggiungi alla schermata Hom
 
 <!-- scarica: questa parte si aggiorna da sola con la versione (scripts/readme.mjs) -->
 
-**Versione 1.2.2** · [novità](CHANGELOG.md) · [tutte le versioni](https://github.com/lb9104/modifica-pdf/releases)
+**Versione 1.3.0** · [novità](CHANGELOG.md) · [tutte le versioni](https://github.com/lb9104/modifica-pdf/releases)
 
 | Sistema | Scarica |
 | --- | --- |
-| Windows 10 e 11 | [**Portatile**](https://github.com/lb9104/modifica-pdf/releases/download/v1.2.2/Modifica-PDF-1.2.2-windows-portatile.exe) (non si installa) · [**Con installazione**](https://github.com/lb9104/modifica-pdf/releases/download/v1.2.2/Modifica-PDF-1.2.2-windows-installa.exe) |
-| Mac, Apple Silicon e Intel | [**File .dmg**](https://github.com/lb9104/modifica-pdf/releases/download/v1.2.2/Modifica-PDF-1.2.2-mac.dmg) |
-| Ubuntu, Debian, Mint | [**File .deb**](https://github.com/lb9104/modifica-pdf/releases/download/v1.2.2/Modifica-PDF-1.2.2-linux.deb) |
-| Altre distribuzioni Linux | [**AppImage**](https://github.com/lb9104/modifica-pdf/releases/download/v1.2.2/Modifica-PDF-1.2.2-linux.AppImage) |
-| Android 8 o successivo | [**File .apk**](https://github.com/lb9104/modifica-pdf/releases/download/v1.2.2/Modifica-PDF-1.2.2-android.apk) |
+| Windows 10 e 11 | [**Portatile**](https://github.com/lb9104/modifica-pdf/releases/download/v1.3.0/Modifica-PDF-1.3.0-windows-portatile.exe) (non si installa) · [**Con installazione**](https://github.com/lb9104/modifica-pdf/releases/download/v1.3.0/Modifica-PDF-1.3.0-windows-installa.exe) |
+| Mac, Apple Silicon e Intel | [**File .dmg**](https://github.com/lb9104/modifica-pdf/releases/download/v1.3.0/Modifica-PDF-1.3.0-mac.dmg) |
+| Ubuntu, Debian, Mint | [**File .deb**](https://github.com/lb9104/modifica-pdf/releases/download/v1.3.0/Modifica-PDF-1.3.0-linux.deb) |
+| Altre distribuzioni Linux | [**AppImage**](https://github.com/lb9104/modifica-pdf/releases/download/v1.3.0/Modifica-PDF-1.3.0-linux.AppImage) |
+| Android 8 o successivo | [**File .apk**](https://github.com/lb9104/modifica-pdf/releases/download/v1.3.0/Modifica-PDF-1.3.0-android.apk) |
 
 <!-- /scarica -->
 
@@ -50,6 +50,7 @@ Al primo avvio il sistema può chiedere conferma, perché i programmi non hanno 
 | --- | --- |
 | **Testo** | Riscrive una riga con un clic, mantenendo il carattere del PDF quando possibile. Aggiunge testo nuovo. Trova e sostituisce su tutte le pagine. |
 | **Scansioni** | Riconosce il testo in italiano e inglese e permette di modificarlo, togliendo le vecchie parole dall'immagine. |
+| **Moduli** | Rileva i campi modulo e gli spazi da compilare, anche sulle scansioni, e li riempie uno dopo l'altro. |
 | **Evidenziazioni** | Cinque colori, salvati come annotazioni PDF standard. |
 | **Pagine** | Ruota, sposta, elimina; aggiunge PDF, immagini e pagine bianche. |
 | **Documento** | Comprime con tre livelli di qualità e divide in più file. |
@@ -59,7 +60,7 @@ Al primo avvio il sistema può chiedere conferma, perché i programmi non hanno 
 
 | Cartella | Contenuto |
 | --- | --- |
-| [`app/`](app) | **L'editor**, uguale per tutte le versioni: [interfaccia](app/index.html), [motore PDF](app/engine.js), [scansioni](app/ocr.js) |
+| [`app/`](app) | **L'editor**, uguale per tutte le versioni: [interfaccia](app/index.html), [motore PDF](app/engine.js), [scansioni](app/ocr.js), [moduli](app/forms.js) |
 | [`electron/`](electron) | Finestra per Windows, Mac e Linux |
 | [`android/`](android) | App Android |
 | [`web/`](web) | Icone e manifesto dell'editor online |

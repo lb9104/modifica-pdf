@@ -173,9 +173,9 @@ const Engine = (() => {
     let g = { ctm: ID, fn: '', font: null, fs: 1, tc: 0, tw: 0, tz: 1, tl: 0, ts: 0, tr: 0, fill: '0 g', stroke: '0 G', lw: 1, gs: '', cs: '', CS: '' };
     const st = []; let tm = ID, tlm = ID, off = 0, glyphs = []; // off: avanzamento dall'inizio della riga
     // Tracciati: servono i limiti dei ritagli e di cio' che viene dipinto tra una parola e l'altra.
-    const paints = []; let path = null, clipping = false;
+    const paints = []; let path = null, clipping = false, boxes = [];
     const reach = (...p) => { for (let k = 0; k < p.length; k += 2) { const x = p[k] * g.ctm[0] + p[k + 1] * g.ctm[2] + g.ctm[4], y = p[k] * g.ctm[1] + p[k + 1] * g.ctm[3] + g.ctm[5]; path = path ? [Math.min(path[0], x), Math.min(path[1], y), Math.max(path[2], x), Math.max(path[3], y)] : [x, y, x, y]; } };
-    const endPath = paint => { if (paint && path) paints.push(path); if (clipping && path) { const c = g.clip; g = { ...g, clip: c ? [Math.max(c[0], path[0]), Math.max(c[1], path[1]), Math.min(c[2], path[2]), Math.min(c[3], path[3])] : path }; } path = null; clipping = false; };
+    const endPath = paint => { if (paint && path) paints.push(path); if (paint) for (const r of boxes) if (info.rects.length < 3000) info.rects.push(r); boxes = []; if (clipping && path) { const c = g.clip; g = { ...g, clip: c ? [Math.max(c[0], path[0]), Math.max(c[1], path[1]), Math.min(c[2], path[2]), Math.min(c[3], path[3])] : path }; } path = null; clipping = false; };
     const nl = (x, y) => { off = 0; tm = tlm = mul([1, 0, 0, 1, x, y], tlm); };
     const show = (items, i, pre) => {
       const f = g.font, rec = { pre, items: [], fs: g.fs }; ctx.shows[i] = rec;
@@ -198,7 +198,7 @@ const Engine = (() => {
       switch (o.op) {
         case 'q': st.push(g); break;
         case 'Q': if (st.length) g = st.pop(); break;
-        case 're': if (a.length >= 4) { const [x, y, w, h] = a; reach(x, y, x + w, y, x, y + h, x + w, y + h); } break;
+        case 're': if (a.length >= 4) { const [x, y, w, h] = a; reach(x, y, x + w, y, x, y + h, x + w, y + h); const m = mul(g.ctm, base); boxes.push([x * m[0] + y * m[2] + m[4], x * m[1] + y * m[3] + m[5], (x + w) * m[0] + (y + h) * m[2] + m[4], (x + w) * m[1] + (y + h) * m[3] + m[5]]); } break; // i rettangoli servono anche a riconoscere i campi
         case 'm': case 'l': case 'c': case 'v': case 'y': reach(...a.filter(v => typeof v === 'number')); break;
         case 'W': case 'W*': clipping = true; break; case 'n': endPath(false); break;
         case 'f': case 'F': case 'f*': case 'b': case 'b*': case 'B': case 'B*': case 's': case 'S': endPath(true); break;
@@ -286,7 +286,7 @@ const Engine = (() => {
     const model = { bytes, doc, fonts: new Map(), pages: [], info: {} }, pages = doc.getPages();
     let t = performance.now();
     for (let i = 0; i < pages.length; i++) {
-      const info = { size: pages[i].getWidth() * pages[i].getHeight() }; let ctx = null;
+      const info = { size: pages[i].getWidth() * pages[i].getHeight(), rects: [] }; let ctx = null;
       try { ctx = run(model, contentString(doc, pages[i]), pages[i].node.Resources(), ID, 0, info); } catch (e) { info.error = String(e); }
       const segs = [], walk = c => { segs.push(...c.segs); Object.values(c.forms).forEach(walk); }; if (ctx) walk(ctx);
       segs.forEach((s, k) => { s.key = i + ':' + k; s.page = i; });
@@ -363,9 +363,11 @@ const Engine = (() => {
     return out;
   }
   // Carica una copia del documento e vi applica righe modificate (edits), testi aggiunti ed evidenziazioni (objs).
-  async function apply(model, all, objs) {
+  async function apply(model, all, marks) {
+    const form = marks.filter(o => o.type === 'field' && o.f.real), objs = marks.filter(o => !form.includes(o));
     const edits = all.filter(e => !e.seg.scan), scans = model.pages.map((p, i) => p.ocr ? { i, p, e: all.filter(e => e.seg.scan && e.seg.page === i) } : null).filter(Boolean);
     const doc = await PDFDocument.load(model.bytes, { updateMetadata: false });
+    if (form.length) fillForm(doc, form);
     if (!edits.length && !objs.length && !scans.length) return doc;
     const cx = doc.context, pages = doc.getPages(), embedded = {};
     for (const e of edits) if (e.lay.fallback && !embedded[e.lay.fallback]) embedded[e.lay.fallback] = doc.embedStandardFont(e.lay.fallback);
@@ -389,7 +391,7 @@ const Engine = (() => {
       node.set(N('Contents'), cx.register(cx.flateStream(fromBin(r.src)))); node.set(N('Resources'), r.res);
     }
     for (const s of scans) await writeScan(doc, pages[s.i], s.p, s.e);
-    for (const o of objs) (o.type === 'hl' ? highlight : addText)(doc, pages[o.p], o);
+    for (const o of objs) ({ hl: highlight, field: fillDrawn })[o.type]?.(doc, pages[o.p], o) ?? (o.type === 'text' && addText(doc, pages[o.p], o));
     return doc;
   }
 
@@ -443,11 +445,44 @@ const Engine = (() => {
       page.drawText(t, { x: o.x + sn * v, y: o.y - cs * v, size: o.size, font, color: PDFLib.rgb(...rgb(o.color)), rotate: PDFLib.radians(o.a) });
     });
   }
+  // ---------- campi compilati ----------
+  // Disposizione del valore in un campo disegnato: { size, items: [{ u, v, t }] }, con u verso destra e v verso il basso dall'angolo in alto.
+  const wide = t => [...t].reduce((n, c) => n + (stdWidth('Helvetica', c) || 0), 0);
+  function fillLayout(f, value) {
+    const { w, h } = f.boxes[0], pad = f.shape === 'line' && w < 40 ? 1 : 3, room = w - pad * 2;
+    if (f.shape === 'comb') { const cw = Math.min(...f.cells.map(c => c[1] - c[0])) * w, size = Math.min(f.size, h * .85, cw * 1.15); return { size, items: [...value].slice(0, f.cells.length).map((t, i) => ({ t, u: (f.cells[i][0] + f.cells[i][1]) / 2 * w - wide(t) * size / 2, v: Math.min(h - 2, h / 2 + size * .36) })) }; }
+    if (!f.multi) { const size = Math.min(f.size, h * (f.shape === 'line' ? .92 : .74), room / (wide(value) || 1)); return { size, over: size < 5, items: [{ t: value, u: pad, v: f.shape === 'line' ? h - size * .2 : h / 2 + size * .36 }] }; }
+    for (let size = f.size; ; size -= .5) {
+      const rows = []; for (const par of value.split('\n')) { let l = ''; for (const word of par.split(' ')) { const n = l ? l + ' ' + word : word; if (l && wide(n) * size > room) { rows.push(l); l = word; } else l = n; } rows.push(l); }
+      const ok = rows.length * LEAD * size <= h - 3 && rows.every(l => wide(l) * size <= room); if (ok || size <= 5) return { size, over: !ok, items: rows.map((t, i) => ({ t, u: pad, v: 2 + size * (.94 + i * LEAD) })) };
+    }
+  }
+  function fillDrawn(doc, page, o) {
+    const b = o.f.boxes[0], cs = Math.cos(b.a), sn = Math.sin(b.a), at = (u, v) => ({ x: b.x + cs * u + sn * v, y: b.y + sn * u - cs * v });
+    if (o.f.kind === 'check') { const k = .2, t = Math.max(.9, b.w * .11); for (const [p, q] of [[at(b.w * k, b.h * k), at(b.w * (1 - k), b.h * (1 - k))], [at(b.w * (1 - k), b.h * k), at(b.w * k, b.h * (1 - k))]]) page.drawLine({ start: p, end: q, thickness: t }); return true; }
+    const cache = doc.__std = doc.__std || {}, font = cache.Helvetica = cache.Helvetica || doc.embedStandardFont('Helvetica'), { size, items } = fillLayout(o.f, o.value);
+    for (const i of items) if (i.t.trim()) page.drawText(i.t, { ...at(i.u, i.v), size, font, rotate: PDFLib.radians(b.a) }); return true;
+  }
+  function fillForm(doc, list) { // campi veri: si cambia il valore e si ridisegna solo l'aspetto del campo
+    const fields = doc.getForm().getFields(), cache = doc.__std = doc.__std || {}, font = cache.Helvetica = cache.Helvetica || doc.embedStandardFont('Helvetica');
+    for (const { f, value } of list) {
+      const x = fields[f.idx], d = x.acroField.dict;
+      for (const w of x.acroField.getWidgets()) if (w.dict !== d) w.dict.delete(N('V')); // certi file ripetono il vecchio valore nei riquadri
+      if (f.kind === 'check') {
+        const ws = x.acroField.getWidgets(), bare = ws.some(w => !w.getOnValue()); if (bare) x.updateAppearances(); // nessun aspetto pronto: si crea
+        d.set(N('V'), N(value || 'Off')); for (const w of ws) w.dict.set(N('AS'), w.getOnValue().decodeText() === value ? w.getOnValue() : N('Off')); continue;
+      }
+      if (f.kind === 'text') { x.setText(value || undefined); x.updateAppearances(font); continue; }
+      const vals = value ? value.split('\n') : [], ix = vals.map(v => f.options.findIndex(o => o.v === v)), names = vals.map((v, i) => ix[i] < 0 ? v : f.options[ix[i]].t);
+      if (names.length) x.select(names); else x.clear(); x.updateAppearances(font); // l'aspetto mostra le etichette, il file conserva i valori
+      if (vals.length) { const s = vals.map(v => PDFLib.PDFHexString.fromText(v)); d.set(N('V'), s.length > 1 ? doc.context.obj(s) : s[0]); const k = ix.filter(i => i >= 0).sort((a, b) => a - b); if (k.length) d.set(N('I'), doc.context.obj(k)); else d.delete(N('I')); }
+    }
+  }
   function highlight(doc, page, o) { // annotazione standard: resta modificabile negli altri lettori PDF
     const cx = doc.context, all = o.quads.flat(), xs = all.filter((_, i) => i % 2 === 0), ys = all.filter((_, i) => i % 2), rect = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], c = rgb(o.color);
     const body = `/G gs ${c.map(num).join(' ')} rg ` + o.quads.map(q => `${[0, 1].map(i => num(q[i])).join(' ')} m ${num(q[2])} ${num(q[3])} l ${num(q[6])} ${num(q[7])} l ${num(q[4])} ${num(q[5])} l h f`).join(' ');
     const ap = cx.register(cx.flateStream(body, { Type: 'XObject', Subtype: 'Form', BBox: rect, Resources: { ExtGState: { G: { BM: 'Multiply' } } }, Group: { S: 'Transparency' } }));
-    page.node.addAnnot(cx.register(cx.obj({ Type: 'Annot', Subtype: 'Highlight', Rect: rect, QuadPoints: all, C: c, F: 4, AP: { N: ap } })));
+    page.node.addAnnot(cx.register(cx.obj({ Type: 'Annot', Subtype: 'Highlight', Rect: rect, QuadPoints: all, C: c, F: 4, AP: { N: ap } }))); return true;
   }
 
   // ---------- pagine: ruotare, aggiungere, spostare, dividere ----------
@@ -587,5 +622,5 @@ const Engine = (() => {
     }
     return { bytes: await doc.save(SAVE), images: changed };
   }
-  return { open, layout, build, split, blank, fromImage, compress, mul, plain: t => norm(t.normalize('NFC')), missing, textSize, FAM, LEAD };
+  return { open, layout, build, split, blank, fromImage, compress, mul, plain: t => norm(t.normalize('NFC')), missing, textSize, fillLayout, FAM, LEAD };
 })();

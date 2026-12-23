@@ -1,8 +1,8 @@
 # Guida all'uso
 
-[Modificare il testo](#modificare-il-testo) · [Aggiungere testo](#aggiungere-testo) · [Evidenziare](#evidenziare) · [Trovare e sostituire](#trovare-e-sostituire) · [Scansioni](#scansioni) · [Pagine](#pagine) · [Comprimere](#comprimere) · [Dividere](#dividere) · [Scorciatoie](#scorciatoie) · [Limiti](#limiti)
+[Modificare il testo](#modificare-il-testo) · [Aggiungere testo](#aggiungere-testo) · [Evidenziare](#evidenziare) · [Trovare e sostituire](#trovare-e-sostituire) · [Moduli](#moduli) · [Scansioni](#scansioni) · [Pagine](#pagine) · [Comprimere](#comprimere) · [Dividere](#dividere) · [Scorciatoie](#scorciatoie) · [Limiti](#limiti)
 
-Apri un PDF trascinandolo nella finestra o con **Scegli un file**. Su schermi stretti i comandi si raccolgono in tre menu: Testo, Pagine e Documento.
+Apri un PDF trascinandolo nella finestra o con **Scegli un file**. Su schermi stretti i comandi si raccolgono in quattro menu: Testo, Moduli, Pagine e Documento.
 
 ## Modificare il testo
 
@@ -21,6 +21,14 @@ Scegli **Evidenzia** e trascina sul testo. Sulle scansioni disegni un rettangolo
 ## Trovare e sostituire
 
 **Trova** cerca in tutte le pagine. Un testo spezzato su due righe non viene trovato.
+
+## Moduli
+
+1. Scegli **Rileva campi**. Il programma trova i campi modulo del PDF e, nelle pagine che non ne hanno, gli spazi disegnati: righe, puntini, riquadri, celle vuote, caselle da barrare e caselle per un carattere alla volta, come quelle del codice fiscale.
+2. Con **Compila campi** tocca un campo e scrivi. **Successivo**, Invio o Tab passano al campo seguente. Le caselle si barrano con un tocco; un altro tocco toglie il segno.
+3. L'elenco delle modifiche mostra ciò che hai scritto e permette di svuotare ogni campo.
+
+Il riconoscimento funziona anche sulle scansioni, ma va controllato: può saltare uno spazio o segnalarne uno di troppo, per esempio nei grafici. Quelli lasciati vuoti non cambiano il PDF. Dove manca un campo usa **Aggiungi testo**.
 
 ## Scansioni
 
@@ -60,6 +68,7 @@ Su Mac si usa Cmd al posto di Ctrl.
 - Ogni riga è indipendente: un testo più lungo non scorre su quella successiva.
 - Se il carattere del PDF non contiene una lettera nuova, si usa un carattere simile e l'elenco delle modifiche lo segnala.
 - I PDF protetti da password non si aprono; quelli firmati digitalmente perdono la validità della firma.
-- I valori dei campi modulo non si modificano.
+- I calcoli e i controlli automatici dei moduli non vengono eseguiti: totali e codici vanno scritti a mano. I campi di sola lettura e quelli per la firma digitale non si compilano.
+- Negli spazi disegnati il valore diventa testo della pagina, non un nuovo campo modulo.
 - Se elimini pagine o dividi il file, si perdono i segnalibri e i campi modulo non sono più compilabili.
 - Un'evidenziazione non segue il testo se poi la riga cambia lunghezza.

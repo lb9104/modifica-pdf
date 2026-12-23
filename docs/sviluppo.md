@@ -8,6 +8,7 @@ Il programma è una pagina web senza framework, uguale per tutte le versioni. El
 | `app/engine.js` | lettura e riscrittura dei PDF |
 | `app/pdfjs.mjs` | caricamento di PDF.js, che mostra le pagine |
 | `app/ocr.js` | riconoscimento e modifica delle scansioni |
+| `app/forms.js` | campi modulo e riconoscimento degli spazi da compilare |
 | `app/glyphs.js` | nomi dei glifi |
 | `electron/` | finestra per Windows, Mac e Linux |
 | `android/` | app Android |
@@ -25,6 +26,10 @@ Il programma è una pagina web senza framework, uguale per tutte le versioni. El
 3. Al salvataggio i vecchi glifi vengono tolti e i nuovi scritti nello stesso punto del contenuto, con lo stesso carattere: così restano validi ordine, ritagli e trasparenze. Se un glifo manca, si usa un carattere PDF standard.
 
 Nelle scansioni Tesseract ricava parole e posizioni. `ocr.js` stima carattere, dimensione e inclinazione, cancella dall'immagine le parole cambiate e scrive quelle nuove come testo vero. Le altre diventano testo invisibile sopra l'immagine.
+
+## Come si riconoscono gli spazi da compilare
+
+`forms.js` disegna la pagina, separa l'inchiostro dallo sfondo e cerca due cose: zone vuote chiuse da linee (celle, caselle) e tratti sottili con spazio libero sopra (righe, puntini). Scarta sottolineature, bordi, indici e fogli a quadretti. Il nome del campo viene dal testo vicino.
 
 Le modifiche partono sempre dal file originale, così annulla e ripeti sono esatti.
 
