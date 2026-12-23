@@ -1,0 +1,57 @@
+# Guida all'uso
+
+[Modificare il testo](#modificare-il-testo) · [Aggiungere testo](#aggiungere-testo) · [Evidenziare](#evidenziare) · [Trovare e sostituire](#trovare-e-sostituire) · [Pagine](#pagine) · [Comprimere](#comprimere) · [Dividere](#dividere) · [Scorciatoie](#scorciatoie) · [Limiti](#limiti)
+
+Apri un PDF trascinandolo nella finestra o con **Scegli un file**. Su schermi stretti i comandi si raccolgono in tre menu: Testo, Pagine e Documento.
+
+## Modificare il testo
+
+1. Scegli **Modifica testo** e clicca una riga.
+2. Riscrivila e premi **Applica**. Se la lasci vuota, il testo viene eliminato.
+3. Se la nuova riga è più lunga o più corta, scegli se tenerla allineata a sinistra, al centro o a destra.
+
+## Aggiungere testo
+
+Scegli **Aggiungi testo**, clicca nel punto desiderato e scrivi. Carattere, dimensione, stile e colore sono nella riga sotto i comandi. Trascina il testo per spostarlo, cliccalo per cambiarlo.
+
+## Evidenziare
+
+Scegli **Evidenzia** e trascina sul testo. Sulle scansioni disegni un rettangolo. Clicca un'evidenziazione per cambiarle colore o rimuoverla.
+
+## Trovare e sostituire
+
+**Trova** cerca in tutte le pagine. Un testo spezzato su due righe non viene trovato.
+
+## Pagine
+
+Clicca una miniatura per selezionarla; con Ctrl o Maiusc ne selezioni più di una, con **Tutte** l'intero documento. Ruota ed Elimina agiscono sulla selezione. Per riordinare, trascina le miniature o usa le frecce.
+
+**Aggiungi pagine** inserisce altri PDF, immagini JPG, PNG e WebP o una pagina bianca nel punto scelto.
+
+## Comprimere
+
+Scegli la qualità, controlla il peso prima e dopo, poi scarica. Si riducono soprattutto le immagini: un PDF di solo testo può essere già compatto.
+
+## Dividere
+
+Un file per pagina, uno ogni tot pagine oppure intervalli, per esempio `1-3, 4, 5-8`. I file si scaricano uno per uno o in uno ZIP.
+
+## Scorciatoie
+
+| Tasti | Azione |
+| --- | --- |
+| Ctrl+Z, Ctrl+Y | Annulla, ripeti |
+| Ctrl+F | Trova |
+| Ctrl+S | Scarica il PDF |
+| Esc | Chiude lo strumento |
+
+Su Mac si usa Cmd al posto di Ctrl.
+
+## Limiti
+
+- Ogni riga è indipendente: un testo più lungo non scorre su quella successiva.
+- Se il carattere del PDF non contiene una lettera nuova, si usa un carattere simile e l'elenco delle modifiche lo segnala.
+- I PDF protetti da password non si aprono; quelli firmati digitalmente perdono la validità della firma.
+- I valori dei campi modulo non si modificano.
+- Se elimini pagine o dividi il file, si perdono i segnalibri e i campi modulo non sono più compilabili.
+- Un'evidenziazione non segue il testo se poi la riga cambia lunghezza.

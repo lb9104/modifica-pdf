@@ -1,60 +1,51 @@
+<div align="center">
+
+<img src="build/icon.svg" width="96" alt="">
+
 # Modifica PDF
 
-Editor PDF che lavora sul tuo dispositivo, senza inviare nulla in rete: modifica e aggiunge testo, evidenzia, trova e sostituisce, ruota, aggiunge, sposta ed elimina pagine, comprime e divide.
+**Cambia il testo di un PDF, evidenzia, riordina le pagine, comprimi e dividi.<br>I documenti restano sul tuo dispositivo.**
 
-**Usalo subito nel browser: https://lb9104.github.io/modifica-pdf/**
+[![Versione](https://img.shields.io/github/v/release/lb9104/modifica-pdf?label=versione&color=ffe14d&labelColor=0c0c0c)](https://github.com/lb9104/modifica-pdf/releases/latest)
+[![Prove automatiche](https://github.com/lb9104/modifica-pdf/actions/workflows/versioni.yml/badge.svg)](https://github.com/lb9104/modifica-pdf/actions/workflows/versioni.yml)
 
-I PDF restano sul tuo dispositivo: nessuna versione li invia in rete.
+[**Apri l'editor**](https://lb9104.github.io/modifica-pdf/editor/) · [Sito](https://lb9104.github.io/modifica-pdf/) · [Scarica](https://github.com/lb9104/modifica-pdf/releases/latest) · [Guida](docs/guida.md) · [Novità](CHANGELOG.md)
 
-## Scaricare
+<img src="docs/img/editor.png" alt="L'editor con una lettera aperta, una riga in modifica e l'elenco delle modifiche">
 
-Dall'[ultima release](https://github.com/lb9104/modifica-pdf/releases/latest):
+</div>
+
+## Funzioni
+
+| | |
+| --- | --- |
+| **Testo** | Riscrive una riga con un clic, mantenendo il carattere del PDF quando possibile. Aggiunge testo nuovo. Trova e sostituisce su tutte le pagine. |
+| **Evidenziazioni** | Cinque colori, salvati come annotazioni PDF standard. |
+| **Pagine** | Ruota, sposta, elimina; aggiunge PDF, immagini e pagine bianche. |
+| **Documento** | Comprime con tre livelli di qualità e divide in più file. |
+| **Sicurezza** | Elenco delle modifiche, annulla e ripeti. Nessun file inviato in rete. |
+
+## Scarica
 
 | Sistema | File |
 | --- | --- |
-| Windows 10 e 11 a 64 bit | `windows-portatile.exe` (non si installa) oppure `windows-installa.exe` |
-| Mac con Apple Silicon o Intel | `mac.dmg` |
-| Linux a 64 bit | `linux.deb` (Debian, Ubuntu, Mint) oppure `linux.AppImage` |
-| Android 8 o successivo | `android.apk` |
-| iPhone e iPad | apri il sito in Safari, poi Condividi > Aggiungi alla schermata Home |
+| **Browser** | [Apri l'editor](https://lb9104.github.io/modifica-pdf/editor/), anche senza rete dopo la prima volta |
+| **Windows** 10 e 11 | `windows-portatile.exe` oppure `windows-installa.exe` |
+| **Mac** Apple Silicon e Intel | `mac.dmg` |
+| **Linux** a 64 bit | `linux.deb` oppure `linux.AppImage` |
+| **Android** 8 o successivo | `android.apk` |
+| **iPhone e iPad** | l'editor in Safari, poi Condividi > Aggiungi alla schermata Home |
 
-## Primo avvio
+I file sono nell'[ultima release](https://github.com/lb9104/modifica-pdf/releases/latest). Al primo avvio il sistema può chiedere conferma: vedi [Installazione](docs/installazione.md).
 
-I programmi non sono firmati con un certificato a pagamento, quindi il sistema può chiedere conferma.
+## Documentazione
 
-- **Windows**: Ulteriori informazioni > Esegui comunque.
-- **Mac**: prova ad aprirlo una volta, poi Impostazioni di Sistema > Privacy e sicurezza > Apri comunque.
-- **Linux**: per l'AppImage serve il permesso di esecuzione (`chmod +x`) e, su alcune distribuzioni, `libfuse2`. Su Ubuntu è più comodo il `.deb`.
-- **Android**: consenti l'installazione da questa origine quando il telefono lo chiede.
+- [Guida all'uso](docs/guida.md)
+- [Installazione e primo avvio](docs/installazione.md)
+- [Privacy](docs/privacy.md)
+- [Come è fatto e come si compila](docs/sviluppo.md)
+- [Contribuire](CONTRIBUTING.md) e [segnalare un problema di sicurezza](SECURITY.md)
 
-## Pubblicare una nuova versione
+## Licenza
 
-1. Cambia il codice in `app/`.
-2. Aumenta `version` in `package.json` e `package-lock.json` (`npm version minor --no-git-tag-version`).
-3. Invia su `main`: GitHub compila e prova tutto, aggiorna il sito e crea la release.
-
-L'app Android è firmata con la chiave nei secret `ANDROID_KEYSTORE` e `ANDROID_KEYSTORE_PASSWORD`. Senza la stessa chiave gli aggiornamenti non si installano sopra la versione precedente.
-
-## Lavorarci in locale
-
-```
-npm install
-npm start            # programma per computer
-npm test             # prova automatica
-npm run build        # file per il sistema in uso, in dist/
-npm run test:web     # versione web, in dist-web/
-npm run vendor && gradle -p android assembleDebug
-```
-
-| Cartella | Contenuto |
-| --- | --- |
-| `app/index.html` | interfaccia |
-| `app/engine.js` | lettura e riscrittura dei PDF |
-| `app/glyphs.js` | nomi dei glifi |
-| `electron/` | finestra per Windows, Mac e Linux |
-| `android/` | app Android |
-| `web/` | icone e manifesto della versione web |
-| `scripts/vendor.mjs` | copia librerie e caratteri in `app/vendor` |
-| `test/` | prove automatiche |
-
-Librerie incluse: pdf-lib (MIT), PDF.js (Apache 2.0), JSZip (MIT), caratteri Inter e Space Grotesk (OFL).
+Il codice è pubblico ma non ha ancora una licenza d'uso: i diritti restano all'autore. Le librerie incluse mantengono le proprie, elencate in [NOTICE.md](NOTICE.md).

@@ -1,13 +1,15 @@
 name: Versioni
-# Ogni invio su main compila e prova tutte le versioni e aggiorna il sito.
-# Quando cambia "version" in package.json si crea anche la release con i file da scaricare.
+# Ogni invio su main compila e prova tutte le versioni, poi aggiorna il sito.
+# Quando cambia "version" in package.json si crea prima la release, con le novità di CHANGELOG.md.
 on:
   push:
     branches: [main]
+    paths-ignore: ["**.md", "docs/**", ".github/ISSUE_TEMPLATE/**"]
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
-concurrency: { group: versioni, cancel-in-progress: true }
+concurrency: { group: "versioni-${{ github.ref }}", cancel-in-progress: true }
 defaults: { run: { shell: bash } }
 jobs:
   computer:
@@ -29,7 +31,7 @@ jobs:
       - name: Prova il programma compilato
         run: ${{ matrix.sigla == 'linux' && 'xvfb-run -a' || '' }} node test/smoke.mjs "${{ matrix.programma }}"
       - uses: actions/upload-artifact@v7
-        with: { name: "${{ matrix.sigla }}", path: "dist/Modifica-PDF-*.*", retention-days: 1, if-no-files-found: error }
+        with: { name: "${{ matrix.sigla }}", path: "dist/Modifica-PDF-*\n!dist/*.blockmap", retention-days: 1, if-no-files-found: error }
 
   android:
     runs-on: ubuntu-24.04
@@ -46,7 +48,10 @@ jobs:
       - name: Compila
         env: { KEYSTORE_B64: "${{ secrets.ANDROID_KEYSTORE }}", KEYSTORE_PASSWORD: "${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" }
         run: |
-          [ -n "$KEYSTORE_B64" ] || { echo "Manca il secret ANDROID_KEYSTORE"; exit 1; }
+          if [ -z "$KEYSTORE_B64" ]; then
+            [ "$GITHUB_EVENT_NAME" = pull_request ] || { echo "Manca il secret ANDROID_KEYSTORE"; exit 1; }
+            gradle -p android assembleDebug --no-daemon; mkdir -p dist; cp android/app/build/outputs/apk/debug/app-debug.apk dist/prova.apk; exit 0
+          fi
           export KEYSTORE_FILE="$RUNNER_TEMP/firma.jks"; echo "$KEYSTORE_B64" | base64 -d > "$KEYSTORE_FILE"
           gradle -p android assembleDebug assembleRelease --no-daemon; rm "$KEYSTORE_FILE"
           mkdir -p dist; cp android/app/build/outputs/apk/release/app-release.apk "dist/Modifica-PDF-$(node -p "require('./package.json').version")-android.apk"
@@ -77,21 +82,17 @@ jobs:
   web:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    permissions: { contents: read, pages: write, id-token: write }
-    environment: { name: github-pages, url: "${{ steps.sito.outputs.page_url }}" }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 24, cache: npm }
       - run: npm ci
       - run: npm run test:web
-      - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with: { path: dist-web }
-      - id: sito
-        uses: actions/deploy-pages@v5
 
   release:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: [computer, android, web]
     runs-on: ubuntu-24.04
     permissions: { contents: write }
@@ -104,4 +105,16 @@ jobs:
         run: |
           v="v$(node -p "require('./package.json').version")"
           if gh release view "$v" >/dev/null 2>&1; then echo "$v esiste già"; exit 0; fi
-          ls -la file; gh release create "$v" file/Modifica-PDF-* --target "$GITHUB_SHA" --title "Modifica PDF $v" --notes-file .github/note-release.md
+          node scripts/novita.mjs > note.md; cat .github/note-release.md >> note.md
+          ls -la file; gh release create "$v" file/Modifica-PDF-* --target "$GITHUB_SHA" --title "Modifica PDF $v" --notes-file note.md
+
+  # Il sito si aggiorna per ultimo, quando i file a cui rimanda esistono gia'.
+  sito:
+    needs: release
+    runs-on: ubuntu-24.04
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages, url: "${{ steps.sito.outputs.page_url }}" }
+    steps:
+      - uses: actions/configure-pages@v6
+      - id: sito
+        uses: actions/deploy-pages@v5

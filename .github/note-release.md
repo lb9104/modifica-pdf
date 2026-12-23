@@ -1,11 +1,14 @@
+
+### Quale file scaricare
+
 | Sistema | File |
 | --- | --- |
 | Windows, senza installare | `windows-portatile.exe` |
 | Windows, con installazione | `windows-installa.exe` |
 | Mac (Apple Silicon e Intel) | `mac.dmg` |
-| Linux Debian, Ubuntu, Mint | `linux.deb` |
+| Ubuntu, Debian, Mint | `linux.deb` |
 | Altre distribuzioni Linux | `linux.AppImage` |
 | Android 8 o successivo | `android.apk` |
-| Browser e iPhone | https://lb9104.github.io/modifica-pdf/ |
+| Browser e iPhone | [apri l'editor](https://lb9104.github.io/modifica-pdf/editor/) |
 
-I programmi non hanno un certificato a pagamento, quindi al primo avvio il sistema può chiedere conferma: le istruzioni sono nel [README](https://github.com/lb9104/modifica-pdf#primo-avvio).
+Al primo avvio il sistema può chiedere conferma: [come fare](https://github.com/lb9104/modifica-pdf/blob/main/docs/installazione.md).

@@ -1,0 +1,20 @@
+name: Problema
+description: Qualcosa non funziona come dovrebbe
+labels: [bug]
+body:
+  - type: markdown
+    attributes: { value: "La segnalazione è pubblica: **non allegare documenti riservati**." }
+  - type: dropdown
+    id: sistema
+    attributes: { label: Dove lo usi, options: [Sito, Windows, Mac, Linux, Android, iPhone o iPad] }
+    validations: { required: true }
+  - type: input
+    id: versione
+    attributes: { label: Versione, placeholder: "1.1.0" }
+  - type: textarea
+    id: descrizione
+    attributes: { label: Che cosa succede, description: "Che cosa hai fatto, che cosa ti aspettavi e che cosa è successo." }
+    validations: { required: true }
+  - type: textarea
+    id: allegati
+    attributes: { label: Schermate o PDF di prova, description: "Facoltativo. Solo file senza dati personali." }

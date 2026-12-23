@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Modifica PDF</title>
+<meta name="description" content="Editor PDF gratuito in italiano: modifica il testo, evidenzia, riordina le pagine, comprimi e dividi. I documenti restano sul tuo dispositivo.">
+<meta property="og:title" content="Modifica PDF"><meta property="og:description" content="Cambia il testo di un PDF senza mandarlo a nessuno. Nel browser, su Windows, Mac, Linux e Android."><meta property="og:type" content="website"><meta property="og:url" content="https://lb9104.github.io/modifica-pdf/"><meta property="og:image" content="https://lb9104.github.io/modifica-pdf/img/editor.webp">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="stylesheet" href="font/fonts.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--ink:light-dark(#0c0c0c,#f4f4f2);--soft:light-dark(#55554f,#b0afa8);--line:light-dark(#d9d9d4,#3a3a38);--hi:#ffe14d}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.08;margin:0;text-wrap:balance}h2{font-size:clamp(30px,4.4vw,44px)}h3{font-size:23px}p{margin:0;max-width:62ch}a{color:inherit;text-underline-offset:3px}img{max-width:100%;height:auto;display:block}
+.w{max-width:1200px;margin:auto;padding-inline:20px}section{padding-block:clamp(52px,8vw,104px)}
+.b{display:inline-flex;align-items:center;min-height:50px;padding:0 22px;border:1.5px solid #0c0c0c;border-radius:7px;font-weight:600;text-decoration:none}.b.k{background:#0c0c0c;color:#fff}
+:focus-visible{outline:3px solid #2f6bff;outline-offset:3px}.y{background:var(--hi);color:#0c0c0c}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<style>
+header{position:sticky;top:0;z-index:5}header .w{display:flex;align-items:center;gap:22px;min-height:62px}header b{font:700 20px "Space Grotesk",Inter,sans-serif;margin-right:auto}header a{text-decoration:none;font-weight:500;font-size:16px;padding:10px 0}header a:hover{text-decoration:underline}
+.hero{padding-block:clamp(28px,5vw,64px) 0}.hero h1{font-size:clamp(40px,7vw,78px);max-width:17ch}.hero p{font-size:clamp(18px,2vw,21px);margin:20px 0 26px;max-width:46ch}.hero .a{display:flex;flex-wrap:wrap;gap:12px}
+.shot{padding-top:clamp(32px,5vw,56px);position:relative;background:linear-gradient(var(--hi) 62%,var(--bg) 62%)}.shot img{border-radius:10px;border:1.5px solid #0c0c0c;width:100%}.shot .t{position:absolute;right:max(36px,calc(50% - 564px));bottom:-34px;width:min(23%,250px);border-radius:20px;box-shadow:0 14px 34px #0007}
+@media(max-width:640px){header a:not(.s){display:none}.shot .t{width:34%;right:26px;bottom:-60px;border-radius:12px}.shot{margin-bottom:56px}}
+</style>
+<header class="y"><nav class="w" aria-label="Sezioni"><b>Modifica PDF</b><a href="#funzioni">Funzioni</a><a href="#domande">Domande</a><a class="s" href="#scarica">Scarica</a><a class="s" href="https://github.com/lb9104/modifica-pdf">GitHub</a></nav></header>
+<main>
+<div class="hero y"><div class="w"><h1>Riscrivi il testo di un PDF con un clic</h1>
+<p>Clicchi la riga, la riscrivi e scarichi il file. Impaginazione e caratteri restano al loro posto, e il documento non lascia il tuo dispositivo.</p>
+<div class="a"><a class="b k" id="apri" href="editor/">Apri l’editor</a><a class="b" id="os" href="#scarica">Scarica il programma</a></div></div></div>
+<div class="shot"><div class="w"><img src="img/editor.webp" width="2560" height="1600" alt="L’editor con una lettera aperta: miniature delle pagine a sinistra, una riga in modifica al centro, elenco delle modifiche a destra"></div><img class="t" src="img/telefono.webp" width="780" height="1560" alt="L’editor sul telefono, con il menu delle pagine aperto"></div>
+
+<style>
+.f{display:grid;gap:clamp(48px,7vw,88px);margin-top:clamp(36px,5vw,60px)}.f>div{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:clamp(20px,4vw,56px);align-items:center}.f>div:nth-child(2){grid-template-columns:minmax(0,8fr) minmax(0,5fr)}.f>div:nth-child(2)>div{order:2}.f p{margin-top:12px;color:var(--soft)}.f img{border:1.5px solid var(--ink);border-radius:8px;width:100%}
+.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:28px 36px;margin-top:clamp(48px,7vw,88px);border-top:1.5px solid var(--ink);padding-top:32px}.more p{margin-top:8px;color:var(--soft);font-size:16px}.more h3{font-size:20px}
+@media(max-width:760px){.f>div,.f>div:nth-child(2){grid-template-columns:minmax(0,1fr)}.f>div:nth-child(2)>div{order:0}}
+</style>
+<section id="funzioni"><div class="w"><h2>Quello che serve per sistemare un PDF</h2>
+<div class="f">
+<div><div><h3>Correggi una data ovunque</h3><p>Trova e sostituisci lavora su tutte le pagine insieme. Il vecchio testo viene tolto dal file, non coperto.</p></div><img loading="lazy" src="img/trova.webp" width="1664" height="860" alt="Trova e sostituisci con due date e il numero di risultati"></div>
+<div><div><h3>Evidenzia e annota</h3><p>Cinque colori sul testo, o un rettangolo sulle scansioni. Puoi anche aggiungere testo nuovo dove vuoi.</p></div><img loading="lazy" src="img/evidenzia.webp" width="1664" height="860" alt="Una lettera con due passaggi evidenziati in giallo e azzurro"></div>
+<div><div><h3>Rimetti in ordine le pagine</h3><p>Trascina le miniature, ruota, elimina, aggiungi altri PDF o immagini. Ne selezioni quante ne vuoi.</p></div><img loading="lazy" src="img/pagine.webp" width="1664" height="860" alt="Due miniature di pagina selezionate accanto al documento"></div>
+</div>
+<div class="more"><div><h3>Comprimi</h3><p>Tre livelli di qualità, con il peso prima e dopo. Il testo resta nitido.</p></div><div><h3>Dividi</h3><p>Un file per pagina, ogni tot pagine o a intervalli scelti da te.</p></div><div><h3>Annulla tutto</h3><p>Ogni modifica è in un elenco e si ripristina da sola.</p></div><div><h3>Funziona senza rete</h3><p>I programmi sempre, il sito dopo la prima apertura.</p></div></div>
+</div></section>
+
+<style>
+#scarica{border-block:1.5px solid #0c0c0c}#scarica ul{list-style:none;margin:34px 0 0;padding:0}#scarica li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) 300px;gap:6px 24px;align-items:center;border-top:1.5px solid #0c0c0c;padding:16px 0}#scarica li>b{font:700 23px "Space Grotesk",Inter,sans-serif}#scarica li.me{background:#fff;margin-inline:-16px;padding-inline:16px}.l{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}.l .b{min-height:44px;padding:0 16px;font-size:16px}
+#scarica .n{margin-top:22px;font-size:16px}@media(max-width:760px){#scarica li{grid-template-columns:minmax(0,1fr)}.l{justify-content:flex-start}}
+</style>
+<section id="scarica" class="y"><div class="w"><h2>Scarica la versione {{versione}}</h2>
+<ul>
+<li data-os="windows"><b>Windows</b><span>10 e 11 a 64 bit. La versione portatile non si installa.</span><span class="l"><a class="b" href="https://github.com/lb9104/modifica-pdf/releases/download/v{{versione}}/Modifica-PDF-{{versione}}-windows-portatile.exe">Portatile</a><a class="b" href="https://github.com/lb9104/modifica-pdf/releases/download/v{{versione}}/Modifica-PDF-{{versione}}-windows-installa.exe">Con installazione</a></span></li>
+<li data-os="mac"><b>Mac</b><span>Un solo file per Apple Silicon e Intel.</span><span class="l"><a class="b" href="https://github.com/lb9104/modifica-pdf/releases/download/v{{versione}}/Modifica-PDF-{{versione}}-mac.dmg">File .dmg</a></span></li>
+<li data-os="linux"><b>Linux</b><span>A 64 bit: .deb per Ubuntu, Debian e Mint, AppImage per le altre.</span><span class="l"><a class="b" href="https://github.com/lb9104/modifica-pdf/releases/download/v{{versione}}/Modifica-PDF-{{versione}}-linux.deb">.deb</a><a class="b" href="https://github.com/lb9104/modifica-pdf/releases/download/v{{versione}}/Modifica-PDF-{{versione}}-linux.AppImage">AppImage</a></span></li>
+<li data-os="android"><b>Android</b><span>Android 8 o successivo. L’app non ha il permesso di usare internet.</span><span class="l"><a class="b" href="https://github.com/lb9104/modifica-pdf/releases/download/v{{versione}}/Modifica-PDF-{{versione}}-android.apk">File .apk</a></span></li>
+<li data-os="ios"><b>iPhone e iPad</b><span>Apri l’editor in Safari, poi Condividi e Aggiungi alla schermata Home.</span><span class="l"><a class="b" href="editor/">Apri l’editor</a></span></li>
+</ul><p class="n">I programmi non hanno un certificato a pagamento: al primo avvio il sistema può chiedere conferma. <a href="https://github.com/lb9104/modifica-pdf/blob/main/docs/installazione.md">Come fare, sistema per sistema</a>.</p></div></section>
+
+<style>
+#domande .g{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:30px 56px}details{border-top:1px solid var(--line);padding:6px 0}details:last-child{border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:600;font-size:18px;padding:12px 0}details p{padding:0 0 14px;color:var(--soft)}
+footer{border-top:1px solid var(--line);padding:28px 0 44px;font-size:16px}footer .w{display:flex;flex-wrap:wrap;gap:8px 26px}@media(max-width:760px){#domande .g{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="domande"><div class="w g"><h2>Domande frequenti</h2><div>
+<details open><summary>I miei documenti vengono caricati da qualche parte?</summary><p>No. Il PDF viene letto e riscritto dal tuo dispositivo, anche quando usi il sito. Il sito è ospitato da GitHub, che come ogni servizio di hosting vede la visita alla pagina, ma non i tuoi file.</p></details>
+<details><summary>Posso modificare una scansione?</summary><p>Il testo di una scansione è un’immagine e non si può riscrivere. Puoi però evidenziarla, aggiungere testo sopra e gestire le pagine.</p></details>
+<details><summary>Perché a volte il carattere cambia?</summary><p>Molti PDF contengono solo le lettere già usate. Se ne scrivi una che manca, la parte nuova usa un carattere simile e l’editor te lo segnala.</p></details>
+<details><summary>Apre i PDF protetti da password?</summary><p>No, serve una copia senza protezione. I file firmati digitalmente si aprono, ma dopo una modifica la firma non è più valida.</p></details>
+<details><summary>Come si aggiorna?</summary><p>Il sito si aggiorna da solo. I programmi si scaricano di nuovo da questa pagina.</p></details>
+</div></div></section>
+</main>
+<footer><div class="w"><a href="https://github.com/lb9104/modifica-pdf/blob/main/docs/guida.md">Guida</a><a href="https://github.com/lb9104/modifica-pdf/blob/main/CHANGELOG.md">Novità</a><a href="https://github.com/lb9104/modifica-pdf/blob/main/docs/privacy.md">Privacy</a><a href="https://github.com/lb9104/modifica-pdf/issues/new/choose">Segnala un problema</a><a href="https://github.com/lb9104/modifica-pdf">Codice su GitHub</a></div></footer>
+<script>
+{
+  const u = navigator.userAgent, os = /iPhone|iPad/.test(u) || (/Mac/.test(u) && navigator.maxTouchPoints > 1) ? 'ios' : /Android/.test(u) ? 'android' : /Windows/.test(u) ? 'windows' : /Mac/.test(u) ? 'mac' : /Linux/.test(u) ? 'linux' : '';
+  const li = document.querySelector(`[data-os="${os}"]`);
+  if (li) { li.classList.add('me'); li.parentNode.prepend(li); document.querySelector('#os').textContent = os === 'ios' ? 'Mettilo sulla Home' : 'Scarica per ' + li.querySelector('b').textContent; }
+  // toglie la copia locale lasciata qui dalla prima versione del sito
+  navigator.serviceWorker?.getRegistrations().then(l => l.forEach(r => { if (new URL(r.scope).pathname === location.pathname) r.update(); })).catch(() => {});
+}
+</script>
+</body></html>

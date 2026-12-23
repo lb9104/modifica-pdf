@@ -13,7 +13,8 @@
     "test": "npm run vendor && node test/smoke.mjs",
     "build": "npm run vendor && electron-builder --publish never",
     "web": "npm run vendor && node scripts/web.mjs",
-    "test:web": "npm run web && node test/web.mjs"
+    "test:web": "npm run web && node test/web.mjs",
+    "schermate": "npm run web && node scripts/schermate.mjs"
   },
   "build": {
     "appId": "it.lb9104.modificapdf",
@@ -115,9 +116,10 @@
     "electron-builder": "26.18.0",
     "playwright-core": "1.66.1"
   },
-  "homepage": "https://github.com/lb9104/modifica-pdf",
+  "homepage": "https://lb9104.github.io/modifica-pdf/",
   "repository": {
     "type": "git",
     "url": "https://github.com/lb9104/modifica-pdf.git"
-  }
+  },
+  "bugs": "https://github.com/lb9104/modifica-pdf/issues"
 }

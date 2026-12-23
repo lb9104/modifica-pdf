@@ -1,0 +1,33 @@
+# Installazione e primo avvio
+
+Scarica i file solo dalle [release di questo repository](https://github.com/lb9104/modifica-pdf/releases/latest). I programmi non sono firmati con un certificato a pagamento, quindi il sistema può chiedere conferma la prima volta.
+
+## Windows
+
+Serve Windows 10 o 11 a 64 bit.
+
+- `windows-portatile.exe`: doppio clic e si avvia, senza installare nulla.
+- `windows-installa.exe`: installa per il solo utente e aggiunge "Apri con" ai PDF.
+
+Se compare "PC protetto da Windows", scegli **Ulteriori informazioni**, poi **Esegui comunque**. Su un computer aziendale l'avvio può essere bloccato dalle regole dell'azienda: chiedi all'assistenza interna.
+
+## Mac
+
+Apri `mac.dmg` e trascina il programma in Applicazioni. Prova ad aprirlo una volta, poi vai in **Impostazioni di Sistema > Privacy e sicurezza** e scegli **Apri comunque**.
+
+## Linux
+
+- Ubuntu, Debian e Mint: `sudo apt install ./Modifica-PDF-*-linux.deb`
+- Altre distribuzioni: `chmod +x Modifica-PDF-*-linux.AppImage`, poi avvialo. Alcune richiedono `libfuse2`.
+
+## Android
+
+Serve Android 8 o successivo. Apri `android.apk` e consenti l'installazione da questa origine quando il telefono lo chiede.
+
+## iPhone e iPad
+
+Apri <https://lb9104.github.io/modifica-pdf/editor/> in Safari, poi **Condividi > Aggiungi alla schermata Home**.
+
+## Aggiornare
+
+I programmi non si aggiornano da soli: scarica la nuova versione e installala sopra la precedente. Il sito si aggiorna da solo alla riapertura.

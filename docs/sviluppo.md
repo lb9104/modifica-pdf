@@ -1,0 +1,46 @@
+# Come è fatto e come si compila
+
+Il programma è una pagina web senza framework, uguale per tutte le versioni. Electron la mette in una finestra su computer, una piccola app Java la mostra su Android.
+
+| Cartella | Contenuto |
+| --- | --- |
+| `app/index.html` | interfaccia dell'editor |
+| `app/engine.js` | lettura e riscrittura dei PDF |
+| `app/glyphs.js` | nomi dei glifi |
+| `electron/` | finestra per Windows, Mac e Linux |
+| `android/` | app Android |
+| `site/` | pagina iniziale del sito |
+| `web/` | icone e manifesto dell'editor installabile |
+| `scripts/` | preparazione di librerie, sito, note di versione e immagini |
+| `test/` | prove automatiche |
+| `docs/` | documentazione |
+
+## Come cambia il testo
+
+1. `engine.js` legge gli operatori di testo della pagina e ricava posizione, carattere e contenuto di ogni glifo.
+2. I glifi vicini sulla stessa riga diventano un tratto modificabile.
+3. Al salvataggio i vecchi glifi vengono tolti dal contenuto e i nuovi scritti con lo stesso carattere. Se un glifo manca, si usa un carattere PDF standard.
+
+Le modifiche partono sempre dal file originale, così annulla e ripeti sono esatti.
+
+## In locale
+
+Serve Node.js 22 o successivo.
+
+```
+npm install
+npm start            # programma per computer
+npm test             # prova del programma
+npm run build        # file per il sistema in uso, in dist/
+npm run test:web     # sito, in dist-web/ (serve Chrome)
+npm run schermate    # rifà le immagini (servono Chrome e ImageMagick)
+npm run vendor && gradle -p android assembleDebug
+```
+
+## Pubblicare una versione
+
+1. Descrivi le novità in `CHANGELOG.md`, in una sezione con il nuovo numero.
+2. Aumenta la versione: `npm version minor --no-git-tag-version`.
+3. Invia su `main`. GitHub compila e prova tutto, crea la release e poi aggiorna il sito.
+
+L'app Android è firmata con la chiave nei secret `ANDROID_KEYSTORE` e `ANDROID_KEYSTORE_PASSWORD`. Senza la stessa chiave gli aggiornamenti non si installano sopra la versione precedente.

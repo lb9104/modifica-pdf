@@ -1,0 +1,11 @@
+name: Idea
+description: Una funzione nuova o un miglioramento
+labels: [enhancement]
+body:
+  - type: textarea
+    id: bisogno
+    attributes: { label: Che cosa vorresti fare, description: "Descrivi il caso concreto, anche senza una soluzione in mente." }
+    validations: { required: true }
+  - type: textarea
+    id: oggi
+    attributes: { label: Come fai oggi }
