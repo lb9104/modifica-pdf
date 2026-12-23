@@ -4,6 +4,10 @@
 
 Versions follow the `major.minor.patch` scheme.
 
+## 1.5.0 - 24 December 2026
+
+- **Share:** the Download button is now two icons, one to share the PDF with another app and one to download it. Share is available on iPhone, Android, Mac and in browsers that support it.
+
 ## 1.4.2 - 23 December 2026
 
 - **Fixed:** on iPhone, with the editor opened from the Home Screen, the top bar was dimmed and blurred.

@@ -2,7 +2,7 @@
 
 # Privacy
 
-**PDFs never leave your device.** Every version reads, edits and saves them locally.
+**PDFs never leave your device.** Every version reads, edits and saves them locally. The only exception is up to you: **Share** passes the file to the app you choose, and from there that app's rules apply.
 
 | Version | Network |
 | --- | --- |

@@ -56,6 +56,12 @@ Choose the quality, check the size before and after, then download. Mostly image
 
 One file per page, one every few pages, or ranges such as `1-3, 4, 5-8`. Files can be downloaded one by one or as a ZIP.
 
+## Downloading and sharing
+
+There are two icons at the top right, active as soon as you change something. The arrow pointing down downloads the PDF. The arrow leaving the box passes it to another app, such as mail or messages, through your device's share window.
+
+Sharing is not the same as downloading: if you close without downloading, the editor still warns you. If the device or browser cannot share files, the icon is not shown: this is the case in the Windows and Linux apps and in some desktop browsers.
+
 ## Language
 
 The flag button at the top right switches between Italian and English at any time, even with a document open: your changes stay in place. The choice is remembered on that device.
