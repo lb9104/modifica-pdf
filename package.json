@@ -14,7 +14,8 @@
     "build": "npm run vendor && electron-builder --publish never",
     "web": "npm run vendor && node scripts/web.mjs",
     "test:web": "npm run web && node test/web.mjs",
-    "schermate": "npm run web && node scripts/schermate.mjs"
+    "schermate": "npm run web && node scripts/schermate.mjs",
+    "version": "node scripts/readme.mjs"
   },
   "build": {
     "appId": "it.lb9104.modificapdf",

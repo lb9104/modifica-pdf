@@ -105,7 +105,7 @@ jobs:
         run: |
           v="v$(node -p "require('./package.json').version")"
           if gh release view "$v" >/dev/null 2>&1; then echo "$v esiste già"; exit 0; fi
-          node scripts/novita.mjs > note.md; cat .github/note-release.md >> note.md
+          node scripts/readme.mjs --controlla; node scripts/novita.mjs > note.md; cat .github/note-release.md >> note.md
           ls -la file; gh release create "$v" file/Modifica-PDF-* --target "$GITHUB_SHA" --title "Modifica PDF $v" --notes-file note.md
 
   # Il sito si aggiorna per ultimo, quando i file a cui rimanda esistono gia'.
