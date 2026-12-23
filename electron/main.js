@@ -1,6 +1,6 @@
 // Copyright (C) 2026 lb9104. SPDX-License-Identifier: GPL-3.0-only
 // Finestra per Windows, Mac e Linux: serve i file locali dallo schema app:// e non usa la rete.
-const { app, BrowserWindow, Menu, dialog, protocol, session, ipcMain, ShareMenu } = require('electron');
+const { app, BrowserWindow, Menu, dialog, protocol, session, ipcMain, shell, ShareMenu } = require('electron');
 const fs = require('fs/promises');
 const { rmSync } = require('fs');
 const path = require('path');
@@ -52,6 +52,7 @@ ipcMain.handle('share', async (_, name, data) => {
   new ShareMenu({ filePaths: [file] }).popup({ window: win });
 });
 app.on('quit', () => { for (const d of shared) try { rmSync(d, { recursive: true, force: true }); } catch { /* la toglie il sistema */ } });
+ipcMain.on('updates', () => shell.openExternal('https://lb9104.github.io/modifica-pdf/#scarica')); // si apre nel browser: il programma non si collega
 ipcMain.on('language', (_, l) => { english = l !== 'it'; });
 app.on('open-file', (e, f) => { e.preventDefault(); openInto(f); }); // Mac: doppio clic o "Apri con"
 

@@ -4,7 +4,7 @@ Lingua.add('en', {
   // pagina iniziale
   'Riscrivi il testo cliccandolo, aggiungine di nuovo, evidenzia, riordina le pagine, comprimi il file o dividilo in più PDF.': 'Click text to rewrite it, add new text, highlight, reorder pages, compress the file or split it into several PDFs.',
   'Il documento resta sul tuo dispositivo: la pagina non lo invia a nessuno.': 'Your document stays on your device: this page does not send it to anyone.',
-  'Informazioni e licenze': 'About and licences',
+  'Informazioni e licenze': 'About and licences', 'Cerca aggiornamenti': 'Check for updates', 'Apre la pagina di download nel browser': 'Opens the download page in your browser',
   'Trascina qui il PDF': 'Drop your PDF here',
   'Scegli un file': 'Choose a file',
   'Prova con una lettera di esempio': 'Try it with a sample letter',

@@ -31,6 +31,8 @@ try {
   writeFileSync('android-condividi.png', await dev.screenshot()); adb('shell', 'input', 'keyevent', 'BACK');
   const id = adb('shell', `run-as ${PKG} ls cache/condivisi`).trim().split(/\s+/).at(-1), sent = execFileSync('adb', ['exec-out', 'run-as', PKG, 'cat', `cache/condivisi/${id}`], { maxBuffer: 1e8 }); assert.match((await texts(p, sent))[0], /31\/01\/2027/);
   assert.deepEqual(errors, []);
+  adb('logcat', '-c'); await p.evaluate(() => { document.querySelector('#info').click(); document.querySelector('#upd').click(); }); let log = '';
+  for (let i = 0; i < 20 && !/START .*VIEW.*lb9104\.github\.io/.test(log); i++) { await new Promise(r => setTimeout(r, 500)); log = adb('logcat', '-d', '-s', 'ActivityTaskManager'); } assert.match(log, /START .*VIEW.*lb9104\.github\.io/);
   console.log('Prova Android superata.');
 } finally { writeFileSync('android-schermo.png', await dev.screenshot()); }
 await dev.close();

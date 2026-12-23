@@ -4,6 +4,10 @@
 
 Versions follow the `major.minor.patch` scheme.
 
+## 1.5.1 - 24 December 2026
+
+- **Check for updates:** in the apps, under About and licences, a small link opens the download page in your browser. The app itself stays offline.
+
 ## 1.5.0 - 24 December 2026
 
 - **Share:** the Download button is now two icons, one to share the PDF with another app and one to download it. Share is available on iPhone, Android, Mac and in browsers that support it.

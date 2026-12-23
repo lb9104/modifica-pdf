@@ -26,6 +26,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.Toast;
 
 import org.json.JSONObject;
 
@@ -41,6 +42,7 @@ import java.util.Collections;
 /** Mostra le pagine incluse nell'app e fa da ponte per aprire e salvare i file. */
 public class MainActivity extends Activity {
     private static final String HOST = "modifica-pdf.app", HOME = "https://" + HOST + "/index.html";
+    private static final String UPDATES = "https://lb9104.github.io/modifica-pdf/#scarica";
     private static final int PICK = 1, SAVE = 2;
     private WebView web;
     private ValueCallback<Uri[]> picking;
@@ -156,6 +158,13 @@ public class MainActivity extends Activity {
     private class Bridge {
         @JavascriptInterface public void ready() { runOnUiThread(() -> { ready = true; deliver(); }); }
         @JavascriptInterface public void language(String l) { english = !"it".equals(l); }
+        /** Apre la pagina di download nel browser: l'app non ha il permesso di usare internet. */
+        @JavascriptInterface public void updates() {
+            runOnUiThread(() -> {
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(UPDATES))); }
+                catch (ActivityNotFoundException e) { Toast.makeText(MainActivity.this, UPDATES, Toast.LENGTH_LONG).show(); }
+            });
+        }
         @JavascriptInterface public void begin(String name, String type) {
             failed = false; saveName = name; saveType = type; out = new File(getCacheDir(), "uscita");
             try { stream = new FileOutputStream(out); } catch (IOException e) { failed = true; }

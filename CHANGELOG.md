@@ -4,6 +4,10 @@
 
 Le versioni seguono lo schema `maggiore.minore.correzione`.
 
+## 1.5.1 - 24 dicembre 2026
+
+- **Cerca aggiornamenti:** nei programmi, in Informazioni e licenze, un piccolo link apre la pagina di download nel browser. Il programma resta senza rete.
+
 ## 1.5.0 - 24 dicembre 2026
 
 - **Condividi:** al posto del pulsante Scarica ci sono due icone, una per condividere il PDF con un'altra app e una per scaricarlo. Condividi c'è su iPhone, Android, Mac e nei browser che lo permettono.
