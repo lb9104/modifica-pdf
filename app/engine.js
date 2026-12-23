@@ -170,7 +170,7 @@ const Engine = (() => {
       const d = fonts.lookup(N(name)); if (!(d instanceof PDFDict)) return null;
       if (!model.fonts.has(d)) model.fonts.set(d, loadFont(model.doc, d)); return model.fonts.get(d);
     };
-    let g = { ctm: ID, fn: '', font: null, fs: 1, tc: 0, tw: 0, tz: 1, tl: 0, ts: 0, tr: 0, fill: '0 g', stroke: '0 G', lw: 1, gs: '', cs: '', CS: '' };
+    let g = { ctm: ID, fn: '', font: null, fs: 1, tc: 0, tw: 0, tz: 1, tl: 0, ts: 0, tr: 0, fill: '0 g', stroke: '0 G', lw: 1, gs: '', cs: '', CS: '', ca: 1, mix: false };
     const st = []; let tm = ID, tlm = ID, off = 0, glyphs = []; // off: avanzamento dall'inizio della riga
     // Tracciati: servono i limiti dei ritagli e di cio' che viene dipinto tra una parola e l'altra.
     const paints = []; let path = null, clipping = false, boxes = [];
@@ -187,7 +187,7 @@ const Engine = (() => {
           const code = B === 2 ? it.s.charCodeAt(k) * 256 + it.s.charCodeAt(k + 1) : it.s.charCodeAt(k), w = f ? f.w(code) : 0;
           const ex = g.tc + (B === 1 && code === 32 ? g.tw : 0), adv = w * g.fs + ex;
           const m = mul([g.fs * g.tz, 0, 0, g.fs, 0, g.ts], mul(tm, g.ctm));
-          const o = { op: i, raw: it.s.substr(k, B), code, u: f ? f.u.get(code) ?? null : null, w, ex: g.fs ? ex / g.fs : 0, adv, m, g, z: paints.length };
+          const o = { op: i, raw: it.s.substr(k, B), code, u: f ? f.u.get(code) ?? null : null, w, ex: g.fs ? ex / g.fs : 0, adv, m, g, z: paints.length, zi: info.covers.length };
           if (f) f.used.add(code); rec.items.push(o); glyphs.push(o); off += adv * g.tz; tm = mul([1, 0, 0, 1, adv * g.tz, 0], tm);
         }
       }
@@ -218,14 +218,17 @@ const Engine = (() => {
         case 'g': case 'rg': case 'k': set({ fill: raw() }); break; case 'G': case 'RG': case 'K': set({ stroke: raw() }); break;
         case 'cs': set({ cs: raw(), fill: raw() }); break; case 'sc': case 'scn': set({ fill: g.cs + ' ' + raw() }); break;
         case 'CS': set({ CS: raw(), stroke: raw() }); break; case 'SC': case 'SCN': set({ stroke: g.CS + ' ' + raw() }); break;
-        case 'w': set({ lw: +a[0] || 0 }); break; case 'gs': set({ gs: raw() }); break;
+        case 'w': set({ lw: +a[0] || 0 }); break; case 'gs': { // trasparenza e fusione dicono se un'immagine copre davvero cio' che ha sotto
+          const d = a[0] && sub('ExtGState')?.lookup(N(a[0].n)), x = { gs: raw() }; if (d instanceof PDFDict) { if (d.has(N('ca'))) x.ca = numOf(d.lookup(N('ca')), 1); if (d.has(N('BM'))) x.mix = !/Normal|Compatible/.test(String(d.lookup(N('BM')))); }
+          set(x); break;
+        }
         case 'Do': {
           const n = a[0] && a[0].n, x = n && xo && xo.lookup(N(n));
           if (!(x instanceof PDFRawStream)) break;
           const t = nameOf(x.dict.lookup(N('Subtype')));
           if (t === 'Image') { reach(0, 0, 1, 0, 0, 1, 1, 1); endPath(true); } else paints.push([-1e9, -1e9, 1e9, 1e9]);
           if (t === 'Image') { // quanto copre la pagina e con quale risoluzione, per riconoscere le scansioni
-            info.images = true; const m = mul(g.ctm, base), w = Math.hypot(m[0], m[1]), W = numOf(x.dict.lookup(N('Width')), 0);
+            info.images = true; if (g.ca > .99 && !g.mix && !x.dict.has(N('ImageMask')) && !x.dict.has(N('Mask'))) info.covers.push({ m: mul(g.ctm, base), x, clip: g.clip, base }); const m = mul(g.ctm, base), w = Math.hypot(m[0], m[1]), W = numOf(x.dict.lookup(N('Width')), 0);
             (info.scans = info.scans || []).push({ area: Math.abs(m[0] * m[3] - m[1] * m[2]) / (info.size || 1), density: w ? W / w : 0, bpc: x.dict.lookup(N('ImageMask')) ? 1 : numOf(x.dict.lookup(N('BitsPerComponent')), 8) });
           }
           if (t !== 'Form' || ctx.forms[n] || depth > 6) break;
@@ -280,16 +283,35 @@ const Engine = (() => {
     }
   }
 
+  // Testo che esiste ma non si vede: sotto un'immagine dipinta dopo (tipico delle pagine salvate come figura) o del tutto trasparente.
+  const opaque = (c, u, v) => { // u, v: posizione nell'immagine, da 0 a 1
+    const s = c.x.dict.lookup(N('SMask')); if (!(s instanceof PDFRawStream)) return true;
+    if (c.mask === undefined) { c.mask = null; try { const d = s.dict; if (numOf(d.lookup(N('BitsPerComponent')), 8) === 8 && nameOf(d.lookup(N('Filter'))) === 'FlateDecode') { const W = numOf(d.lookup(N('Width')), 0), px = unpredict(decodePDFRawStream(s).decode(), d.lookup(N('DecodeParms'))); if (px) c.mask = { W, H: numOf(d.lookup(N('Height')), 0), px }; } } catch { /* maschera illeggibile: si considera trasparente */ } }
+    return !!c.mask && c.mask.px[Math.min(c.mask.H - 1, (1 - v) * c.mask.H | 0) * c.mask.W + Math.min(c.mask.W - 1, u * c.mask.W | 0)] > 250;
+  };
+  function unseen(s, covers) {
+    if (s.g.ca < .02 && s.g.tr === 0) return true; const zi = s.gl.find(o => !o.o.virtual).o.zi; if (zi >= covers.length) return false; const m = mul(s.m, s.ctx.base);
+    return [.02, .25, .5, .75, .98].every(k => {
+      const x = m[4] + k * s.end * m[0] + .3 * m[2], y = m[5] + k * s.end * m[1] + .3 * m[3];
+      for (let i = zi; i < covers.length; i++) {
+        const c = covers[i], n = c.inv ??= inverse(c.m); if (!n) continue; const u = x * n[0] + y * n[2] + n[4], v = x * n[1] + y * n[3] + n[5]; if (u < 0 || u > 1 || v < 0 || v > 1) continue;
+        if (c.clip) { const b = c.back ??= inverse(c.base), p = x * b[0] + y * b[2] + b[4], q = x * b[1] + y * b[3] + b[5]; if (p < c.clip[0] || p > c.clip[2] || q < c.clip[1] || q > c.clip[3]) continue; }
+        if (opaque(c, u, v)) return true;
+      }
+      return false;
+    });
+  }
+
   async function open(bytes, onProgress) {
     if (!scratch) await initMetrics();
     const doc = await PDFDocument.load(bytes, { updateMetadata: false });
     const model = { bytes, doc, fonts: new Map(), pages: [], info: {} }, pages = doc.getPages();
     let t = performance.now();
     for (let i = 0; i < pages.length; i++) {
-      const info = { size: pages[i].getWidth() * pages[i].getHeight(), rects: [] }; let ctx = null;
+      const info = { size: pages[i].getWidth() * pages[i].getHeight(), rects: [], covers: [] }; let ctx = null;
       try { ctx = run(model, contentString(doc, pages[i]), pages[i].node.Resources(), ID, 0, info); } catch (e) { info.error = String(e); }
       const segs = [], walk = c => { segs.push(...c.segs); Object.values(c.forms).forEach(walk); }; if (ctx) walk(ctx);
-      segs.forEach((s, k) => { s.key = i + ':' + k; s.page = i; });
+      segs.forEach((s, k) => { s.key = i + ':' + k; s.page = i; if (unseen(s, info.covers)) info.under = (info.under || 0) + 1; }); info.covers = null;
       model.pages.push({ ctx, segs, info });
       if (performance.now() - t > 40) { onProgress && onProgress(i + 1, pages.length); await new Promise(r => setTimeout(r)); t = performance.now(); }
     }
@@ -365,7 +387,7 @@ const Engine = (() => {
   // Carica una copia del documento e vi applica righe modificate (edits), testi aggiunti ed evidenziazioni (objs).
   async function apply(model, all, marks) {
     const form = marks.filter(o => o.type === 'field' && o.f.real), objs = marks.filter(o => !form.includes(o));
-    const edits = all.filter(e => !e.seg.scan), scans = model.pages.map((p, i) => p.ocr ? { i, p, e: all.filter(e => e.seg.scan && e.seg.page === i) } : null).filter(Boolean);
+    const edits = all.filter(e => !e.seg.scan), scans = model.pages.map((p, i) => p.ocr && (!p.ocr.adopted || all.some(e => e.seg.scan && e.seg.page === i)) ? { i, p, e: all.filter(e => e.seg.scan && e.seg.page === i) } : null).filter(Boolean);
     const doc = await PDFDocument.load(model.bytes, { updateMetadata: false });
     if (form.length) fillForm(doc, form);
     if (!edits.length && !objs.length && !scans.length) return doc;
@@ -530,7 +552,7 @@ const Engine = (() => {
   }
   async function build(docs, plan, edits, objs = []) {
     const n = docs[0].pages.length, same = plan.length === n && plan.every((x, i) => x.d === 0 && x.p === i);
-    if (same && !edits.length && !objs.length && !docs[0].pages.some(p => p.ocr) && plan.every(x => !x.r)) return docs[0].bytes.slice();
+    if (same && !edits.length && !objs.length && !docs[0].pages.some(p => p.ocr && !p.ocr.adopted) && plan.every(x => !x.r)) return docs[0].bytes.slice();
     const loaded = await load(docs, plan, edits, objs), own = new Set(plan.filter(x => x.d === 0).map(x => x.p));
     if (own.size < n) return compose(loaded, plan);
     // Nessuna pagina tolta: si lavora sull'originale, cosi' restano segnalibri e campi modulo.

@@ -1,7 +1,7 @@
 {
   "name": "modifica-pdf",
   "productName": "Modifica PDF",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Editor PDF: testo, evidenziazioni, pagine, compressione e divisione",
   "author": "lb9104",
   "private": true,

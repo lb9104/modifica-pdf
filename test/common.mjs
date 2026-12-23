@@ -57,3 +57,12 @@ export async function checkForms(p, bytes) {
   const d = await PDFDocument.load(bytes), F = d.getForm(); assert.equal(F.getTextField('nome').getText(), 'Lorena Bianchi'); assert.ok(F.getCheckBox('socio').isChecked()); assert.equal(F.getRadioGroup('rata').getSelected(), 'annuale'); assert.deepEqual(F.getDropdown('corso').getSelected(), ['Semina']);
   const t = (await texts(p, bytes))[1]; assert.match(t, /Verdi/); assert.match(t.replace(/\s/g, ''), /AB12CD/); await assertGone(bytes, 'Valore vecchio');
 }
+// Pagina visibile come immagine, con il testo vero nascosto sotto: la modifica deve vedersi.
+export async function coveredPdf(p) {
+  const png = await p.evaluate(() => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 600; c.height = 200; g.fillStyle = '#fff'; g.fillRect(0, 0, 600, 200); g.fillStyle = '#24477a'; g.fillRect(40, 60, 200, 60); g.fillStyle = '#fff'; g.font = 'bold 30px Arial,"Liberation Sans",sans-serif'; g.fillText('Ricarica', 70, 100); return c.toDataURL('image/png').split(',')[1]; });
+  const d = await PDFDocument.create(), f = await d.embedFont(StandardFonts.HelveticaBold), a = d.addPage([400, 300]); a.drawText('Ricarica', { x: 85, y: 200, size: 15, font: f }); a.drawImage(await d.embedPng(Buffer.from(png, 'base64')), { x: 50, y: 150, width: 300, height: 100 }); return d.save();
+}
+export async function checkCovered(p, bytes) { // a destra di "Ri" il pulsante deve essere vuoto
+  const n = await p.evaluate(async b64 => { const v = await (await openPdf(Uint8Array.from(atob(b64), c => c.charCodeAt(0)))).getPage(1), vp = v.getViewport({ scale: 2 }), c = document.createElement('canvas'); c.width = 800; c.height = 600; await v.render({ canvas: c, viewport: vp }).promise; const n = (x, w) => { const d = c.getContext('2d').getImageData(x, 175, w, 28).data; let k = 0; for (let i = 0; i < d.length; i += 4) k += d[i] > 180; return k; }; return [n(168, 40), n(215, 70)]; }, Buffer.from(bytes).toString('base64'));
+  assert.ok(n[0] > 40, 'il testo nuovo non si vede'); assert.ok(n[1] < 5, 'il testo vecchio si vede ancora'); assert.ok(!(await texts(p, bytes))[0].includes('Ricarica'));
+}

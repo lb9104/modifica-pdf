@@ -30,15 +30,15 @@ Su iPhone e iPad aprilo in Safari, poi **Condividi > Aggiungi alla schermata Hom
 
 <!-- scarica: questa parte si aggiorna da sola con la versione (scripts/readme.mjs) -->
 
-**Versione 1.3.0** · [novità](CHANGELOG.md) · [tutte le versioni](https://github.com/lb9104/modifica-pdf/releases)
+**Versione 1.3.1** · [novità](CHANGELOG.md) · [tutte le versioni](https://github.com/lb9104/modifica-pdf/releases)
 
 | Sistema | Scarica |
 | --- | --- |
-| Windows 10 e 11 | [**Portatile**](https://github.com/lb9104/modifica-pdf/releases/download/v1.3.0/Modifica-PDF-1.3.0-windows-portatile.exe) (non si installa) · [**Con installazione**](https://github.com/lb9104/modifica-pdf/releases/download/v1.3.0/Modifica-PDF-1.3.0-windows-installa.exe) |
-| Mac, Apple Silicon e Intel | [**File .dmg**](https://github.com/lb9104/modifica-pdf/releases/download/v1.3.0/Modifica-PDF-1.3.0-mac.dmg) |
-| Ubuntu, Debian, Mint | [**File .deb**](https://github.com/lb9104/modifica-pdf/releases/download/v1.3.0/Modifica-PDF-1.3.0-linux.deb) |
-| Altre distribuzioni Linux | [**AppImage**](https://github.com/lb9104/modifica-pdf/releases/download/v1.3.0/Modifica-PDF-1.3.0-linux.AppImage) |
-| Android 8 o successivo | [**File .apk**](https://github.com/lb9104/modifica-pdf/releases/download/v1.3.0/Modifica-PDF-1.3.0-android.apk) |
+| Windows 10 e 11 | [**Portatile**](https://github.com/lb9104/modifica-pdf/releases/download/v1.3.1/Modifica-PDF-1.3.1-windows-portatile.exe) (non si installa) · [**Con installazione**](https://github.com/lb9104/modifica-pdf/releases/download/v1.3.1/Modifica-PDF-1.3.1-windows-installa.exe) |
+| Mac, Apple Silicon e Intel | [**File .dmg**](https://github.com/lb9104/modifica-pdf/releases/download/v1.3.1/Modifica-PDF-1.3.1-mac.dmg) |
+| Ubuntu, Debian, Mint | [**File .deb**](https://github.com/lb9104/modifica-pdf/releases/download/v1.3.1/Modifica-PDF-1.3.1-linux.deb) |
+| Altre distribuzioni Linux | [**AppImage**](https://github.com/lb9104/modifica-pdf/releases/download/v1.3.1/Modifica-PDF-1.3.1-linux.AppImage) |
+| Android 8 o successivo | [**File .apk**](https://github.com/lb9104/modifica-pdf/releases/download/v1.3.1/Modifica-PDF-1.3.1-android.apk) |
 
 <!-- /scarica -->
 

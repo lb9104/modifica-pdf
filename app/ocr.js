@@ -9,6 +9,7 @@ const OCR = (() => {
 
   // Una pagina e' una scansione se un'immagine la copre quasi tutta e il testo vero e' assente, nascosto o minimo.
   function isScan(page) {
+    if (page.info.under && !page.ocr) return false; // il testo c'e' gia', sotto l'immagine
     const n = page.live ? 0 : page.segs.reduce((k, s) => k + s.text.length, 0);
     return !!page.ocr || (page.info.scans || []).reduce((k, s) => k + s.area, 0) >= 0.5 && (!n || !!page.info.hidden || n < 120);
   }
@@ -39,17 +40,13 @@ const OCR = (() => {
     const a = ctx.getImageData(w.x0, w.y0, W, H).data, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true });
     g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#000'; g.font = `${o.bold ? 700 : 400} 100px ${CSSF[o.font]}`; const m = g.measureText(w.u), k = W / ((m.actualBoundingBoxLeft + m.actualBoundingBoxRight) || 1); g.setTransform(k, 0, 0, k, m.actualBoundingBoxLeft * k, y - w.y0); g.fillText(w.u, 0, 0);
     const b = g.getImageData(0, 0, W, H).data; let lo = 255, hi = 0, ab = 0, aa = 0, bb = 0; for (let i = 0; i < a.length; i += 4) { const v = lum(a, i); if (v < lo) lo = v; if (v > hi) hi = v; }
-    for (let i = 0; i < a.length; i += 4) { const p = (hi - lum(a, i)) / (hi - lo || 1), q = 1 - b[i] / 255; ab += p * q; aa += p * p; bb += q * q; } return ab / Math.sqrt(aa * bb || 1);
+    let dark = 0; for (let i = 0; i < a.length; i += 4) dark += (hi - lum(a, i)) / (hi - lo || 1); const neg = dark > a.length / 8; // scritta chiara su fondo scuro
+    for (let i = 0; i < a.length; i += 4) { const z = (hi - lum(a, i)) / (hi - lo || 1), p = neg ? 1 - z : z, q = 1 - b[i] / 255; ab += p * q; aa += p * p; bb += q * q; } return ab / Math.sqrt(aa * bb || 1);
   }
 
-  async function recognize(model, i, turn, l, onProgress) {
-    const page = model.pages[i], scan = await prepare(model, i, turn), { c, vp } = await render(model, i, scan), w = await start(l); report = onProgress;
-    const { data } = await w.recognize(c, {}, { text: false, blocks: true }), ctx = c.getContext('2d', { willReadFrequently: true }), lines = [];
-    for (const b of data.blocks || []) for (const p of b.paragraphs) for (const ln of p.lines) {
-      const ws = ln.words.filter(w => w.text.trim() && w.confidence >= 25 && w.bbox.x1 > w.bbox.x0).map(w => ({ u: Engine.plain(w.text.trim()), conf: w.confidence, ...w.bbox, sy: w.symbols.map(s => ({ u: Engine.plain(s.text), x0: s.bbox.x0, x1: s.bbox.x1 })) }));
-      if (ws.some(w => /[\p{L}\p{N}]/u.test(w.u)) && ws.reduce((n, w) => n + w.conf, 0) / ws.length >= 40) lines.push({ ws, b: ln.baseline });
-    }
-    const slopes = lines.filter(l => l.b.x1 - l.b.x0 > c.width * .15).map(l => Math.atan2(l.b.y1 - l.b.y0, l.b.x1 - l.b.x0)), a = median(slopes), at = (l, x) => (l.b.y0 + l.b.y1) / 2 + (x - (l.b.x0 + l.b.x1) / 2) * Math.tan(a);
+  // Dalle parole con la loro posizione nell'immagine alle righe modificabili.
+  function shape(lines, ctx, vp, width) {
+    const slopes = lines.filter(l => l.b.x1 - l.b.x0 > width * .15).map(l => Math.atan2(l.b.y1 - l.b.y0, l.b.x1 - l.b.x0)), a = median(slopes), at = (l, x) => (l.b.y0 + l.b.y1) / 2 + (x - (l.b.x0 + l.b.x1) / 2) * Math.tan(a);
     // il tipo di carattere si sceglie per tutta la pagina, il grassetto riga per riga
     const good = lines.flatMap(l => l.ws.filter(w => w.conf > 75 && w.u.length > 3).map(w => ({ w, y: at(l, w.x0) }))), step = Math.max(1, good.length / 30 | 0), pick = good.filter((_, k) => k % step === 0);
     const score = f => pick.reduce((n, { w, y }) => n + Math.max(likeness(ctx, w, y, { font: f }), likeness(ctx, w, y, { font: f, bold: true })), 0), font = Object.keys(CSSF).map(f => [score(f), f]).sort((x, y) => y[0] - x[0])[0][1];
@@ -68,7 +65,45 @@ const OCR = (() => {
         segs.push({ scan: true, ctx: { base: ID }, m: [U[0] - O[0], U[1] - O[1], V[0] - O[0], V[1] - O[1], ...O], gl, words, text: words.map(w => w.u).join(' '), end: words[words.length - 1].end, size, a, ...st });
       }
     }
-    report = null; c.width = 0; page.live = page.live || page.segs; page.segs = segs; page.ocr = scan; return segs;
+    return segs;
+  }
+  // Pagine in cui il testo vero sta nascosto sotto un'immagine: le parole si prendono da li', senza riconoscerle, e poi si trattano come una scansione.
+  async function adopt(model, i, turn) {
+    const page = model.pages[i], scan = await prepare(model, i, turn), v = (await (await model.raster).getPage(i + 1)).getViewport({ scale: 1 }); scan.adopted = true; if (!scan.bilevel) { const own = Math.max(...(page.info.scans || []).filter(x => x.area > .02).map(x => x.density), 0), max = Math.sqrt(1.5e7 / (v.width * v.height)); scan.scale = Math.min(own && own < 250 / 72 ? own * Math.ceil(250 / 72 / own) : Math.max(scan.scale, 250 / 72), max); } // un multiplo intero della figura la lascia nitida
+    const { c, vp } = await render(model, i, scan), ctx = c.getContext('2d', { willReadFrequently: true }), lines = [];
+    for (const s of page.segs) {
+      const m = Engine.mul(s.m, s.ctx.base), at = (u, v) => vp.convertToViewportPoint(m[4] + u * m[0] + v * m[2], m[5] + u * m[1] + v * m[3]), O = at(0, 0), E = at(s.end, 0), T = at(0, 1), em1 = Math.hypot(T[0] - O[0], T[1] - O[1]); if (E[0] <= O[0] || Math.abs(E[1] - O[1]) > (E[0] - O[0]) * .1 + 1 || em1 < 5) continue;
+      const ws = [], feet = []; let w = null; const close = () => { if (w) ws.push(w); w = null; };
+      for (const g of s.gl) { if (!g.u.trim()) { close(); continue; } const a = at(g.x, 0)[0], b = at(g.x + g.w, 0)[0]; w = w || { u: '', x0: a, sy: [], conf: 100 }; w.u += g.u; w.x1 = b; for (const [k, ch] of [...g.u].entries()) w.sy.push({ u: ch, x0: a + (b - a) * k / [...g.u].length, x1: a + (b - a) * (k + 1) / [...g.u].length }); } close();
+      if (ws.length) { // il testo nascosto puo' avere spaziature diverse: i confini si spostano sugli spazi bianchi veri
+        const pad = Math.round(em1 * .5), X0 = Math.max(0, Math.floor(ws[0].x0) - pad), X1 = Math.min(c.width, Math.ceil(ws[ws.length - 1].x1) + pad), Y0 = Math.max(0, Math.round(Math.min(O[1], E[1]) - em1 * .85)), Y1 = Math.min(c.height, Math.round(Math.max(O[1], E[1]) + em1 * .25));
+        if (X1 - X0 > 4 && Y1 - Y0 > 4) {
+          const d = ctx.getImageData(X0, Y0, X1 - X0, Y1 - Y0), W = d.width, q = study(d.data, W, d.height), col = new Uint8Array(W); for (const k of q.ink) col[(k / 4) % W] = 1; const at = x => Math.max(0, Math.min(W - 1, Math.round(x - X0)));
+          for (let k = 0; k + 1 < ws.length; k++) { const A = at(Math.max((ws[k].x0 + ws[k].x1) / 2, ws[k].x1 - pad)), B = at(Math.min((ws[k + 1].x0 + ws[k + 1].x1) / 2, ws[k + 1].x0 + pad)); let best = 0, z = 0; for (let x = A, n = 0; x <= B; x++) { n = col[x] ? 0 : n + 1; if (n > best) { best = n; z = x; } } if (best >= em1 * .1) { ws[k].x1 = X0 + z - best + 1; ws[k + 1].x0 = X0 + z + 1; } }
+          let a = at(ws[0].x0), b = at(ws[ws.length - 1].x1 - 1), n = pad; if (col[a]) while (a > 0 && col[a - 1] && n--) a--; else while (a < W - 1 && !col[a] && n--) a++; n = pad; if (col[b]) while (b < W - 1 && col[b + 1] && n--) b++; else while (b > 0 && !col[b] && n--) b--;
+          if (b > a) { ws[0].x0 = X0 + a; ws[ws.length - 1].x1 = X0 + b + 1; }
+          for (const w of ws) { const o = w.sy, f = o[0].x0, k = (w.x1 - w.x0) / Math.max(1e-6, o[o.length - 1].x1 - f); w.sy = o.map(g => ({ u: g.u, x0: w.x0 + (g.x0 - f) * k, x1: w.x0 + (g.x1 - f) * k })); }
+        }
+      }
+      for (const w of ws) { // l'altezza si misura sull'immagine
+        const X0 = Math.max(0, Math.floor(w.x0)), X1 = Math.min(c.width, Math.ceil(w.x1)), y = O[1] + (E[1] - O[1]) * (w.x0 - O[0]) / (E[0] - O[0]), Y0 = Math.max(0, Math.round(y - em1 * .95)), Y1 = Math.min(c.height, Math.round(y + em1 * .3)); if (X1 - X0 < 2 || Y1 - Y0 < 4) { w.bad = true; continue; }
+        const d = ctx.getImageData(X0, Y0, X1 - X0, Y1 - Y0), q = study(d.data, d.width, d.height), rows = new Uint32Array(d.height); for (const k of q.ink) rows[(k / 4 / d.width) | 0]++; let a = 0, b = d.height - 1; while (a < b && !rows[a]) a++; while (b > a && !rows[b]) b--;
+        w.x0 = X0; w.x1 = X1; w.y0 = Y0 + a; w.y1 = Y0 + b + 1; w.bad = !q.ink.length || b - a < 2; if (!w.bad && !/[gjpqy,;()Q\[\]{}|/_\-–—'"“”‘’«»*°~^=+.·•]/.test(w.u)) feet.push(w.y1);
+      }
+      const ok = ws.filter(w => !w.bad); if (!ok.length) continue; const y = feet.length ? median(feet) : (O[1] + E[1]) / 2, best = median(ok.map(w => Math.max(...Object.keys(CSSF).flatMap(font => [likeness(ctx, w, y, { font }), likeness(ctx, w, y, { font, bold: true })]))));
+      if (best > .45) lines.push({ ws: ok, b: { x0: O[0], x1: E[0], y0: y, y1: y + (E[1] - O[1]) } }); // altrimenti l'immagine non mostra quel testo
+    }
+    const segs = lines.length ? shape(lines, ctx, vp, c.width) : []; c.width = 0; page.live = page.live || page.segs; page.segs = segs; page.ocr = scan; return segs;
+  }
+
+  async function recognize(model, i, turn, l, onProgress) {
+    const page = model.pages[i], scan = await prepare(model, i, turn), { c, vp } = await render(model, i, scan), w = await start(l); report = onProgress;
+    const { data } = await w.recognize(c, {}, { text: false, blocks: true }), ctx = c.getContext('2d', { willReadFrequently: true }), lines = [];
+    for (const b of data.blocks || []) for (const p of b.paragraphs) for (const ln of p.lines) {
+      const ws = ln.words.filter(w => w.text.trim() && w.confidence >= 25 && w.bbox.x1 > w.bbox.x0).map(w => ({ u: Engine.plain(w.text.trim()), conf: w.confidence, ...w.bbox, sy: w.symbols.map(s => ({ u: Engine.plain(s.text), x0: s.bbox.x0, x1: s.bbox.x1 })) }));
+      if (ws.some(w => /[\p{L}\p{N}]/u.test(w.u)) && ws.reduce((n, w) => n + w.conf, 0) / ws.length >= 40) lines.push({ ws, b: ln.baseline });
+    }
+    const segs = shape(lines, ctx, vp, c.width); report = null; c.width = 0; page.live = page.live || page.segs; page.segs = segs; page.ocr = scan; return segs;
   }
 
   // ---------- nuova disposizione di una riga ----------
@@ -86,10 +121,13 @@ const OCR = (() => {
   }
 
   // ---------- riscrittura dell'immagine ----------
-  function study(d, W, H) { // separa la carta dall'inchiostro
+  function around(g, [x0, y0, x1, y1]) { // luminosita' tipica appena fuori dalla parola: dice qual e' lo sfondo anche se le lettere sono fitte
+    const l = [], n = 2; for (const [x, y, w, h] of [[x0, y0 - n - 1, x1 - x0, n], [x0, y1 + 1, x1 - x0, n]]) if (y >= 0 && y + h <= g.canvas.height && w > 0) { const d = g.getImageData(x, y, w, h).data; for (let k = 0; k < d.length; k += 4) l.push(lum(d, k)); } return l.length ? median(l) : undefined;
+  }
+  function study(d, W, H, bg) { // separa la carta dall'inchiostro
     const h = new Uint32Array(256), n = W * H; for (let k = 0; k < d.length; k += 4) h[lum(d, k) | 0]++;
     let sum = 0, sb = 0, wb = 0, best = -1, th = 128; for (let t = 0; t < 256; t++) sum += t * h[t]; for (let t = 0; t < 256; t++) { wb += h[t]; if (!wb || wb === n) continue; sb += t * h[t]; const v = wb * (n - wb) * (sb / wb - (sum - sb) / (n - wb)) ** 2; if (v > best) { best = v; th = t; } }
-    let dark = 0; for (let t = 0; t <= th; t++) dark += h[t]; const light = dark <= n / 2, paper = [], ink = [];
+    let dark = 0; for (let t = 0; t <= th; t++) dark += h[t]; const light = bg === undefined ? dark <= n / 2 : bg > th, paper = [], ink = [];
     for (let k = 0; k < d.length; k += 4) (lum(d, k) > th === light ? paper : ink).push(k); return { paper, ink, light };
   }
   function erase(g, box, cw, ch) {
@@ -104,7 +142,7 @@ const OCR = (() => {
   }
   function inkOf(g, words) { // colore dell'inchiostro nelle parole originali
     const px = []; let light = true;
-    for (const { px: [x0, y0, x1, y1] } of words) { const im = g.getImageData(x0, y0, x1 - x0, y1 - y0), s = study(im.data, im.width, im.height); light = s.light; for (const k of s.ink) px.push([lum(im.data, k), im.data[k], im.data[k + 1], im.data[k + 2]]); }
+    for (const { px: [x0, y0, x1, y1] } of words) { const im = g.getImageData(x0, y0, x1 - x0, y1 - y0), s = study(im.data, im.width, im.height, around(g, [x0, y0, x1, y1])); light = s.light; for (const k of s.ink) px.push([lum(im.data, k), im.data[k], im.data[k + 1], im.data[k + 2]]); }
     px.sort((a, b) => light ? a[0] - b[0] : b[0] - a[0]); const best = px.slice(0, Math.max(1, px.length * .4 | 0)), v = [1, 2, 3].map(i => median(best.map(p => p[i]))); return { light, rgb: best.length && px.length ? v.map(x => x / 255) : [0, 0, 0] };
   }
   // Restituisce la nuova immagine della pagina; il risultato si conserva finche' le modifiche non cambiano.
@@ -124,5 +162,5 @@ const OCR = (() => {
     c.width = 0; return scan.done = done;
   }
   const release = models => { for (const m of models) if (m.raster) { m.raster.then(closePdf).catch(() => {}); m.raster = null; } };
-  return { isScan, recognize, layout, flatten, stop, release };
+  return { isScan, recognize, adopt, layout, flatten, stop, release };
 })();

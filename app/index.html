@@ -287,7 +287,8 @@ const mine = b => objs.filter(o => o.d === b.x.d && o.p === b.x.p);
 function marks(b) {
   b.el.querySelectorAll('.s,.t,.q,.f').forEach(e => e.remove());
   const q = findOn && needle(), f = document.createDocumentFragment();
-  for (const s of docs[b.x.d].pages[b.x.p].segs) {
+  if (hiddenText(b.x)) reveal(b.x).then(ok => { if (ok && boxes.includes(b)) marks(b); });
+  else for (const s of docs[b.x.d].pages[b.x.p].segs) {
     const e = edits.get(s.key), pt = place(b, Engine.mul(s.m, s.ctx.base)), x0 = e ? e.lay.dx : 0, len = Math.max(e ? e.lay.end : s.end, 0.6), t = document.createElement('button');
     t.className = 's' + (e ? ' ed' : '') + (q && q.test(textOf(s)) ? ' hit' : ''); if (q) q.lastIndex = 0;
     put(t, b, pt(x0, .85), pt(x0 + len, .85), pt(x0, -.25)); t.setAttribute('aria-label', 'Modifica: ' + (textOf(s) || 'testo eliminato')); t.onclick = () => openEd(s, b, t); f.append(t);
@@ -297,6 +298,12 @@ function marks(b) {
   }
   if (tool === 'form') for (const { x, i } of boxesOf(b.x)) f.append(fieldMark(b, x, i));
   b.el.append(f); if (ff?.b === b) { const t = [...b.el.querySelectorAll('.f')].find(e => e.box === ff.x); if (t) { ff.el = t; t.classList.add('now'); if (ff.typed) ff.show(); } } // il campo aperto resta aperto const h = mine(b).find(o => o.id === hsel); if (h) b.el.append(shape(b, h.quads, '', 'q on'));
+}
+// Testo sotto un'immagine: prima di modificarlo va collegato a cio' che si vede.
+const hiddenText = x => { const p = docs[x.d].pages[x.p]; return p.info.under && !p.ocr && !p.failed; };
+function reveal(x) {
+  const m = docs[x.d], p = m.pages[x.p], base = docs; if (!hiddenText(x)) return Promise.resolve(true);
+  return p.reveal ??= OCR.adopt(m, x.p, x.r).then(l => { l.forEach((s, k) => { s.d = x.d; s.page = x.p; s.key = `${x.d}:${x.p}:t${k}`; }); if (docs === base) search(); return docs === base; }).catch(e => { console.error(e); p.failed = true; return docs === base; });
 }
 function shape(b, quads, color, cls = 'q tmp') {
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('class', cls); s.setAttribute('viewBox', `0 0 ${b.vp.width} ${b.vp.height}`);
@@ -308,7 +315,7 @@ const snap = () => ({ edits: new Map(edits), plan, objs, fills });
 function step(ch) { closeEd(); past.push(snap()); future = []; if (ch.plan) plan = ch.plan; if (ch.edits) edits = ch.edits; if (ch.objs) objs = ch.objs; if (ch.fills) fills = ch.fills; refresh(); }
 function commit(changes) { const n = new Map(edits); for (const [s, e] of changes) e ? n.set(s.key, e) : n.delete(s.key); step({ edits: n }); }
 function make(s, text, align, st) { if (s.scan) text = text.trim().replace(/\s+/g, ' '); if (text === s.text) return { edit: null }; const lay = s.scan ? OCR.layout(s, text, align, st || edits.get(s.key)?.lay.st) : Engine.layout(s, text, align); return lay.bad ? { bad: lay.bad } : { edit: { seg: s, text, align, lay } }; }
-const untouched = () => plan.length === docs[0].pages.length && plan.every((x, i) => !x.d && x.p === i && !x.r) && !docs[0].pages.some(p => p.ocr);
+const untouched = () => plan.length === docs[0].pages.length && plan.every((x, i) => !x.d && x.p === i && !x.r) && !docs[0].pages.some(p => p.ocr && !p.ocr.adopted);
 let job = 0;
 function refresh() { panel(); search(); return ready = update(); }
 async function update() {
@@ -331,7 +338,7 @@ function panel() {
     const li = document.createElement('li'), mk = (t, x) => { const n = document.createElement(t); n.textContent = x; li.append(n); return n; };
     if (c) { const show = v => c.f.kind === 'choice' ? v.split('\n').map(x => c.f.options.find(o => o.v === x)?.t ?? x).join(', ') : c.f.kind === 'check' ? (v ? 'Selezionato' : 'Non selezionato') : c.f.secret ? '•'.repeat(v.length) : v; if (c.f.value) mk('del', show(c.f.value)); mk('span', (c.f.label ? c.f.label + ': ' : '') + (show(c.value) || '(vuoto)')); mk('small', `Campo compilato, pagina ${p + 1}`); mk('button', c.f.value ? 'Ripristina' : 'Svuota').onclick = () => setFill(c.f, c.f.value); return li; }
     if (e) { mk('del', e.seg.text); mk('span', e.text || '(testo eliminato)'); } else if (o.type === 'hl') mk('mark', o.text || 'Area evidenziata').style.setProperty('--c', o.color); else mk('span', o.text);
-    mk('small', `${e ? (e.seg.scan ? 'Testo modificato nella scansione' : 'Testo modificato') : o.type === 'hl' ? 'Evidenziazione' : 'Testo aggiunto'}, pagina ${p + 1}`); if (e?.lay.fallback) mk('small', `Il carattere del PDF non contiene tutte le lettere nuove: usato ${e.lay.fallback.replace('-', ' ')}.`);
+    mk('small', `${e ? (e.seg.scan ? 'Testo modificato nell’immagine' : 'Testo modificato') : o.type === 'hl' ? 'Evidenziazione' : 'Testo aggiunto'}, pagina ${p + 1}`); if (e?.lay.fallback) mk('small', `Il carattere del PDF non contiene tutte le lettere nuove: usato ${e.lay.fallback.replace('-', ' ')}.`);
     mk('button', e ? 'Ripristina' : 'Rimuovi').onclick = () => e ? commit([[e.seg, null]]) : dropObj(o.id); return li;
   }));
   if (more > 0) { const li = document.createElement('li'); li.textContent = `…e altre ${more} modifiche`; $('list').append(li); }
@@ -544,8 +551,9 @@ function search() {
   $('count').textContent = q ? (n ? plural(n, 'risultato', 'risultati') : 'Nessun risultato') : ''; $('all').disabled = !n;
 }
 let ft = 0; for (const i of ['find', 'cs']) $(i).addEventListener('input', () => { clearTimeout(ft); ft = setTimeout(() => { search(); boxes.forEach(b => b.on && marks(b)); }, 150); });
-$('fr').onsubmit = e => {
-  e.preventDefault(); const q = needle(); if (!q || !plan.length) return; closeEd();
+$('fr').onsubmit = async e => {
+  e.preventDefault(); const q = needle(), base = docs; if (!q || !plan.length) return; closeEd();
+  for (const x of plan) if (hiddenText(x) && docs[x.d].pages[x.p].segs.some(s => { q.lastIndex = 0; return q.test(s.text); })) { await reveal(x); if (docs !== base) return; } q.lastIndex = 0;
   const ch = [], bad = new Set(), to = $('repl').value;
   for (const s of live()) { const t = textOf(s), u = t.replace(q, () => to); if (u === t) continue; const r = make(s, u, edits.get(s.key)?.align || 'left'); if (r.bad) r.bad.forEach(c => bad.add(c)); else ch.push([s, r.edit]); }
   if (ch.length) commit(ch);

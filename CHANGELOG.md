@@ -2,6 +2,12 @@
 
 Le versioni seguono lo schema `maggiore.minore.correzione`.
 
+## 1.3.1 - 23 dicembre 2026
+
+- **Corretto:** in alcuni PDF la pagina visibile è un'immagine e il testo selezionabile sta nascosto sotto. Le modifiche finivano nell'elenco ma non si vedevano. Ora il testo vecchio viene tolto dall'immagine e il nuovo si vede al suo posto.
+- **Corretto:** l'editor online mostrava la versione precedente fino al secondo caricamento. Ora si aggiorna da solo, o avvisa se c'è un documento aperto.
+- Nelle scansioni il testo chiaro su fondo scuro si riconosce e si riscrive con il colore giusto.
+
 ## 1.3.0 - 23 dicembre 2026
 
 - **Rileva campi:** trova i campi modulo del PDF e riconosce gli spazi soltanto disegnati, anche nelle scansioni: righe, puntini, riquadri, celle vuote, caselle da barrare e caselle per un carattere alla volta.

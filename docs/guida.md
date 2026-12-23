@@ -36,6 +36,8 @@ Il riconoscimento funziona anche sulle scansioni, ma va controllato: può saltar
 2. Le righe riconosciute si modificano, cercano ed evidenziano come le altre. Rileggile: qualche carattere può essere sbagliato, soprattutto con scansioni poco nitide.
 3. Quando cambi una riga, solo le parole diverse diventano testo nuovo. Se il carattere scelto non somiglia all'originale, cambialo nel riquadro di modifica.
 
+In alcuni PDF il testo è già presente ma nascosto sotto un'immagine: in quel caso non serve il riconoscimento, le righe si modificano subito. Come per le scansioni, dopo una modifica quella pagina diventa un'immagine con il testo sopra.
+
 Le parole sostituite vengono tolte dall'immagine. La scrittura a mano di solito non viene riconosciuta. Se il documento è firmato, conserva l'originale: la copia modificata non è più quella firmata.
 
 ## Pagine
