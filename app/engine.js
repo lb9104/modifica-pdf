@@ -211,7 +211,10 @@ const Engine = (() => {
           const n = a[0] && a[0].n, x = n && xo && xo.lookup(N(n));
           if (!(x instanceof PDFRawStream)) break;
           const t = nameOf(x.dict.lookup(N('Subtype')));
-          if (t === 'Image') info.images = true;
+          if (t === 'Image') { // quanto copre la pagina e con quale risoluzione, per riconoscere le scansioni
+            info.images = true; const m = mul(g.ctm, base), w = Math.hypot(m[0], m[1]), W = numOf(x.dict.lookup(N('Width')), 0);
+            (info.scans = info.scans || []).push({ area: Math.abs(m[0] * m[3] - m[1] * m[2]) / (info.size || 1), density: w ? W / w : 0, bpc: x.dict.lookup(N('ImageMask')) ? 1 : numOf(x.dict.lookup(N('BitsPerComponent')), 8) });
+          }
           if (t !== 'Form' || ctx.forms[n] || depth > 6) break;
           const m = nums(x.dict.lookup(N('Matrix'))) || ID, r = x.dict.lookup(N('Resources'));
           try { ctx.forms[n] = run(model, toBin(decodePDFRawStream(x).decode()), r instanceof PDFDict ? r : res, mul(mul(m, g.ctm), base), depth + 1, info); } catch { /* modulo illeggibile */ }
@@ -266,7 +269,7 @@ const Engine = (() => {
     const model = { bytes, doc, fonts: new Map(), pages: [], info: {} }, pages = doc.getPages();
     let t = performance.now();
     for (let i = 0; i < pages.length; i++) {
-      const info = {}; let ctx = null;
+      const info = { size: pages[i].getWidth() * pages[i].getHeight() }; let ctx = null;
       try { ctx = run(model, contentString(doc, pages[i]), pages[i].node.Resources(), ID, 0, info); } catch (e) { info.error = String(e); }
       const segs = [], walk = c => { segs.push(...c.segs); Object.values(c.forms).forEach(walk); }; if (ctx) walk(ctx);
       segs.forEach((s, k) => { s.key = i + ':' + k; s.page = i; });
@@ -337,9 +340,10 @@ const Engine = (() => {
     return out;
   }
   // Carica una copia del documento e vi applica righe modificate (edits), testi aggiunti ed evidenziazioni (objs).
-  async function apply(model, edits, objs) {
+  async function apply(model, all, objs) {
+    const edits = all.filter(e => !e.seg.scan), scans = model.pages.map((p, i) => p.ocr ? { i, p, e: all.filter(e => e.seg.scan && e.seg.page === i) } : null).filter(Boolean);
     const doc = await PDFDocument.load(model.bytes, { updateMetadata: false });
-    if (!edits.length && !objs.length) return doc;
+    if (!edits.length && !objs.length && !scans.length) return doc;
     const cx = doc.context, pages = doc.getPages(), embedded = {};
     for (const e of edits) if (e.lay.fallback && !embedded[e.lay.fallback]) embedded[e.lay.fallback] = doc.embedStandardFont(e.lay.fallback);
     const process = (ctx, res) => {
@@ -355,13 +359,50 @@ const Engine = (() => {
       }
       return { src: rewrite(ctx, edits, fbName, child), res: r };
     };
-    for (const i of new Set([...edits.map(e => e.seg.page), ...objs.map(o => o.p)])) {
+    for (const i of new Set([...edits.map(e => e.seg.page), ...objs.map(o => o.p), ...scans.map(s => s.i)])) {
       if (!model.pages[i].ctx) continue;
       const node = pages[i].node, r = process(model.pages[i].ctx, node.Resources());
       node.set(N('Contents'), cx.register(cx.flateStream(fromBin(r.src)))); node.set(N('Resources'), r.res);
     }
+    for (const s of scans) await writeScan(doc, pages[s.i], s.p, s.e);
     for (const o of objs) (o.type === 'hl' ? highlight : addText)(doc, pages[o.p], o);
     return doc;
+  }
+
+  // ---------- scansioni riconosciute ----------
+  // Se il testo cambia, la pagina riceve la nuova immagine; le parole lette restano come testo invisibile, per cercare e copiare.
+  async function writeScan(doc, page, p, edits) {
+    const cx = doc.context, by = new Map(edits.map(e => [e.seg.key, e])), cache = doc.__std = doc.__std || {}, used = new Map(); let out = '\n', xo = null, colors = null;
+    const std = st => { const n = stdName(st), f = cache[n] = cache[n] || doc.embedStandardFont(n), k = 'Oc' + n.replace(/\W/g, ''); used.set(k, f.ref); return { k, f }; };
+    const put = (s, t, st, x, w, tr) => { t = [...t].filter(c => stdWidth(stdName(st), c) !== null).join(''); const n = [...t].reduce((k, c) => k + stdWidth(stdName(st), c), 0); if (!n) return; const { k, f } = std(st), z = w ? w / n : 1, m = s.m; out += `BT ${tr} Tr /${k} 1 Tf ${[m[0] * z, m[1] * z, m[2], m[3], m[4] + x * m[0], m[5] + x * m[1]].map(num).join(' ')} Tm ${f.encodeText(t)} Tj ET\n`; };
+    if (edits.length) {
+      const im = await OCR.flatten(p, edits); colors = im.colors;
+      xo = im.bits ? cx.register(cx.flateStream(im.bits, { Type: 'XObject', Subtype: 'Image', Width: im.W, Height: im.H, ColorSpace: 'DeviceGray', BitsPerComponent: 1 })) : (await doc.embedJpg(im.jpg)).ref;
+      out = `q ${im.cm.map(num).join(' ')} cm /Pagina Do Q\n`;
+    }
+    if (edits.length || !p.info.hidden) {
+      out += 'q\n';
+      for (const s of p.segs) {
+        const e = by.get(s.key); if (!e) { for (const w of s.words) put(s, w.u, s, w.x, w.end - w.x, 3); continue; }
+        for (const { w, d } of e.lay.keep) put(s, w.u, s, w.x + d, w.end - w.x, 3);
+        if (e.lay.mid) { out += colors.get(s.key).map(num).join(' ') + ' rg\n'; const n = [...e.lay.mid.text].reduce((k, c) => k + stdWidth(stdName(e.lay.st), c), 0); put(s, e.lay.mid.text, e.lay.st, e.lay.mid.x, n * e.lay.mid.sx, 0); }
+      }
+      out += 'Q\n';
+    }
+    const res = edits.length ? cx.obj({}) : page.node.Resources().clone(cx), old = res.lookup(N('Font')), fonts = old instanceof PDFDict ? old.clone(cx) : cx.obj({}); for (const [k, r] of used) fonts.set(N(k), r);
+    res.set(N('Font'), fonts); if (xo) res.set(N('XObject'), cx.obj({ Pagina: xo })); page.node.set(N('Resources'), res);
+    const add = cx.register(cx.flateStream(fromBin(out))); if (edits.length) page.node.set(N('Contents'), add); else { const c = page.node.get(N('Contents')), a = cx.obj([]); a.push(c); a.push(add); page.node.set(N('Contents'), a); }
+  }
+  // Toglie dal file gli oggetti non piu' usati: senza questo, il testo sostituito resterebbe nascosto nel PDF.
+  async function sweep(doc) {
+    await doc.flush(); const cx = doc.context, seen = new Set(), stack = [cx.trailerInfo.Root, cx.trailerInfo.Info];
+    while (stack.length) {
+      const o = stack.pop(); if (!o) continue;
+      if (o instanceof PDFRef) { const k = o.toString(); if (!seen.has(k)) { seen.add(k); stack.push(cx.lookup(o)); } }
+      else if (o instanceof PDFDict) stack.push(...o.values()); else if (o instanceof PDFArray) stack.push(...o.asArray()); else if (o.dict instanceof PDFDict) stack.push(...o.dict.values());
+    }
+    for (const [r] of cx.enumerateIndirectObjects()) if (!seen.has(r.toString())) cx.delete(r);
+    return seen;
   }
 
   // ---------- testo aggiunto ed evidenziazioni ----------
@@ -430,7 +471,7 @@ const Engine = (() => {
   }
   async function build(docs, plan, edits, objs = []) {
     const n = docs[0].pages.length, same = plan.length === n && plan.every((x, i) => x.d === 0 && x.p === i);
-    if (same && !edits.length && !objs.length && plan.every(x => !x.r)) return docs[0].bytes.slice();
+    if (same && !edits.length && !objs.length && !docs[0].pages.some(p => p.ocr) && plan.every(x => !x.r)) return docs[0].bytes.slice();
     const loaded = await load(docs, plan, edits, objs), own = new Set(plan.filter(x => x.d === 0).map(x => x.p));
     if (own.size < n) return compose(loaded, plan);
     // Nessuna pagina tolta: si lavora sull'originale, cosi' restano segnalibri e campi modulo.
@@ -442,7 +483,7 @@ const Engine = (() => {
       while (doc.getPageCount()) doc.removePage(doc.getPageCount() - 1);
       for (const x of plan) { const p = got.get(x.d).get(x.p); turn(p, x.r); doc.addPage(p); }
     } else plan.forEach((x, i) => turn(pages[i], x.r));
-    return doc.save(SAVE);
+    await sweep(doc); return doc.save(SAVE);
   }
   async function split(docs, groups, edits, objs, onProgress) {
     const loaded = await load(docs, groups.flat(), edits, objs), out = [];
@@ -483,15 +524,9 @@ const Engine = (() => {
   async function compress(bytes, { dpi, q }, onProgress) {
     const doc = await PDFDocument.load(bytes, { updateMetadata: false }), cx = doc.context, get = (d, k) => d.lookup(N(k));
     const max = Math.max(...doc.getPages().map(p => Math.max(p.getWidth(), p.getHeight()))) / 72 * dpi;
-    // via gli oggetti che nessuno usa piu'
-    const seen = new Set(), stack = [cx.trailerInfo.Root, cx.trailerInfo.Info];
-    while (stack.length) {
-      const o = stack.pop(); if (!o) continue;
-      if (o instanceof PDFRef) { const k = o.toString(); if (!seen.has(k)) { seen.add(k); stack.push(cx.lookup(o)); } }
-      else if (o instanceof PDFDict) stack.push(...o.values()); else if (o instanceof PDFArray) stack.push(...o.asArray()); else if (o.dict instanceof PDFDict) stack.push(...o.dict.values());
-    }
+    const seen = await sweep(doc);
     const all = cx.enumerateIndirectObjects(), masks = new Set(); let done = 0, changed = 0;
-    for (const [r, o] of all) if (!seen.has(r.toString())) cx.delete(r); else if (o instanceof PDFRawStream) { const m = o.dict.get(N('SMask')); if (m instanceof PDFRef) masks.add(m.toString()); }
+    for (const [r, o] of all) if (o instanceof PDFRawStream) { const m = o.dict.get(N('SMask')); if (m instanceof PDFRef) masks.add(m.toString()); }
     const live = all.filter(([r, o]) => seen.has(r.toString()) && o instanceof PDFRawStream), cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true });
     for (const [r, o] of live) {
       onProgress && onProgress(++done, live.length); const d = o.dict; let f = get(d, 'Filter'), dp = get(d, 'DecodeParms');
@@ -528,5 +563,5 @@ const Engine = (() => {
     }
     return { bytes: await doc.save(SAVE), images: changed };
   }
-  return { open, layout, build, split, blank, fromImage, compress, mul, missing, textSize, FAM, LEAD };
+  return { open, layout, build, split, blank, fromImage, compress, mul, plain: t => norm(t.normalize('NFC')), missing, textSize, FAM, LEAD };
 })();

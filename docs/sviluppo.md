@@ -6,6 +6,7 @@ Il programma è una pagina web senza framework, uguale per tutte le versioni. El
 | --- | --- |
 | `app/index.html` | interfaccia dell'editor |
 | `app/engine.js` | lettura e riscrittura dei PDF |
+| `app/ocr.js` | riconoscimento e modifica delle scansioni |
 | `app/glyphs.js` | nomi dei glifi |
 | `electron/` | finestra per Windows, Mac e Linux |
 | `android/` | app Android |
@@ -20,6 +21,8 @@ Il programma è una pagina web senza framework, uguale per tutte le versioni. El
 1. `engine.js` legge gli operatori di testo della pagina e ricava posizione, carattere e contenuto di ogni glifo.
 2. I glifi vicini sulla stessa riga diventano un tratto modificabile.
 3. Al salvataggio i vecchi glifi vengono tolti dal contenuto e i nuovi scritti con lo stesso carattere. Se un glifo manca, si usa un carattere PDF standard.
+
+Nelle scansioni Tesseract ricava parole e posizioni. `ocr.js` stima carattere, dimensione e inclinazione, cancella dall'immagine le parole cambiate e scrive quelle nuove come testo vero. Le altre diventano testo invisibile sopra l'immagine.
 
 Le modifiche partono sempre dal file originale, così annulla e ripeti sono esatti.
 

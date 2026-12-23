@@ -1,7 +1,7 @@
 {
   "name": "modifica-pdf",
   "productName": "Modifica PDF",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "Editor PDF: testo, evidenziazioni, pagine, compressione e divisione",
   "author": "lb9104",
   "private": true,
@@ -112,9 +112,12 @@
     "pdfjs-dist": "3.11.174"
   },
   "devDependencies": {
+    "@tesseract.js-data/eng": "1.0.0",
+    "@tesseract.js-data/ita": "1.0.0",
     "electron": "45.8.2",
     "electron-builder": "26.18.0",
-    "playwright-core": "1.66.1"
+    "playwright-core": "1.66.1",
+    "tesseract.js": "7.0.0"
   },
   "homepage": "https://lb9104.github.io/modifica-pdf/",
   "repository": {

@@ -3,7 +3,7 @@ import { _android } from 'playwright-core';
 import { execFileSync } from 'node:child_process';
 import { writeFileSync, readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { samplePdf, texts, editDates } from './common.mjs';
+import { samplePdf, texts, editDates, editScan } from './common.mjs';
 const PKG = 'io.github.lb9104.modificapdf', adb = (...a) => execFileSync('adb', a, { encoding: 'utf8' });
 // Preme un pulsante di sistema cercandolo per testo nella schermata.
 async function tapText(re) {
@@ -24,7 +24,7 @@ try {
   await tapText(/^(save|salva)$/i); await p.waitForFunction(() => /Salvato/.test(document.querySelector('#note').textContent));
   assert.equal(await p.evaluate(() => window.hasChanges()), false);
   const f = adb('shell', 'find /sdcard/ /storage/emulated/0/ -name "prova-modificato*.pdf" 2>/dev/null').trim().split('\n')[0]; adb('pull', f, '/tmp/uscita.pdf');
-  assert.deepEqual(await texts(p, readFileSync('/tmp/uscita.pdf')), ['Scadenza 21/01/2027 pagina 1', 'Scadenza 21/01/2027 pagina 2']); assert.deepEqual(errors, []);
+  assert.deepEqual(await texts(p, readFileSync('/tmp/uscita.pdf')), ['Scadenza 21/01/2027 pagina 1', 'Scadenza 21/01/2027 pagina 2']); await editScan(p); assert.deepEqual(errors, []);
   console.log('Prova Android superata.');
 } finally { writeFileSync('android-schermo.png', await dev.screenshot()); }
 await dev.close();

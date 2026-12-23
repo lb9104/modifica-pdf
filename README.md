@@ -21,6 +21,7 @@
 | | |
 | --- | --- |
 | **Testo** | Riscrive una riga con un clic, mantenendo il carattere del PDF quando possibile. Aggiunge testo nuovo. Trova e sostituisce su tutte le pagine. |
+| **Scansioni** | Riconosce il testo in italiano e inglese e permette di modificarlo, togliendo le vecchie parole dall'immagine. |
 | **Evidenziazioni** | Cinque colori, salvati come annotazioni PDF standard. |
 | **Pagine** | Ruota, sposta, elimina; aggiunge PDF, immagini e pagine bianche. |
 | **Documento** | Comprime con tre livelli di qualità e divide in più file. |

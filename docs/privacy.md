@@ -8,6 +8,8 @@
 | Android | L'app non ha il permesso di usare internet. |
 | Sito | Il browser scarica le pagine e poi le conserva per usarle senza rete. Una regola della pagina blocca i collegamenti verso altri siti. |
 
+Anche il riconoscimento del testo nelle scansioni avviene sul dispositivo. Sul sito, al primo uso, il browser scarica dal sito stesso il motore e la lingua (circa 7 MB per l'italiano).
+
 Non ci sono account, pubblicità, statistiche o cookie.
 
 Il sito è ospitato da GitHub Pages: GitHub può registrare dati tecnici della visita, come l'indirizzo IP, secondo la propria [informativa](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).

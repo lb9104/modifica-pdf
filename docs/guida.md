@@ -1,6 +1,6 @@
 # Guida all'uso
 
-[Modificare il testo](#modificare-il-testo) · [Aggiungere testo](#aggiungere-testo) · [Evidenziare](#evidenziare) · [Trovare e sostituire](#trovare-e-sostituire) · [Pagine](#pagine) · [Comprimere](#comprimere) · [Dividere](#dividere) · [Scorciatoie](#scorciatoie) · [Limiti](#limiti)
+[Modificare il testo](#modificare-il-testo) · [Aggiungere testo](#aggiungere-testo) · [Evidenziare](#evidenziare) · [Trovare e sostituire](#trovare-e-sostituire) · [Scansioni](#scansioni) · [Pagine](#pagine) · [Comprimere](#comprimere) · [Dividere](#dividere) · [Scorciatoie](#scorciatoie) · [Limiti](#limiti)
 
 Apri un PDF trascinandolo nella finestra o con **Scegli un file**. Su schermi stretti i comandi si raccolgono in tre menu: Testo, Pagine e Documento.
 
@@ -21,6 +21,14 @@ Scegli **Evidenzia** e trascina sul testo. Sulle scansioni disegni un rettangolo
 ## Trovare e sostituire
 
 **Trova** cerca in tutte le pagine. Un testo spezzato su due righe non viene trovato.
+
+## Scansioni
+
+1. Scegli **Riconosci testo**, le pagine e la lingua. Se la pagina è girata, prima raddrizzala con Ruota.
+2. Le righe riconosciute si modificano, cercano ed evidenziano come le altre. Rileggile: qualche carattere può essere sbagliato, soprattutto con scansioni poco nitide.
+3. Quando cambi una riga, solo le parole diverse diventano testo nuovo. Se il carattere scelto non somiglia all'originale, cambialo nel riquadro di modifica.
+
+Le parole sostituite vengono tolte dall'immagine. La scrittura a mano di solito non viene riconosciuta. Se il documento è firmato, conserva l'originale: la copia modificata non è più quella firmata.
 
 ## Pagine
 
