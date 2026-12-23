@@ -19,7 +19,7 @@ writeFileSync('/tmp/prova.pdf', await samplePdf()); adb('push', '/tmp/prova.pdf'
 adb('shell', `am start -W -n ${PKG}/.MainActivity -a android.intent.action.VIEW -d file:///data/data/${PKG}/cache/prova.pdf`);
 const [dev] = await _android.devices(); dev.setDefaultTimeout(60000); const p = await (await dev.webView({ pkg: PKG })).page(), errors = []; p.on('pageerror', e => errors.push(e.message));
 try {
-  await p.waitForSelector('.pg .s'); assert.equal(await p.textContent('#fname'), 'prova.pdf'); await editDates(p);
+  await p.waitForSelector('.pg .s'); await p.evaluate(() => Lingua.set('en')); assert.match(await p.textContent('#pno'), /^Page 1/); await p.evaluate(() => Lingua.set('it')); assert.match(await p.textContent('#pno'), /^Pagina 1/); assert.equal(await p.textContent('#fname'), 'prova.pdf'); await editDates(p);
   assert.equal(await p.evaluate(() => window.hasChanges()), true); await p.evaluate(() => document.querySelector('#save').click());
   await tapText(/^(save|salva)$/i); await p.waitForFunction(() => /Salvato/.test(document.querySelector('#note').textContent));
   assert.equal(await p.evaluate(() => window.hasChanges()), false);

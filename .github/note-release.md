@@ -12,3 +12,17 @@
 | Browser e iPhone | [apri l'editor](https://lb9104.github.io/modifica-pdf/editor/) |
 
 Al primo avvio il sistema può chiedere conferma: [come fare](https://github.com/lb9104/modifica-pdf/blob/main/docs/installazione.md).
+
+### Which file to download
+
+| System | File |
+| --- | --- |
+| Windows, no installation | `windows-portatile.exe` |
+| Windows, installer | `windows-installa.exe` |
+| Mac (Apple Silicon and Intel) | `mac.dmg` |
+| Ubuntu, Debian, Mint | `linux.deb` |
+| Other Linux distributions | `linux.AppImage` |
+| Android 8 or later | `android.apk` |
+| Browser and iPhone | [open the editor](https://lb9104.github.io/modifica-pdf/editor/) |
+
+The first time, your system may ask you to confirm: [what to do](https://github.com/lb9104/modifica-pdf/blob/main/docs/en/installation.md).

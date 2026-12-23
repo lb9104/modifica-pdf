@@ -1,0 +1,84 @@
+[🇮🇹 Italiano](../guida.md) · 🇬🇧 English
+
+# User guide
+
+[Edit text](#edit-text) · [Add text](#add-text) · [Highlight](#highlight) · [Find and replace](#find-and-replace) · [Forms](#forms) · [Scans](#scans) · [Pages](#pages) · [Compress](#compress) · [Split](#split) · [Language](#language) · [Shortcuts](#shortcuts) · [Limits](#limits)
+
+Open a PDF by dragging it into the window or with **Choose a file**. On narrow screens the commands are grouped into four menus: Text, Forms, Pages and Document.
+
+## Edit text
+
+1. Choose **Edit text** and click a line.
+2. Rewrite it and press **Apply**. If you leave it empty, the text is deleted.
+3. If the new line is longer or shorter, choose whether to align it left, centre or right.
+
+## Add text
+
+Choose **Add text**, click where you want it and type. Font, size, style and colour are in the row below the commands. Drag the text to move it, click it to change it.
+
+## Highlight
+
+Choose **Highlight** and drag over the text. On scans you draw a rectangle. Click a highlight to change its colour or remove it.
+
+## Find and replace
+
+**Find** searches all pages. Text broken across two lines is not found.
+
+## Forms
+
+1. Choose **Detect fields**. The program finds the PDF's form fields and, on pages that have none, the blank spaces drawn on the page: lines, dots, boxes, empty cells, tick boxes and one-character boxes such as those used for codes.
+2. With **Fill in fields**, tap a field and type. **Next**, Enter or Tab move to the following field. Tick boxes are ticked with a tap; another tap clears them.
+3. The list of changes shows what you wrote and lets you clear each field.
+
+Detection also works on scans, but check it: it can miss a space or report one too many, for example in charts. Fields left empty do not change the PDF. Where a field is missing, use **Add text**.
+
+## Scans
+
+1. Choose **Recognise text**, the pages and the language. If the page is turned, straighten it first with Rotate.
+2. Recognised lines can be edited, searched and highlighted like any other. Check them: some characters may be wrong, especially on blurry scans.
+3. When you change a line, only the words that differ become new text. If the chosen font does not look like the original, change it in the editing box.
+
+In some PDFs the text is already there but hidden under an image: recognition is not needed and the lines can be edited straight away. As with scans, after a change that page becomes an image with the text on top.
+
+Replaced words are removed from the image. Handwriting is usually not recognised. If the document is signed, keep the original: the edited copy is no longer the signed one.
+
+## Pages
+
+Click a thumbnail to select it; use Ctrl or Shift to select more than one, or **All** for the whole document. Rotate and Delete act on the selection. To reorder pages, drag the thumbnails or use the arrows.
+
+**Add pages** inserts other PDFs, JPG, PNG and WebP images or a blank page where you choose.
+
+## Compress
+
+Choose the quality, check the size before and after, then download. Mostly images are reduced: a text-only PDF may already be compact.
+
+## Split
+
+One file per page, one every few pages, or ranges such as `1-3, 4, 5-8`. Files can be downloaded one by one or as a ZIP.
+
+## Language
+
+The flag button at the top right switches between Italian and English at any time, even with a document open: your changes stay in place. The choice is remembered on that device.
+
+The first time, the language depends on the device's time zone: Italian if it is set to Italy, English for any other country. The PDF itself is never translated.
+
+## Shortcuts
+
+| Keys | Action |
+| --- | --- |
+| Ctrl+Z, Ctrl+Y | Undo, redo |
+| Ctrl+F | Find |
+| Ctrl+S | Download the PDF |
+| Esc | Close the tool |
+
+On a Mac, use Cmd instead of Ctrl.
+
+## Limits
+
+- Each line is independent: longer text does not flow onto the next line.
+- If the PDF font lacks a new letter, a similar font is used and the list of changes says so.
+- Password-protected PDFs cannot be opened; digitally signed ones lose the validity of their signature.
+- Automatic form calculations and checks are not run: totals and codes must be typed by hand. Read-only and digital signature fields cannot be filled in.
+- In blank spaces drawn on the page, the value becomes page text, not a new form field.
+- If you delete pages or split the file, bookmarks are lost and form fields can no longer be filled in.
+- A highlight does not follow the text if the line later changes length.

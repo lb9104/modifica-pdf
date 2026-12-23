@@ -12,7 +12,7 @@ writeFileSync(src, await samplePdf());
 const exe = process.argv[2], extra = process.platform === 'linux' ? ['--no-sandbox'] : [];
 const app = await _electron.launch({ executablePath: exe ? resolve(exe) : createRequire(import.meta.url)('electron'), args: exe ? [...extra, src] : [...extra, '.', src], env: { ...process.env, MODIFICA_PDF_TEST_SAVE: out }, timeout: 60000 });
 const p = await app.firstWindow(), errors = []; p.on('pageerror', e => errors.push(e.message)); p.on('console', m => m.type() === 'error' && !/special-words/.test(m.text()) && errors.push(m.text()));
-await p.waitForSelector('.pg .s'); assert.equal(await p.textContent('#fname'), 'prova.pdf'); assert.match(await p.textContent('#pno'), /di 2/);
+await p.waitForSelector('.pg .s'); await p.evaluate(() => Lingua.set('it')); assert.equal(await p.textContent('#fname'), 'prova.pdf'); assert.match(await p.textContent('#pno'), /di 2/);
 assert.equal(await p.evaluate(() => window.hasChanges()), false);
 await editDates(p);
 assert.equal(await p.evaluate(() => window.hasChanges()), true);
@@ -21,4 +21,9 @@ assert.equal(await p.evaluate(() => window.hasChanges()), false);
 assert.deepEqual(await texts(p, readFileSync(out)), ['Scadenza 21/01/2027 pagina 1', 'Scadenza 21/01/2027 pagina 2']);
 await editScan(p); await p.evaluate(() => { document.querySelector('#save').click(); }); await p.waitForFunction(() => !window.hasChanges()); assert.match((await texts(p, readFileSync(out)))[0], /31\/01\/2027/);
 if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
-assert.deepEqual(errors, []); await app.close(); console.log('Prova superata.');
+// La lingua si cambia a documento aperto e vale anche per il nome del file e le finestre di sistema.
+await p.click('#top .lingua>button'); await p.click('#top .lingua [data-l=en]'); assert.match(await p.textContent('#pno'), /^Page 1 of/); await p.evaluate(() => document.querySelector('#rr').click()); await p.waitForFunction(() => window.hasChanges()); await p.waitForTimeout(500);
+await p.click('#save'); await p.waitForFunction(() => !window.hasChanges()); // il programma riconosce anche "-edited"
+await p.evaluate(() => document.querySelector('#rr').click()); await p.waitForFunction(() => window.hasChanges()); await app.evaluate(({ dialog }) => { dialog.showMessageBoxSync = (_, o) => { globalThis.asked = o; return 0; }; }); await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].close()); await p.waitForTimeout(500);
+assert.deepEqual(await app.evaluate(() => [globalThis.asked.message, ...globalThis.asked.buttons]), ['Close without downloading the edited PDF?', 'Cancel', 'Close']); await app.evaluate(({ dialog }) => { dialog.showMessageBoxSync = () => 1; });
+await p.evaluate(() => localStorage.removeItem('lingua')); assert.deepEqual(errors, []); await app.close(); console.log('Prova superata.');

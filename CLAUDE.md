@@ -1,10 +1,11 @@
 # Modifica PDF: indicazioni per Claude
 
-Editor di PDF in italiano, uguale su web, Windows, Mac, Linux e Android. Prima di iniziare leggi `docs/sviluppo.md`: struttura, comandi e pubblicazione sono lì.
+Editor di PDF in italiano e inglese, uguale su web, Windows, Mac, Linux e Android. Prima di iniziare leggi `docs/sviluppo.md`: struttura, comandi e pubblicazione sono lì.
 
 ## Regole decise
 
-- Interfaccia, documentazione, commenti e messaggi di commit in italiano semplice.
+- Interfaccia e documentazione in italiano semplice **e** in inglese: ogni testo nuovo o cambiato va aggiornato nelle due lingue nella stessa pull request. Commenti, nomi interni e messaggi di commit solo in italiano. Il nome "Modifica PDF" non si traduce.
+- Lingua iniziale: italiano se il dispositivo è in Italia (fuso orario `Europe/Rome`), inglese in ogni altro paese. Non si usa l'indirizzo IP, perché servirebbe un servizio esterno. Si cambia con la bandiera in alto a destra.
 - Il repo è pubblico. Titolare e autore sono `lb9104`: nessun nome vero, nemmeno nei metadati dei file o dei commit. Negli esempi e nelle prove solo dati inventati.
 - Mai mettere nel repo, nei log o nelle risposte chiavi, password o token. La firma Android sta solo nei secret di GitHub.
 - I PDF non lasciano il dispositivo: niente richieste di rete, statistiche o servizi esterni.
@@ -38,6 +39,7 @@ Con `SHOT=percorso.png` davanti, le due prove salvano anche una schermata. Windo
 
 ## Punti delicati
 
+- **Testi dell'interfaccia:** passano da `T()` o `plural()` con l'italiano come chiave, scritta per intero tra apici; la traduzione va in `app/inglese.js` o `site/inglese.js`. I messaggi che restano a schermo si passano come funzione (`note(() => T(...))`), così si riscrivono se cambia la lingua.
 - **Il testo sostituito deve sparire dal file**, non solo dalla vista: `sweep()` in `engine.js` toglie gli oggetti rimasti orfani, `assertGone` lo verifica.
 - **Il testo nuovo va scritto nel punto del flusso in cui stava il vecchio** (`inPlace`): scriverlo alla fine farebbe ricomparire testi coperti.
 - **Testo nascosto sotto un'immagine:** `unseen` in `engine.js` lo riconosce, `adopt` in `ocr.js` lo collega a ciò che si vede. Dopo una modifica quella pagina viene salvata come immagine con il testo sopra.
@@ -49,7 +51,7 @@ Con `SHOT=percorso.png` davanti, le due prove salvano anche una schermata. Windo
 ## Prima di pubblicare
 
 1. `npm run test:web` e `npm test` devono passare. Per un difetto corretto aggiungi una prova che prima falliva.
-2. Aggiorna `CHANGELOG.md`, `docs/guida.md` se cambia l'uso, e il numero di esempio in `.github/ISSUE_TEMPLATE/problema.yml`.
+2. Aggiorna `CHANGELOG.md` e `CHANGELOG.en.md`, `docs/guida.md` e `docs/en/guide.md` se cambia l'uso, e il numero di esempio in `.github/ISSUE_TEMPLATE/problema.yml` e `problem.yml`.
 3. `npm version X.Y.Z --no-git-tag-version`, poi apri la pull request: GitHub compila e prova tutto.
 4. Dopo l'ok, unendola a `main` GitHub ricompila, crea la release e aggiorna il sito. Le modifiche ai soli file `.md` su `main` non avviano la compilazione e non richiedono una versione nuova.
 5. Se la compilazione per Mac resta in coda e viene annullata, di solito mancano macchine libere su GitHub: rilanciala.

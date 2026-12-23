@@ -68,7 +68,7 @@ export async function checkCovered(p, bytes) { // a destra di "Ri" il pulsante d
 }
 // Un PDF scelto o trascinato mentre l'editor si sta ancora caricando deve aprirsi appena e' pronto. "late" e' il file che arriva in ritardo.
 export async function checkEarly(browser, url, late, drop, width) {
-  const c = await browser.newContext({ serviceWorkers: 'block', viewport: { width, height: 800 } }), p = await c.newPage(), errors = []; p.on('pageerror', e => errors.push(e.message));
+  const c = await browser.newContext({ timezoneId: 'Europe/Rome', serviceWorkers: 'block', viewport: { width, height: 800 } }), p = await c.newPage(), errors = []; p.on('pageerror', e => errors.push(e.message));
   let go; const gate = new Promise(r => { go = r; }); await p.route('**/' + late, async r => { await gate; await r.continue(); });
   await p.goto(url, { waitUntil: 'commit' }); await p.waitForSelector('#file', { state: 'attached' }); await p.waitForTimeout(300); const pdf = Buffer.from(await samplePdf());
   if (drop) assert.deepEqual(await p.evaluate(b64 => {

@@ -1,6 +1,8 @@
+🇮🇹 Italiano · [🇬🇧 English](en/guide.md)
+
 # Guida all'uso
 
-[Modificare il testo](#modificare-il-testo) · [Aggiungere testo](#aggiungere-testo) · [Evidenziare](#evidenziare) · [Trovare e sostituire](#trovare-e-sostituire) · [Moduli](#moduli) · [Scansioni](#scansioni) · [Pagine](#pagine) · [Comprimere](#comprimere) · [Dividere](#dividere) · [Scorciatoie](#scorciatoie) · [Limiti](#limiti)
+[Modificare il testo](#modificare-il-testo) · [Aggiungere testo](#aggiungere-testo) · [Evidenziare](#evidenziare) · [Trovare e sostituire](#trovare-e-sostituire) · [Moduli](#moduli) · [Scansioni](#scansioni) · [Pagine](#pagine) · [Comprimere](#comprimere) · [Dividere](#dividere) · [Lingua](#lingua) · [Scorciatoie](#scorciatoie) · [Limiti](#limiti)
 
 Apri un PDF trascinandolo nella finestra o con **Scegli un file**. Su schermi stretti i comandi si raccolgono in quattro menu: Testo, Moduli, Pagine e Documento.
 
@@ -53,6 +55,12 @@ Scegli la qualità, controlla il peso prima e dopo, poi scarica. Si riducono sop
 ## Dividere
 
 Un file per pagina, uno ogni tot pagine oppure intervalli, per esempio `1-3, 4, 5-8`. I file si scaricano uno per uno o in uno ZIP.
+
+## Lingua
+
+La bandiera in alto a destra passa dall'italiano all'inglese in qualsiasi momento, anche con un documento aperto: le modifiche restano al loro posto. La scelta viene ricordata su quel dispositivo.
+
+La prima volta la lingua dipende dal fuso orario del dispositivo: italiano se è impostato sull'Italia, inglese per qualsiasi altro paese. Il PDF non viene mai tradotto.
 
 ## Scorciatoie
 

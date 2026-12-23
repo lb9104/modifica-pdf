@@ -44,6 +44,7 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> picking;
     private volatile Uri incoming;
     private boolean ready;
+    private volatile boolean english; // la lingua la sceglie la pagina
     private File out;
     private OutputStream stream;
     private boolean failed;
@@ -128,13 +129,13 @@ public class MainActivity extends Activity {
         if (!ready) { incoming = u; return; }
         web.evaluateJavascript("window.hasChanges()", v -> {
             Runnable go = () -> { incoming = u; deliver(); };
-            if ("true".equals(v)) ask("Aprire un altro PDF?", "Le modifiche a quello aperto andranno perse.", "Apri", go); else go.run();
+            if ("true".equals(v)) ask(t("Aprire un altro PDF?", "Open another PDF?"), t("Le modifiche a quello aperto andranno perse.", "Changes to the open one will be lost."), t("Apri", "Open"), go); else go.run();
         });
     }
 
     private void deliver() {
         if (incoming == null || !ready) return;
-        String name = "documento.pdf";
+        String name = t("documento.pdf", "document.pdf");
         try (Cursor c = getContentResolver().query(incoming, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
             if (c != null && c.moveToFirst() && c.getString(0) != null) name = c.getString(0);
             else if (c == null && incoming.getLastPathSegment() != null) name = incoming.getLastPathSegment();
@@ -142,13 +143,16 @@ public class MainActivity extends Activity {
         web.evaluateJavascript("window.receivePdf(" + JSONObject.quote(name) + ",'/_aperto')", null);
     }
 
+    private String t(String it, String en) { return english ? en : it; }
+
     private void ask(String title, String text, String yes, Runnable go) {
-        new AlertDialog.Builder(this).setTitle(title).setMessage(text).setNegativeButton("Annulla", null).setPositiveButton(yes, (d, w) -> go.run()).show();
+        new AlertDialog.Builder(this).setTitle(title).setMessage(text).setNegativeButton(t("Annulla", "Cancel"), null).setPositiveButton(yes, (d, w) -> go.run()).show();
     }
 
     // ---- salvataggio ----
     private class Bridge {
         @JavascriptInterface public void ready() { runOnUiThread(() -> { ready = true; deliver(); }); }
+        @JavascriptInterface public void language(String l) { english = !"it".equals(l); }
         @JavascriptInterface public void begin(String name, String type) {
             failed = false; saveName = name; saveType = type; out = new File(getCacheDir(), "uscita");
             try { stream = new FileOutputStream(out); } catch (IOException e) { failed = true; }
@@ -206,7 +210,7 @@ public class MainActivity extends Activity {
     public void onBackPressed() {
         if (!ready) { finish(); return; }
         web.evaluateJavascript("window.goBack()", v -> {
-            if ("\"chiedi\"".equals(v)) ask("Chiudere senza salvare?", "Le modifiche andranno perse.", "Chiudi", this::finish);
+            if ("\"chiedi\"".equals(v)) ask(t("Chiudere senza salvare?", "Close without saving?"), t("Le modifiche andranno perse.", "Your changes will be lost."), t("Chiudi", "Close"), this::finish);
             else if (!"\"fatto\"".equals(v)) finish();
         });
     }
