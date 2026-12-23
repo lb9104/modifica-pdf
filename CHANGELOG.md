@@ -2,6 +2,10 @@
 
 Le versioni seguono lo schema `maggiore.minore.correzione`.
 
+## 1.3.2 - 23 dicembre 2026
+
+- **Corretto:** un PDF scelto o trascinato mentre l'editor si stava ancora caricando veniva ignorato, oppure il browser lo mostrava al posto dell'editor. Ora resta in attesa e si apre appena l'editor è pronto.
+
 ## 1.3.1 - 23 dicembre 2026
 
 - **Corretto:** in alcuni PDF la pagina visibile è un'immagine e il testo selezionabile sta nascosto sotto. Le modifiche finivano nell'elenco ma non si vedevano. Ora il testo vecchio viene tolto dall'immagine e il nuovo si vede al suo posto.
