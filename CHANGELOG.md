@@ -2,6 +2,12 @@
 
 Le versioni seguono lo schema `maggiore.minore.correzione`.
 
+## 1.2.2 - 23 dicembre 2026
+
+- PDF.js, che mostra le pagine, passa dalla versione 3.11 del 2023 alla 6.5: chiude una falla di sicurezza nota e mostra correttamente più documenti.
+- I testi asiatici con caratteri non inclusi nel PDF non sono più modificabili, perché la riscrittura poteva rovinarli.
+- **Browser richiesti:** Chrome o Edge 125, Safari 18 (iOS 18), Firefox ESR o versioni successive. I programmi per computer non cambiano; su Android serve un Android System WebView aggiornato.
+
 ## 1.2.1 - 23 dicembre 2026
 
 - **Corretto:** modificando una riga coperta da un riquadro, il testo poteva ricomparire sopra il riquadro. Ora resta al suo posto, sotto.

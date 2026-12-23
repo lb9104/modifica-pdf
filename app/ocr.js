@@ -1,6 +1,6 @@
 // Copyright (C) 2026 lb9104. SPDX-License-Identifier: GPL-3.0-only
 // Scansioni: riconosce il testo (Tesseract, in locale) e riscrive le parole cambiate dentro l'immagine della pagina.
-// Dipende da pdfjsLib, Tesseract ed Engine.
+// Dipende da pdfjs.mjs, Tesseract ed Engine.
 const OCR = (() => {
   const ID = [1, 0, 0, 1, 0, 0], SPACE = 0.27, base = new URL('vendor/ocr/', document.baseURI).href;
   const CSSF = { Helvetica: 'Helvetica,Arial,"Liberation Sans",sans-serif', Times: '"Times New Roman",Times,"Liberation Serif",serif', Courier: '"Courier New",Courier,"Liberation Mono",monospace' };
@@ -13,13 +13,13 @@ const OCR = (() => {
     return !!page.ocr || (page.info.scans || []).reduce((k, s) => k + s.area, 0) >= 0.5 && (!n || !!page.info.hidden || n < 120);
   }
   async function render(model, i, scan) {
-    model.raster = model.raster || pdfjsLib.getDocument({ data: model.bytes.slice(), isEvalSupported: false, worker: pdfWorker() }).promise;
+    model.raster = model.raster || openPdf(model.bytes.slice());
     const p = await (await model.raster).getPage(i + 1), vp = p.getViewport({ scale: scan.scale, rotation: scan.R }), c = document.createElement('canvas');
-    c.width = Math.round(vp.width); c.height = Math.round(vp.height); await p.render({ canvasContext: c.getContext('2d', { willReadFrequently: true }), viewport: vp, annotationMode: pdfjsLib.AnnotationMode.DISABLE }).promise;
+    c.width = Math.round(vp.width); c.height = Math.round(vp.height); c.getContext('2d', { willReadFrequently: true }); await p.render({ canvas: c, viewport: vp, annotationMode: pdfjsLib.AnnotationMode.DISABLE }).promise;
     return { c, vp };
   }
   async function prepare(model, i, turn) { // risoluzione: quella dell'immagine, tra 150 e 400 punti per pollice
-    model.raster = model.raster || pdfjsLib.getDocument({ data: model.bytes.slice(), isEvalSupported: false, worker: pdfWorker() }).promise;
+    model.raster = model.raster || openPdf(model.bytes.slice());
     const p = await (await model.raster).getPage(i + 1), v = p.getViewport({ scale: 1 }), s = model.pages[i].info.scans || [], own = Math.max(0, ...s.map(x => x.density));
     return { model, i, R: (p.rotate + turn + 360) % 360, scale: Math.min(Math.max(own || 0, 150 / 72), 400 / 72, Math.sqrt(1.5e7 / (v.width * v.height))), bilevel: s.length > 0 && s.every(x => x.bpc === 1) };
   }
@@ -123,6 +123,6 @@ const OCR = (() => {
     else done.jpg = new Uint8Array(await (await new Promise(y => c.toBlob(y, 'image/jpeg', .88))).arrayBuffer());
     c.width = 0; return scan.done = done;
   }
-  const release = models => { for (const m of models) if (m.raster) { m.raster.then(d => d.destroy()).catch(() => {}); m.raster = null; } };
+  const release = models => { for (const m of models) if (m.raster) { m.raster.then(closePdf).catch(() => {}); m.raster = null; } };
   return { isScan, recognize, layout, flatten, stop, release };
 })();

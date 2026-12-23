@@ -161,19 +161,16 @@ input[type=radio],#cs{width:18px;height:18px;accent-color:#0c0c0c;flex:none}dial
 
 
 <script src="vendor/pdf-lib.min.js"></script>
-<script src="vendor/pdf.min.js"></script>
 <script src="vendor/jszip.min.js"></script>
 <script src="vendor/ocr/tesseract.min.js"></script>
 <script src="vendor/versione.js"></script>
 <script src="glyphs.js"></script>
 <script src="engine.js"></script>
 <script src="ocr.js"></script>
-<script>
-// Un solo processo di PDF.js per tutta la pagina, invece di uno nuovo a ogni modifica.
-let sharedWorker = null; const pdfWorker = () => sharedWorker = sharedWorker || new pdfjsLib.PDFWorker();
+<script type="module">
+try { await import('./pdfjs.mjs'); } catch (e) { document.getElementById('msg').textContent = 'Questo browser è troppo vecchio per aprire l’editor. Aggiornalo, oppure usa una versione recente di Chrome, Edge, Firefox o Safari.'; throw e; }
 {
 const $ = i => document.getElementById(i);
-pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
 const IC = {
   undo: 'M4 5v6h6M4.500 11a8 8 0 1 1 1.500 6', redo: 'M20 5v6h-6M19.500 11a8 8 0 1 0-1.500 6', open: 'M3 19V5h6l2 3h9v3M3 19l3-8h16l-3 8z',
   edit: 'M4 6h10M4 11h7M4 16h5M13 19l1-4 6-6 3 3-6 6z', text: 'M4 7V4h12v3M10 4v13M7 17h6M19 14v7M15.500 17.500h7', hl: 'M4 21h16M8 14l3 3 9-9-3-3zM8 14l-2 4 5-1', ocr: 'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 9h8M8 12h8M8 15h5', find: 'M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13M15.500 15.500 21 21',
@@ -252,7 +249,7 @@ const STEPS = [25, 33, 50, 67, 75, 90, 100, 110, 125, 150, 175, 200, 250, 300, 4
 $('zi').onclick = () => { const k = boxes[0].k * 75; setZoom((STEPS.find(s => s > k + 1) || 400) / 75); }; $('zo').onclick = () => { const k = boxes[0].k * 75; setZoom((STEPS.findLast(s => s < k - 1) || 25) / 75); }; $('zf').onclick = () => setZoom(0);
 async function paint(b, w, host) {
   const p = await view.getPage(b.i + 1), k = Math.min(w / b.vp.width * Math.min(devicePixelRatio || 1, 2), Math.sqrt(1.5e7 / (b.vp.width * b.vp.height))), vp = p.getViewport({ scale: k }), c = document.createElement('canvas');
-  c.width = vp.width; c.height = vp.height; await p.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise; return c;
+  c.width = vp.width; c.height = vp.height; await p.render({ canvas: c, viewport: vp }).promise; return c;
 }
 async function draw(b) {
   const w = b.el.clientWidth; if (!w || !view || (b.seq === seq && b.w === w)) return;
@@ -311,9 +308,9 @@ async function update() {
   const my = ++job, order = plan;
   try {
     const out = await Engine.build(docs, order, [...edits.values()], objs); if (my !== job) return ready;
-    const v = await pdfjsLib.getDocument({ data: out.slice(), isEvalSupported: false, worker: pdfWorker() }).promise, apply = my === job && await frame(v, order);
-    if (my !== job) { v.destroy(); return ready; }
-    const old = view; view = v; bytes = out; seq++; apply(); boxes.forEach(b => { if (b.on) draw(b); if (b.ton) thumb(b); }); setTimeout(() => old && old !== view && old.destroy(), 1500);
+    const v = await openPdf(out.slice()), apply = my === job && await frame(v, order);
+    if (my !== job) { closePdf(v); return ready; }
+    const old = view; view = v; bytes = out; seq++; apply(); boxes.forEach(b => { if (b.on) draw(b); if (b.ton) thumb(b); }); setTimeout(() => old && old !== view && closePdf(old), 1500);
   } catch (e) { console.error(e); if (my === job) note('Non sono riuscito ad applicare l’ultima modifica. Annullala e riprova in un altro modo.'); }
 }
 const pos = (d, p) => plan.findIndex(x => x.d === d && x.p === p);

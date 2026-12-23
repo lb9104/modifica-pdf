@@ -2,6 +2,10 @@
 
 Scarica i file solo dalle [release di questo repository](https://github.com/lb9104/modifica-pdf/releases/latest). I programmi non sono firmati con un certificato a pagamento, quindi il sistema può chiedere conferma la prima volta.
 
+## Browser
+
+L'editor online richiede Chrome o Edge 125, Safari 18 (iPhone e iPad con iOS 18), Firefox ESR o versioni successive.
+
 ## Windows
 
 Serve Windows 10 o 11 a 64 bit.
@@ -22,7 +26,7 @@ Apri `mac.dmg` e trascina il programma in Applicazioni. Prova ad aprirlo una vol
 
 ## Android
 
-Serve Android 8 o successivo. Apri `android.apk` e consenti l'installazione da questa origine quando il telefono lo chiede.
+Serve Android 8 o successivo, con **Android System WebView** aggiornato dal Play Store. Apri `android.apk` e consenti l'installazione da questa origine quando il telefono lo chiede.
 
 ## iPhone e iPad
 

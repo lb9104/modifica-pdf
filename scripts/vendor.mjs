@@ -5,9 +5,14 @@ import { gunzipSync } from 'node:zlib';
 import { readFileSync, cpSync, mkdirSync, rmSync, writeFileSync, readdirSync } from 'node:fs';
 const V = 'app/vendor', M = 'node_modules';
 rmSync(V, { recursive: true, force: true }); mkdirSync(V, { recursive: true });
-const copy = { 'pdf-lib/dist/pdf-lib.min.js': 'pdf-lib.min.js', 'pdfjs-dist/build/pdf.min.js': 'pdf.min.js', 'pdfjs-dist/build/pdf.worker.min.js': 'pdf.worker.min.js', 'jszip/dist/jszip.min.js': 'jszip.min.js' };
+const copy = { 'pdf-lib/dist/pdf-lib.min.js': 'pdf-lib.min.js', 'jszip/dist/jszip.min.js': 'jszip.min.js' };
 cpSync('LICENSE', `${V}/gpl-3.0.txt`); // la licenza accompagna ogni versione
 for (const [a, b] of Object.entries(copy)) cpSync(`${M}/${a}`, `${V}/${b}`);
+// PDF.js: versione "legacy", per browser meno recenti. Si lasciano fuori gli script dei PDF e i caratteri Liberation (licenza GPL 2).
+const J = `${V}/pdfjs`, P = `${M}/pdfjs-dist`; mkdirSync(`${J}/wasm`, { recursive: true });
+for (const f of ['pdf.min.mjs', 'pdf.worker.min.mjs']) cpSync(`${P}/legacy/build/${f}`, `${J}/${f}`);
+for (const f of ['jbig2.wasm', 'openjpeg.wasm', 'qcms_bg.wasm']) cpSync(`${P}/wasm/${f}`, `${J}/wasm/${f}`);
+for (const d of ['cmaps', 'iccs']) cpSync(`${P}/${d}`, `${J}/${d}`, { recursive: true, filter: f => !/LICENSE$/.test(f) });
 // Riconoscimento del testo: motore e modelli per italiano e inglese, non compressi perche' Android altera i file .gz.
 const O = `${V}/ocr`; mkdirSync(O);
 for (const [a, b] of [['tesseract.js/dist/tesseract.min.js', 'tesseract.min.js'], ['tesseract.js/dist/worker.min.js', 'worker.min.js'], ['tesseract.js-core/tesseract-core-simd-lstm.wasm.js', 'core.wasm.js']]) cpSync(`${M}/${a}`, `${O}/${b}`);

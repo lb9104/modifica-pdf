@@ -6,6 +6,7 @@ Il programma è una pagina web senza framework, uguale per tutte le versioni. El
 | --- | --- |
 | `app/index.html` | interfaccia dell'editor |
 | `app/engine.js` | lettura e riscrittura dei PDF |
+| `app/pdfjs.mjs` | caricamento di PDF.js, che mostra le pagine |
 | `app/ocr.js` | riconoscimento e modifica delle scansioni |
 | `app/glyphs.js` | nomi dei glifi |
 | `electron/` | finestra per Windows, Mac e Linux |

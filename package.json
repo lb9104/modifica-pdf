@@ -1,7 +1,7 @@
 {
   "name": "modifica-pdf",
   "productName": "Modifica PDF",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Editor PDF: testo, evidenziazioni, pagine, compressione e divisione",
   "author": "lb9104",
   "private": true,
@@ -125,7 +125,7 @@
     "@fontsource/space-grotesk": "5.3.1",
     "jszip": "3.10.1",
     "pdf-lib": "1.17.1",
-    "pdfjs-dist": "3.11.174"
+    "pdfjs-dist": "6.5.438"
   },
   "devDependencies": {
     "@tesseract.js-data/eng": "1.0.0",

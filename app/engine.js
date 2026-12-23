@@ -141,6 +141,7 @@ const Engine = (() => {
       const subset = embedded && /^[A-Z]{6}\+/.test(base), zeros = ws && ws.some(v => v === 0);
       f.can = c => !embedded ? (sub !== 'Type3' && !/symbol|dingbat/i.test(f.name)) : (!ws || ws[c - fc] > 0) && (!subset || (tu && tu.has(c)) || zeros);
       if (!embedded && sub !== 'Type3' && /symbol|dingbat/i.test(f.name)) f.editable = false;
+      if (!embedded && /#[89A-F][0-9A-F]/i.test(base)) f.editable = false; // caratteri asiatici non inclusi: i codici sono a due byte
     }
     f.fallback = stdFor(f.name, f.flags);
     return f;

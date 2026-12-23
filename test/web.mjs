@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import assert from 'node:assert/strict';
 import { samplePdf, texts, editDates, editScan, assertGone, trickyPdf, checkTricky } from './common.mjs';
-const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
+const T = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 const srv = createServer(async (q, r) => { let f = new URL(q.url, 'http://x').pathname.replace(/^\/modifica-pdf\//, ''); if (!f || f.endsWith('/')) f += 'index.html'; try { const b = await readFile(join('dist-web', f)); r.writeHead(200, { 'content-type': T[extname(f)] || 'application/octet-stream' }); r.end(b); } catch { r.writeHead(404); r.end(); } }).listen(8123);
 const b = await chromium.launch({ channel: 'chrome', args: ['--no-sandbox'] }), c = await b.newContext({ acceptDownloads: true, viewport: { width: 1200, height: 800 } }), p = await c.newPage(), errors = [];
 p.on('pageerror', e => errors.push(e.message)); p.on('console', m => m.type() === 'error' && !/special-words/.test(m.text()) && errors.push(m.text()));

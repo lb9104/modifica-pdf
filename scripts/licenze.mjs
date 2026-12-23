@@ -10,6 +10,7 @@ const LOCAL = [['adobe-glyph-list', 'Adobe Glyph List, nomi dei glifi'], ['metri
 export function licenze() {
   const parts = NPM.map(([p, uso]) => { const d = `node_modules/${p}`, j = JSON.parse(readFileSync(`${d}/package.json`, 'utf8')), f = readdirSync(d).find(n => /^licen[cs]e/i.test(n)); if (!f) throw Error('Licenza mancante: ' + p); return [`${p} ${j.version} (${uso}). Licenza ${j.license}`, readFileSync(`${d}/${f}`, 'utf8')]; });
   for (const [f, t] of LOCAL) parts.push([t, readFileSync(`licenze/${f}.txt`, 'utf8')]);
+  for (const [f, t] of [['wasm/LICENSE_JBIG2', 'PDFium JBIG2'], ['wasm/LICENSE_PDFJS_JBIG2', 'modulo JBIG2 di PDF.js'], ['wasm/LICENSE_OPENJPEG', 'OpenJPEG'], ['wasm/LICENSE_PDFJS_OPENJPEG', 'modulo OpenJPEG di PDF.js'], ['wasm/LICENSE_QCMS', 'qcms'], ['wasm/LICENSE_PDFJS_QCMS', 'modulo qcms di PDF.js'], ['cmaps/LICENSE', 'tabelle di codifica Adobe CMap'], ['iccs/LICENSE', 'profilo colore CGATS001Compat-v2-micro']]) parts.push([`${t}, dentro PDF.js`, readFileSync(`node_modules/pdfjs-dist/${f}`, 'utf8')]);
   const line = '='.repeat(78);
   return `Modifica PDF include i componenti elencati qui sotto, ognuno con la propria licenza.\nLe versioni per computer includono anche Electron e Chromium: i loro avvisi sono nei file\nLICENSE.electron.txt e LICENSES.chromium.html della cartella del programma.\nlibjpeg: this software is based in part on the work of the Independent JPEG Group.\n\n` + parts.map(([t, x]) => `${line}\n${t}\n${line}\n\n${x.replace(/\r/g, '').trim()}\n`).join('\n');
 }
