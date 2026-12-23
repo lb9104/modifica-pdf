@@ -10,7 +10,7 @@ async function tapText(re) {
   let x = '';
   for (let i = 0; i < 40; i++) {
     x = ''; try { x = adb('exec-out', 'uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; cat /sdcard/ui.xml'); } catch { /* schermata in movimento */ }
-    for (const n of x.match(/<node [^>]*>/g) || []) { const t = /\btext="([^"]*)"/.exec(n)?.[1], b = /bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(n); if (t && re.test(t) && /enabled="true"/.test(n) && b) { adb('shell', 'input', 'tap', String((+b[1] + +b[3]) / 2 | 0), String((+b[2] + +b[4]) / 2 | 0)); return; } }
+    for (const n of x.match(/<node [^>]*>/g) || []) { const t = /\btext="([^"]*)"/.exec(n)?.[1], b = /bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(n); if (t && (re.test(t) || t === 'Wait') && /enabled="true"/.test(n) && b) { adb('shell', 'input', 'tap', String((+b[1] + +b[3]) / 2 | 0), String((+b[2] + +b[4]) / 2 | 0)); if (t !== 'Wait') return; break; } }
     await new Promise(r => setTimeout(r, 1000));
   }
   throw Error(`Pulsante non trovato: ${re}. Testi a schermo: ${[...x.matchAll(/ text="([^"]+)"/g)].map(m => m[1]).join(' | ')} ${adb('shell', 'dumpsys window | grep mCurrentFocus')}`);
