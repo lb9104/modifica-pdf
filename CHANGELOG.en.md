@@ -4,6 +4,10 @@
 
 Versions follow the `major.minor.patch` scheme.
 
+## 1.4.1 - 23 December 2026
+
+- **Fixed:** clicking a highlight did not show which one was selected. It now has a blue outline, which is not saved in the PDF.
+
 ## 1.4.0 - 23 December 2026
 
 - **Italian and English:** the online editor, website, desktop apps and Android app are now in both languages. Switch with the flag button at the top right, even with a document open.

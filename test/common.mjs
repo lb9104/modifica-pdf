@@ -79,3 +79,18 @@ export async function checkEarly(browser, url, late, drop, width) {
   const wait = await p.textContent('#msg'); if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT.replace(/(\.\w+)?$/, `-attesa-${width}$1`) }); go();
   await p.waitForSelector('.pg .s', { timeout: 15000 }); assert.equal(await p.textContent('#fname'), 'presto.pdf'); assert.match(wait, /si apre appena/); assert.equal(await p.textContent('#msg'), ''); assert.deepEqual(errors, []); await c.close();
 }
+// Un'evidenziazione selezionata deve avere il contorno blu, anche su una pagina ruotata; il contorno sparisce quando si rimuove o si cambia strumento.
+export async function checkOutline(browser, url, width) {
+  const c = await browser.newContext({ timezoneId: 'Europe/Rome', serviceWorkers: 'block', viewport: { width, height: 800 } }), p = await c.newPage(), errors = []; p.on('pageerror', e => errors.push(e.message)); await p.goto(url);
+  await p.setInputFiles('#file', { name: 'prova.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await samplePdf()) }); await p.waitForSelector('.pg .s'); const press = i => p.evaluate(i => document.querySelector(i).click(), i), idle = () => p.waitForTimeout(900);
+  for (const turned of [false, true]) {
+    if (turned) { await press('#rr'); await idle(); }
+    await press('#thl'); const r = await p.locator('.pg .s').first().boundingBox(), long = r.width > r.height, at = k => long ? [r.x + r.width * k, r.y + r.height / 2] : [r.x + r.width / 2, r.y + r.height * k];
+    await p.mouse.move(...at(.05)); await p.mouse.down(); await p.mouse.move(...at(.95), { steps: 5 }); await p.mouse.up(); await idle(); assert.equal(await p.locator('.q.on').count(), 0);
+    await p.mouse.click(...at(.5)); await p.waitForTimeout(200); assert.ok(await p.isVisible('#hdel')); assert.equal(await p.locator('.q.on').count(), 1, 'manca il contorno dell\'evidenziazione selezionata');
+    const o = await p.locator('.q.on path').boundingBox(), [x, y] = at(.5); assert.ok(o.x < x && o.x + o.width > x && o.y < y && o.y + o.height > y && Math.max(o.width, o.height) < Math.max(r.width, r.height) * 1.3, 'contorno fuori posto');
+    await press('#hcol button:nth-child(3)'); await idle(); assert.equal(await p.locator('.q.on').count(), 1, 'il contorno si perde cambiando colore'); if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT.replace(/(\.\w+)?$/, `-contorno-${width}${turned ? '-ruotata' : ''}$1`) });
+    await press('#tedit'); assert.equal(await p.locator('.q.on').count(), 0); await press('#thl'); await p.mouse.click(...at(.5)); await p.waitForTimeout(200); await press('#hdel'); await idle(); assert.equal(await p.locator('.q.on').count(), 0);
+  }
+  assert.deepEqual(errors, []); await c.close();
+}
