@@ -33,7 +33,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 #drop :focus-within{outline:3px solid #2f6bff;outline-offset:2px}
 #start>.lingua{position:absolute;padding:0;display:block;top:12px;right:16px;color:#0c0c0c}
 .file{position:absolute;opacity:0;width:1px;height:1px}
-@media(max-width:640px){#start>.lingua{color:inherit}#start{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}}
+@media(max-width:640px){#start>.lingua{position:fixed;top:0;left:0;right:0;height:56px;z-index:20;padding:6px 16px;display:flex;justify-content:flex-end;background:var(--bg);color:inherit}#start>.lingua>div{right:16px}#start>div:first-child{padding-top:64px}#start{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}}
 </style>
 <main id="start">
   <div><h1>Modifica PDF</h1>
@@ -62,7 +62,9 @@ var early = { file: null, off: false };
 <style>
 #app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto auto auto auto minmax(0,1fr) auto;overflow:hidden}
 #app button.i{border:0;padding:0 11px;font-weight:500;font-size:14px;gap:7px}#app button.i:hover:enabled{background:var(--hover)}
-#top{display:flex;align-items:center;gap:4px;padding:6px 12px}
+/* Barra fissa e opaca: senza, iOS 26 la sfuma quando l'editor si apre dalla schermata Home. #app::before le tiene il posto nella griglia. */
+#top{position:fixed;top:0;left:0;right:0;height:56px;z-index:20;background:var(--bg);display:flex;align-items:center;gap:4px;padding:6px 12px}#app::before{content:"";height:56px}
+#top button:disabled{opacity:.55}#top .main:disabled{opacity:1;background:none;color:var(--soft);border-color:var(--line)}
 #fname{flex:1;font:600 17px/1.2 "Space Grotesk",Inter,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tb{display:flex;overflow-x:auto;border-block:1px solid var(--line);padding:4px 6px;scrollbar-width:thin}
 #tb>.g{flex:none;padding:0 6px;border-right:1px solid var(--line)}#tb>.g:last-child{border:0}

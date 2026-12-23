@@ -4,6 +4,11 @@
 
 Versions follow the `major.minor.patch` scheme.
 
+## 1.4.2 - 23 December 2026
+
+- **Fixed:** on iPhone, with the editor opened from the Home Screen, the top bar was dimmed and blurred.
+- Undo, Redo and Download are easier to read when they are disabled.
+
 ## 1.4.1 - 23 December 2026
 
 - **Fixed:** clicking a highlight did not show which one was selected. It now has a blue outline, which is not saved in the PDF.

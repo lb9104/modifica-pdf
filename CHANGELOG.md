@@ -4,6 +4,11 @@
 
 Le versioni seguono lo schema `maggiore.minore.correzione`.
 
+## 1.4.2 - 23 dicembre 2026
+
+- **Corretto:** su iPhone, con l'editor aperto dalla schermata Home, la barra in alto era scurita e sfocata.
+- Annulla, Ripeti e Scarica si leggono meglio anche quando sono disattivati.
+
 ## 1.4.1 - 23 dicembre 2026
 
 - **Corretto:** cliccando un'evidenziazione non si vedeva quale fosse selezionata. Ora ha un contorno blu, che non finisce nel PDF.

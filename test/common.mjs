@@ -94,3 +94,14 @@ export async function checkOutline(browser, url, width) {
   }
   assert.deepEqual(errors, []); await c.close();
 }
+// iOS 26 sfuma i primi punti delle app aperte dalla schermata Home, a meno che in cima ci sia una barra fissa, opaca e larga quanto lo schermo. Qui si controlla la barra (la sfumatura esiste solo su iPhone e iPad) e che i comandi disattivati si leggano.
+export async function checkTopBar(browser, url, width, colorScheme) {
+  const c = await browser.newContext({ timezoneId: 'Europe/Rome', serviceWorkers: 'block', viewport: { width, height: 700 }, colorScheme }), p = await c.newPage(); await p.goto(url); await p.waitForSelector('.lingua button');
+  const bar = where => p.evaluate(() => { let e = document.elementFromPoint(innerWidth / 2, 3); while (e && getComputedStyle(e).position !== 'fixed') e = e.parentElement; if (!e) return null; const r = e.getBoundingClientRect(); return { top: r.top, wide: r.width / innerWidth, high: r.height, bg: getComputedStyle(e).backgroundColor, below: r.bottom }; }).then(r => { assert.ok(r, `${where}: in cima manca una barra fissa`); assert.ok(r.top === 0 && r.wide === 1 && r.high >= 44 && /^rgb\(/.test(r.bg), `${where}: ${JSON.stringify(r)}`); return r; });
+  if (width <= 640) { const r = await bar('schermata iniziale'); assert.ok((await p.locator('#start h1').boundingBox()).y >= r.below, 'titolo coperto'); }
+  await p.setInputFiles('#file', { name: 'prova.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await samplePdf()) }); await p.waitForSelector('.pg .s'); const r = await bar('editor'); assert.equal((await p.locator('#tb').boundingBox()).y, r.below, 'strumenti coperti o staccati');
+  const contrast = await p.evaluate(() => { const s = document.querySelector('#save'), cs = getComputedStyle(s), n = v => v.match(/[\d.]+/g).map(Number), page = n(getComputedStyle(document.body).backgroundColor), over = (f, b) => { const a = f[3] ?? 1; return [0, 1, 2].map(i => f[i] * a + b[i] * (1 - a)); };
+    const o = +cs.opacity, bg = over(n(cs.backgroundColor), page), fg = over(n(cs.color), bg), l = v => v.map(x => (x /= 255) <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4).reduce((t, x, i) => t + x * [.2126, .7152, .0722][i], 0), [a, b] = [fg, bg].map(v => l(over([...v, o], page))).sort((x, y) => y - x); return { off: s.disabled, value: (a + .05) / (b + .05) }; });
+  assert.ok(contrast.off); assert.ok(contrast.value >= 4.5, `Scarica disattivato si legge male: contrasto ${contrast.value.toFixed(1)}`);
+  await p.click('#top .lingua>button'); await p.click('#top .lingua [data-l=en]'); assert.match(await p.textContent('#pno'), /^Page 1/); await c.close();
+}

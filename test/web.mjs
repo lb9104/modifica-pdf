@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import assert from 'node:assert/strict';
-import { samplePdf, texts, editDates, editScan, assertGone, trickyPdf, checkTricky, formPdf, fillForms, checkForms, coveredPdf, checkCovered, checkEarly, checkOutline } from './common.mjs';
+import { samplePdf, texts, editDates, editScan, assertGone, trickyPdf, checkTricky, formPdf, fillForms, checkForms, coveredPdf, checkCovered, checkEarly, checkOutline, checkTopBar } from './common.mjs';
 import { checkLanguages } from './lingua.mjs';
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 const srv = createServer(async (q, r) => { let f = new URL(q.url, 'http://x').pathname.replace(/^\/modifica-pdf\//, ''); if (!f || f.endsWith('/')) f += 'index.html'; try { const b = await readFile(join('dist-web', f)); r.writeHead(200, { 'content-type': T[extname(f)] || 'application/octet-stream' }); r.end(b); } catch { r.writeHead(404); r.end(); } }).listen(8123);
@@ -26,6 +26,7 @@ await editScan(p); const [s] = await Promise.all([p.waitForEvent('download'), p.
 for (const t of ['Glicine', 'Gentile', '31/01/2027', 'segreteria']) assert.ok(st.includes(t), `manca "${t}" in ${st}`); assert.ok(!st.includes('21/12/2026'));
 await Promise.all(['pdf-lib.min.js', 'pdfjs.mjs'].flatMap(late => [[false, 390], [true, 1200]].map(([drop, w]) => checkEarly(b, home + 'editor/', late, drop, w))));
 await Promise.all([390, 1200].map(w => checkOutline(b, home + 'editor/', w)));
+await Promise.all([[390, 'dark'], [390, 'light'], [1200, 'dark'], [1200, 'light']].map(a => checkTopBar(b, home + 'editor/', ...a)));
 await checkLanguages(b, home);
 srv.close(); srv.closeAllConnections(); await c.setOffline(true); p.on('dialog', d => d.accept()); await p.reload(); await p.click('#info'); await p.click('[data-lic="licenze.txt"]'); await p.waitForFunction(() => /Leptonica/.test(document.querySelector('#lic').textContent)); await p.click('#dinfo .main'); await p.click('#demo'); await p.waitForSelector('.pg .s'); await editScan(p); assert.deepEqual(errors, []);
 await b.close(); console.log('Prova web superata, anche senza rete.');
