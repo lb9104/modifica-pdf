@@ -13,6 +13,28 @@ Editor di PDF in italiano, uguale su web, Windows, Mac, Linux e Android. Prima d
 - Aspetto da programma professionale. Su schermo stretto i comandi si raccolgono in menu per funzione: ogni novità va controllata anche a 390 px di larghezza.
 - La pagina GitHub del repo fa da home page: README con link per scaricare, link all'editor online e struttura delle cartelle.
 
+## Come si lavora
+
+Il progetto si porta avanti da Claude Code. Quello che serve sapere sta nel repo: una decisione nuova che vale anche in futuro va scritta qui, non solo nella conversazione.
+
+- Se una richiesta si può intendere in modi molto diversi, fai una domanda. Altrimenti scegli e di' cosa hai scelto.
+- **Difetto:** riproducilo prima di correggerlo, con un PDF inventato, e aggiungi una prova automatica che senza la correzione fallisce. Se non riesci a riprodurlo, dillo.
+- **Funzione nuova:** deve andare anche a 390 px di larghezza, sulle pagine ruotate e, se ha senso, sulle scansioni.
+- Guarda le schermate e il PDF scaricato, non solo l'esito delle prove.
+- Non cambiare parti che non c'entrano con la richiesta.
+- Lavora su un ramo e apri una pull request. **Non unirla senza l'ok di `lb9104`**: unirla a `main` pubblica subito la versione nuova.
+- Alla fine scrivi in italiano, in poche righe e senza gergo: cosa è cambiato, cosa hai provato, quali limiti restano.
+
+Nelle sessioni cloud non c'è uno schermo:
+
+```
+npm ci && npx install-electron   # solo se manca node_modules
+npm run test:web
+xvfb-run -a npm test
+```
+
+Con `SHOT=percorso.png` davanti, le due prove salvano anche una schermata. Windows, Mac e l'app Android sul telefono virtuale si provano su GitHub, a ogni pull request.
+
 ## Punti delicati
 
 - **Il testo sostituito deve sparire dal file**, non solo dalla vista: `sweep()` in `engine.js` toglie gli oggetti rimasti orfani, `assertGone` lo verifica.
@@ -27,8 +49,8 @@ Editor di PDF in italiano, uguale su web, Windows, Mac, Linux e Android. Prima d
 
 1. `npm run test:web` e `npm test` devono passare. Per un difetto corretto aggiungi una prova che prima falliva.
 2. Aggiorna `CHANGELOG.md`, `docs/guida.md` se cambia l'uso, e il numero di esempio in `.github/ISSUE_TEMPLATE/problema.yml`.
-3. `npm version X.Y.Z --no-git-tag-version`, poi invia su `main`: GitHub compila, prova, crea la release e aggiorna il sito.
-4. Le modifiche ai soli file `.md` non avviano la compilazione.
+3. `npm version X.Y.Z --no-git-tag-version`, poi apri la pull request: GitHub compila e prova tutto.
+4. Dopo l'ok, unendola a `main` GitHub ricompila, crea la release e aggiorna il sito. Le modifiche ai soli file `.md` su `main` non avviano la compilazione e non richiedono una versione nuova.
 5. Se la compilazione per Mac resta in coda e viene annullata, di solito mancano macchine libere su GitHub: rilanciala.
 
 ## Limiti noti

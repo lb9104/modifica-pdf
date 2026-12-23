@@ -53,7 +53,7 @@ Se aggiungi una libreria, inseriscila anche in `scripts/licenze.mjs`: senza la s
 
 1. Descrivi le novità in `CHANGELOG.md`, in una sezione con il nuovo numero.
 2. Aumenta la versione: `npm version minor --no-git-tag-version`. Aggiorna da solo anche i link di download nel README.
-3. Invia su `main`. GitHub compila e prova tutto, crea la release e poi aggiorna il sito.
+3. Apri una pull request: GitHub compila e prova tutto. Quando la unisci a `main`, GitHub ricompila, crea la release e poi aggiorna il sito.
 
 L'app Android è firmata con la chiave nei secret `ANDROID_KEYSTORE` e `ANDROID_KEYSTORE_PASSWORD`. Senza la stessa chiave gli aggiornamenti non si installano sopra la versione precedente.
 
