@@ -23,7 +23,7 @@ try {
   assert.equal(await p.evaluate(() => window.hasChanges()), true); await p.evaluate(() => document.querySelector('#save').click());
   await tapText(/^(save|salva)$/i); await p.waitForFunction(() => /Salvato/.test(document.querySelector('#note').textContent));
   assert.equal(await p.evaluate(() => window.hasChanges()), false);
-  const f = adb('shell', 'find /sdcard -name "prova-modificato*.pdf" 2>/dev/null').trim().split('\n')[0]; adb('pull', f, '/tmp/uscita.pdf');
+  const f = adb('shell', 'find /sdcard/ /storage/emulated/0/ -name "prova-modificato*.pdf" 2>/dev/null').trim().split('\n')[0]; adb('pull', f, '/tmp/uscita.pdf');
   assert.deepEqual(await texts(p, readFileSync('/tmp/uscita.pdf')), ['Scadenza 21/01/2027 pagina 1', 'Scadenza 21/01/2027 pagina 2']); assert.deepEqual(errors, []);
   console.log('Prova Android superata.');
 } finally { writeFileSync('android-schermo.png', await dev.screenshot()); }
