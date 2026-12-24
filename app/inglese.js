@@ -30,7 +30,7 @@ Lingua.add('en', {
   // barra in alto e strumenti
   'Annulla (Ctrl+Z)': 'Undo (Ctrl+Z)', 'Annulla': 'Undo', 'Ripeti (Ctrl+Y)': 'Redo (Ctrl+Y)', 'Ripeti': 'Redo',
   'Apri un altro PDF': 'Open another PDF', 'Apri': 'Open', 'Ctrl+S': 'Ctrl+S', 'Ctrl+F': 'Ctrl+F',
-  'Strumenti': 'Tools', 'Testo': 'Text', 'Testo: {t}': 'Text: {t}', 'Modifica testo': 'Edit text', 'Aggiungi testo': 'Add text', 'Evidenzia': 'Highlight', 'Trova': 'Find', 'Riconosci testo': 'Recognise text',
+  'Strumenti': 'Tools', 'Testo': 'Text', 'Modifica': 'Edit', 'Aggiungi': 'Add', 'Altro': 'More', 'Trova e sostituisci (Ctrl+F)': 'Find and replace (Ctrl+F)', 'Modifica testo': 'Edit text', 'Aggiungi testo': 'Add text', 'Evidenzia': 'Highlight', 'Trova': 'Find', 'Riconosci testo': 'Recognise text',
   'Moduli': 'Forms', 'Rileva campi': 'Detect fields', 'Compila campi': 'Fill in fields',
   'Pagine': 'Pages', 'Ruota a sinistra': 'Rotate left', 'Ruota a destra': 'Rotate right', 'Ruota le pagine selezionate a sinistra': 'Rotate the selected pages left', 'Ruota le pagine selezionate a destra': 'Rotate the selected pages right',
   'Aggiungi pagine': 'Add pages', 'Elimina pagina': 'Delete page', 'Elimina pagine': 'Delete pages', 'Elimina le pagine selezionate': 'Delete the selected pages',
@@ -57,7 +57,7 @@ Lingua.add('en', {
   'Campo': 'Field', 'Compilati {i} di {n}': '{i} of {n} filled in', 'Nessun campo: premi “Rileva campi” per cercarli.': 'No fields: press “Detect fields” to look for them.',
   '(nessuna scelta)': '(no choice)', 'Caselle: {n} caratteri': 'Boxes: {n} characters', 'Campo senza nome': 'Unnamed field', 'Il testo è troppo lungo per questo spazio.': 'The text is too long for this space.',
   'Campo precedente': 'Previous field', 'Precedente': 'Previous', 'Campo successivo': 'Next field', 'Successivo': 'Next', 'Fatto': 'Done',
-  'Cerco i campi: pagina {i} di {n}': 'Looking for fields: page {i} of {n}', 'Non ho trovato campi da compilare. Puoi scrivere in qualsiasi punto con “Aggiungi testo”.': 'No fields to fill in were found. You can write anywhere with “Add text”.',
+  'Cerco i campi: pagina {i} di {n}': 'Looking for fields: page {i} of {n}', 'Non ho trovato campi da compilare. Puoi scrivere in qualsiasi punto con “Aggiungi”.': 'No fields to fill in were found. You can write anywhere with “Add”.',
   '{n} nel PDF': '{n} in the PDF', 'campo modulo presente': 'form field', 'campi modulo presenti': 'form fields', '{n} in {p}': '{n} on {p}', 'spazio da compilare riconosciuto': 'blank space recognised', 'spazi da compilare riconosciuti': 'blank spaces recognised', 'pagina': 'page', 'pagine': 'pages', 'Tocca un campo per scriverci.': 'Tap a field to write in it.',
   // trova
   'risultato': 'result', 'risultati': 'results', 'Nessun risultato': 'No results', 'riga aggiornata': 'line updated', 'righe aggiornate': 'lines updated',

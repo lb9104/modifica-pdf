@@ -13,7 +13,7 @@ Editor di PDF in italiano e inglese, uguale su web, Windows, Mac, Linux e Androi
 - Licenza GPL 3. Ogni libreria nuova deve essere compatibile e va aggiunta a `scripts/licenze.mjs` e `NOTICE.md`.
 - **Prima il web, poi i programmi:** ogni novità esce subito su sito ed editor online. Programmi per computer e app Android escono insieme, dopo qualche versione. Proponi tu la loro uscita dopo circa cinque versioni, o subito per un difetto serio o di sicurezza che li riguarda. Decide `lb9104`.
 - Nessun framework: pagina HTML, JavaScript e librerie copiate da `scripts/vendor.mjs`.
-- Aspetto da programma professionale. Su schermo stretto i comandi si raccolgono in menu per funzione: ogni novità va controllata anche a 390 px di larghezza.
+- Aspetto da programma professionale. Strumenti in colonna a sinistra, ognuno con il suo colore (`--a` e `--b` in `#tb`); fino a 640 px in basso, i quattro principali più **Altro**. Le opzioni dello strumento stanno in `#ctx`, sopra il documento, solo quando servono. Sfumature e colori non tolgono leggibilità: contrasto almeno 4,5. L'effetto vetro (`--glass`) solo sui riquadri sopra il documento, mai sulla barra in alto; un `backdrop-filter` taglia i menu fissi che contiene. Ogni novità va controllata anche a 390 px di larghezza.
 - La pagina GitHub del repo fa da home page: README con link per scaricare, link all'editor online e struttura delle cartelle.
 
 ## Come si lavora

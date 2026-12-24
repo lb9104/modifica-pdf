@@ -9,7 +9,7 @@ cpSync('app/lingua.js', `${S}/lingua.js`);
 // I programmi escono meno spesso del sito: GitHub indica l'ultima release uscita.
 writeFileSync(`${S}/index.html`, readFileSync(`${S}/index.html`, 'utf8').replaceAll('{{versione}}', process.env.PROGRAMMI || programmi));
 cpSync('app', D, { recursive: true }); cpSync('web', D, { recursive: true });
-const head = '<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#161616" media="(prefers-color-scheme:dark)">\n</head>';
+const head = '<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#1b1d24" media="(prefers-color-scheme:dark)">\n</head>';
 let h = readFileSync(`${D}/index.html`, 'utf8'); if (h.split('</head>').length !== 2) throw Error('</head> non trovato');
 h = h.replace('</head>', () => head).replace('</body>', () => `<script>if ('serviceWorker' in navigator) { // quando arriva una versione nuova la pagina si ricarica da sola, se non c'e' un documento aperto
   const old = navigator.serviceWorker.controller, el = i => document.getElementById(i); navigator.serviceWorker.register('sw.js').catch(() => {});
