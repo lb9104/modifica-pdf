@@ -4,6 +4,10 @@
 
 Versions follow the `major.minor.patch` scheme.
 
+## 1.5.3 - 24 December 2026
+
+- **Mac:** two separate files, one for Apple Silicon and one for Intel. Each is about half the size of the previous single file.
+
 ## 1.5.2 - 24 December 2026
 
 - Lighter apps: on Windows they take about 25 MB less disk space and downloads are smaller, on Linux the AppImage is smaller and opens faster.

@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { samplePdf } from './common.mjs';
-const SAME = /^(PDF|Modifica PDF|Helvetica|Times|Courier|GitHub|Windows|Mac|Linux|Android|AppImage|\.deb)$/; // nomi uguali nelle due lingue
+const SAME = /^(PDF|Modifica PDF|Helvetica|Times|Courier|GitHub|Windows|Mac|Linux|Android|AppImage|Apple Silicon|Intel|\.deb)$/; // nomi uguali nelle due lingue
 const missing = p => p.evaluate(() => [...Lingua.missing]).then(l => l.filter(t => !SAME.test(t)));
 // Ogni testo passato a T() o plural() nel codice deve avere la traduzione, con le stesse parti variabili.
 export function checkDictionary() {

@@ -5,7 +5,8 @@
 | --- | --- |
 | Windows, senza installare | `windows-portatile.exe` |
 | Windows, con installazione | `windows-installa.exe` |
-| Mac (Apple Silicon e Intel) | `mac.dmg` |
+| Mac con Apple Silicon (chip M1 o successivo) | `mac-apple-silicon.dmg` |
+| Mac con Intel | `mac-intel.dmg` |
 | Ubuntu, Debian, Mint | `linux.deb` |
 | Altre distribuzioni Linux | `linux.AppImage` |
 | Android 8 o successivo | `android.apk` |
@@ -19,7 +20,8 @@ Al primo avvio il sistema può chiedere conferma: [come fare](https://github.com
 | --- | --- |
 | Windows, no installation | `windows-portatile.exe` |
 | Windows, installer | `windows-installa.exe` |
-| Mac (Apple Silicon and Intel) | `mac.dmg` |
+| Mac with Apple Silicon (M1 chip or later) | `mac-apple-silicon.dmg` |
+| Mac with Intel | `mac-intel.dmg` |
 | Ubuntu, Debian, Mint | `linux.deb` |
 | Other Linux distributions | `linux.AppImage` |
 | Android 8 or later | `android.apk` |

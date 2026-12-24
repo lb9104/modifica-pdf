@@ -1,7 +1,7 @@
 {
   "name": "modifica-pdf",
   "productName": "Modifica PDF",
-  "version": "1.5.2",
+  "version": "1.5.3",
   "description": "PDF editor in English and Italian / Editor PDF in italiano e inglese",
   "author": "lb9104",
   "private": true,
@@ -77,18 +77,13 @@
     ],
     "mac": {
       "target": [
-        {
-          "target": "dmg",
-          "arch": [
-            "universal"
-          ]
-        }
+        "dmg"
       ],
       "icon": "build/icon.png",
       "identity": "-",
       "hardenedRuntime": false,
       "category": "public.app-category.productivity",
-      "artifactName": "Modifica-PDF-${version}-mac.dmg",
+      "artifactName": "Modifica-PDF-${version}-mac-${arch}.dmg",
       "extraResources": [
         {
           "from": "node_modules/electron/dist/LICENSES.chromium.html",

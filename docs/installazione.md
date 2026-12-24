@@ -19,7 +19,9 @@ Se compare "PC protetto da Windows", scegli **Ulteriori informazioni**, poi **Es
 
 ## Mac
 
-Apri `mac.dmg` e trascina il programma in Applicazioni. Prova ad aprirlo una volta, poi vai in **Impostazioni di Sistema > Privacy e sicurezza** e scegli **Apri comunque**.
+Ci sono due file: `mac-apple-silicon.dmg` per i Mac con chip M1 o successivo, `mac-intel.dmg` per gli altri. Per sapere quale hai, apri il menu Apple e scegli **Informazioni su questo Mac**: se leggi "Chip" è Apple Silicon, se leggi "Processore" è Intel.
+
+Apri il file e trascina il programma in Applicazioni. Prova ad aprirlo una volta, poi vai in **Impostazioni di Sistema > Privacy e sicurezza** e scegli **Apri comunque**.
 
 ## Linux
 

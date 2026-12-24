@@ -19,7 +19,9 @@ jobs:
         include:
           - { os: windows-latest, sigla: windows, opzione: --win, programma: "dist/win-unpacked/Modifica PDF.exe" }
           - { os: ubuntu-24.04, sigla: linux, opzione: --linux, programma: dist/linux-unpacked/modifica-pdf }
-          - { os: macos-15-intel, sigla: mac, opzione: --mac, programma: "dist/mac-universal/Modifica PDF.app/Contents/MacOS/Modifica PDF" }
+          # Un file per ogni tipo di Mac, provato su quel tipo: insieme peserebbero il doppio.
+          - { os: macos-15, sigla: mac-apple-silicon, opzione: "--mac --arm64 '-c.mac.artifactName=Modifica-PDF-${version}-mac-apple-silicon.dmg'", programma: "dist/mac-arm64/Modifica PDF.app/Contents/MacOS/Modifica PDF" }
+          - { os: macos-15-intel, sigla: mac-intel, opzione: "--mac --x64 '-c.mac.artifactName=Modifica-PDF-${version}-mac-intel.dmg'", programma: "dist/mac/Modifica PDF.app/Contents/MacOS/Modifica PDF" }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     steps:
@@ -28,6 +30,7 @@ jobs:
         with: { node-version: 24, cache: npm }
       - run: npm ci
       - run: npm run build -- ${{ matrix.opzione }}
+        env: { CSC_FOR_PULL_REQUEST: "true" } # firma locale senza certificati: senza, su Apple Silicon il programma non parte
       - name: Prova il programma compilato
         run: ${{ matrix.sigla == 'linux' && 'xvfb-run -a' || '' }} node test/smoke.mjs "${{ matrix.programma }}"
       - uses: actions/upload-artifact@v7
