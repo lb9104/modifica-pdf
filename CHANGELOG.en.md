@@ -2,7 +2,7 @@
 
 # What's new
 
-Versions follow the `major.minor.patch` scheme.
+Versions follow the `major.minor.patch` scheme. The online editor gets all of them right away. The apps come out less often: each one also includes the changes of the versions before it.
 
 ## 1.5.3 - 24 December 2026
 

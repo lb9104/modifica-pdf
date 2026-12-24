@@ -2,6 +2,7 @@
   "name": "modifica-pdf",
   "productName": "Modifica PDF",
   "version": "1.5.3",
+  "programmi": "1.5.3",
   "description": "PDF editor in English and Italian / Editor PDF in italiano e inglese",
   "author": "lb9104",
   "private": true,
@@ -15,7 +16,8 @@
     "web": "npm run vendor && node scripts/web.mjs",
     "test:web": "npm run web && node test/web.mjs",
     "schermate": "npm run web && node scripts/schermate.mjs",
-    "version": "node scripts/readme.mjs"
+    "version": "node scripts/readme.mjs",
+    "programmi": "node scripts/readme.mjs --programmi"
   },
   "build": {
     "appId": "it.lb9104.modificapdf",

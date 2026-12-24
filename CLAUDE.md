@@ -11,6 +11,7 @@ Editor di PDF in italiano e inglese, uguale su web, Windows, Mac, Linux e Androi
 - I PDF non lasciano il dispositivo: niente richieste di rete, statistiche o servizi esterni.
 - Niente aggiornamento automatico nei programmi: dovrebbero collegarsi alla rete. "Cerca aggiornamenti", in Informazioni e licenze, apre la pagina di download nel browser, con l'indirizzo fisso in `electron/main.js` e `MainActivity.java`.
 - Licenza GPL 3. Ogni libreria nuova deve essere compatibile e va aggiunta a `scripts/licenze.mjs` e `NOTICE.md`.
+- **Prima il web, poi i programmi:** ogni novità esce subito su sito ed editor online. Programmi per computer e app Android escono insieme, dopo qualche versione. Proponi tu la loro uscita dopo circa cinque versioni, o subito per un difetto serio o di sicurezza che li riguarda. Decide `lb9104`.
 - Nessun framework: pagina HTML, JavaScript e librerie copiate da `scripts/vendor.mjs`.
 - Aspetto da programma professionale. Su schermo stretto i comandi si raccolgono in menu per funzione: ogni novità va controllata anche a 390 px di larghezza.
 - La pagina GitHub del repo fa da home page: README con link per scaricare, link all'editor online e struttura delle cartelle.
@@ -24,7 +25,7 @@ Il progetto si porta avanti da Claude Code. Quello che serve sapere sta nel repo
 - **Funzione nuova:** deve andare anche a 390 px di larghezza, sulle pagine ruotate e, se ha senso, sulle scansioni.
 - Guarda le schermate e il PDF scaricato, non solo l'esito delle prove.
 - Non cambiare parti che non c'entrano con la richiesta.
-- Lavora su un ramo e apri una pull request. **Non unirla senza l'ok di `lb9104`**: unirla a `main` pubblica subito la versione nuova.
+- Lavora su un ramo e apri una pull request. **Non unirla senza l'ok di `lb9104`**: unirla a `main` pubblica subito il sito.
 - Prima di unire, controlla quale autore finirà nel commit: il pulsante e l'API di GitHub usano l'email del profilo, che può essere quella personale. Se non è un indirizzo `noreply`, non unire e avvisa.
 - Alla fine scrivi in italiano, in poche righe e senza gergo: cosa è cambiato, cosa hai provato, quali limiti restano.
 
@@ -56,8 +57,8 @@ Con `SHOT=percorso.png` davanti, le due prove salvano anche una schermata. Windo
 
 1. `npm run test:web` e `npm test` devono passare. Per un difetto corretto aggiungi una prova che prima falliva.
 2. Aggiorna `CHANGELOG.md` e `CHANGELOG.en.md`, `docs/guida.md` e `docs/en/guide.md` se cambia l'uso, e il numero di esempio in `.github/ISSUE_TEMPLATE/problema.yml` e `problem.yml`.
-3. `npm version X.Y.Z --no-git-tag-version`, poi apri la pull request: GitHub compila e prova tutto.
-4. Dopo l'ok, unendola a `main` GitHub ricompila, crea la release e aggiorna il sito. Le modifiche ai soli file `.md` su `main` non avviano la compilazione e non richiedono una versione nuova.
+3. `npm version X.Y.Z --no-git-tag-version`, poi apri la pull request: GitHub compila e prova tutto. Se devono uscire anche i programmi, prima esegui `npm run programmi`. Nella pull request scrivi se escono o no.
+4. Dopo l'ok, unendola a `main` il sito esce subito (`sito.yml`). Se `programmi` è uguale a `version`, GitHub ricompila anche i programmi e crea la release (`versioni.yml`). Se cambia il nome di un file da scaricare devono uscire anche i programmi, altrimenti il sito si ferma perché il link non esiste. Le modifiche ai soli file `.md` su `main` non avviano la compilazione e non richiedono una versione nuova.
 5. Se la compilazione per Mac resta in coda e viene annullata, di solito mancano macchine libere su GitHub: rilanciala.
 
 ## Limiti noti

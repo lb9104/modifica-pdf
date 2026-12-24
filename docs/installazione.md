@@ -39,3 +39,5 @@ Apri <https://lb9104.github.io/modifica-pdf/editor/> in Safari, poi **Condividi 
 ## Aggiornare
 
 I programmi non si aggiornano da soli. Nella pagina iniziale apri **Informazioni e licenze** e scegli **Cerca aggiornamenti**: il browser apre la pagina di download, dove confronti il numero di versione. Se ce n'è una nuova, scaricala e installala sopra la precedente. Il programma non si collega a internet, lo fa solo il browser. Il sito si aggiorna da solo alla riapertura.
+
+L'editor online riceve subito ogni novità. I programmi e l'app Android escono meno spesso e ne raccolgono più d'una, quindi il loro numero di versione può essere più basso.
