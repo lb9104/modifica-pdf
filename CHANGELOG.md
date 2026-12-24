@@ -4,6 +4,10 @@
 
 Le versioni seguono lo schema `maggiore.minore.correzione`.
 
+## 1.5.2 - 24 dicembre 2026
+
+- Programmi più leggeri: su Windows si occupano circa 25 MB in meno sul disco e i download sono più piccoli, su Linux l'AppImage è più piccola e si apre più in fretta.
+
 ## 1.5.1 - 24 dicembre 2026
 
 - **Cerca aggiornamenti:** nei programmi, in Informazioni e licenze, un piccolo link apre la pagina di download nel browser. Il programma resta senza rete.

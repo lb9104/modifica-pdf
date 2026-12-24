@@ -48,6 +48,7 @@ Con `SHOT=percorso.png` davanti, le due prove salvano anche una schermata. Windo
 - **PDF.js:** non si includono il motore degli script dei PDF né i font Liberation. La versione è fissata; se la cambi, controlla i browser minimi in `docs/installazione.md`.
 - **Barra in alto** (`#top`, e quella con la bandiera nella schermata iniziale su telefono): deve restare fissa, opaca e larga quanto lo schermo. Altrimenti iOS 26 la sfuma quando l'editor si apre dalla schermata Home, e qui non si può riprodurre.
 - **Condividi** (`#share`): compare solo dove il sistema sa condividere un file, quindi non nei programmi per Windows e Linux. Non conta come scaricare, perché non si sa se l'altra app ha conservato il file. Su Android il file passa da `SharedFile`, leggibile solo dall'app scelta.
+- **Peso dei programmi:** quasi tutto è Electron. Per l'AppImage si usa `zstd`: con `xz` pesa meno, ma per aprirsi impiega oltre 40 secondi. `scripts/alleggerisci.cjs` toglie da Windows solo `dxcompiler.dll`, che serve a WebGPU.
 - **Campi disegnati** (`forms.js`): si riconoscono dalla pagina disegnata a 144 punti per pollice. Se cambi una soglia, prova anche un modulo scansionato e leggermente storto, un indice con i puntini e un foglio a quadretti.
 - Un aggiornamento del documento avviene mentre l'utente può già scrivere nel campo successivo: non chiudere i riquadri aperti (`ff`) quando la pagina si ridisegna.
 

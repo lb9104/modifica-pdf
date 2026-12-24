@@ -1,7 +1,7 @@
 {
   "name": "modifica-pdf",
   "productName": "Modifica PDF",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "description": "PDF editor in English and Italian / Editor PDF in italiano e inglese",
   "author": "lb9104",
   "private": true,
@@ -62,7 +62,8 @@
         "en_US",
         "it_IT"
       ],
-      "language": "1040"
+      "language": "1040",
+      "differentialPackage": false
     },
     "copyright": "lb9104",
     "fileAssociations": [
@@ -116,7 +117,8 @@
       }
     },
     "appImage": {
-      "artifactName": "Modifica-PDF-${version}-linux.AppImage"
+      "artifactName": "Modifica-PDF-${version}-linux.AppImage",
+      "compression": "zstd"
     },
     "deb": {
       "artifactName": "Modifica-PDF-${version}-linux.deb"
@@ -125,6 +127,10 @@
       "runAsNode": false,
       "enableNodeOptionsEnvironmentVariable": false,
       "onlyLoadAppFromAsar": true
+    },
+    "afterPack": "./scripts/alleggerisci.cjs",
+    "toolsets": {
+      "appimage": "1.0.3"
     }
   },
   "dependencies": {
