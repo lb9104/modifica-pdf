@@ -140,3 +140,35 @@ export async function checkLayout(browser, url, width, height, colorScheme) {
   await p.keyboard.press('Escape'); assert.ok(await p.isHidden('#ctx')); await p.keyboard.down('Control'); await p.waitForTimeout(600); assert.equal(await p.locator('#app.keys').count(), 1); await p.keyboard.up('Control'); assert.equal(await p.locator('#app.keys').count(), 0);
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0); if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT.replace(/(\.\w+)?$/, `-aspetto-${width}-${colorScheme}$1`) }); assert.deepEqual(errors, []); await c.close();
 }
+// Un modulo con dati personali, uno per meta' vero e per meta' disegnato su una pagina ruotata: i campi riconosciuti diventano un modulo web che il browser sa completare.
+export async function minePdf() {
+  const d = await PDFDocument.create(), f = await d.embedFont(StandardFonts.Helvetica), a = d.addPage([595, 842]), F = d.getForm(), { degrees } = await import('pdf-lib');
+  ['nome', 'cognome', 'email', 'cap', 'comune_di_nascita', 'codice_fiscale'].forEach((n, i) => { a.drawText(n, { x: 60, y: 765 - i * 45, size: 11, font: f }); const t = F.createTextField(n); if (n === 'cap') t.setMaxLength(5); t.addToPage(a, { x: 200, y: 760 - i * 45, width: 200, height: 22, font: f }); });
+  const b = d.addPage([842, 595]); b.setRotation(degrees(90)); ['Cognome', 'Indirizzo', 'Telefono', 'Nato a'].forEach((n, i) => b.drawText(n + ' ______________________________', { x: 142 + i * 50, y: 60, size: 11, font: f, rotate: degrees(90) }));
+  return d.save();
+}
+export async function checkMine(browser, url, width) {
+  const c = await browser.newContext({ timezoneId: 'Europe/Rome', serviceWorkers: 'block', viewport: { width, height: 800 }, acceptDownloads: true }), p = await c.newPage(), errors = []; p.on('pageerror', e => errors.push(e.message)); await p.goto(url);
+  await p.setInputFiles('#file', { name: 'dati.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await minePdf()) }); await p.waitForSelector('.pg canvas'); await p.waitForTimeout(400); assert.ok(!await p.isVisible('#fmine'));
+  await p.evaluate(() => document.querySelector('#fdet').click()); await p.waitForFunction(() => !document.querySelector('#fdet').disabled); await p.click('#fmine');
+  const l = await p.$$eval('#mrows input', l => l.map(i => [i.labels[0].querySelector('span').textContent, i.autocomplete, i.type]));
+  assert.deepEqual(l, [['nome', 'section-1 given-name', 'text'], ['cognome', 'section-1 family-name', 'text'], ['email', 'section-1 email', 'email'], ['cap', 'section-1 postal-code', 'text'], ['Cognome', 'section-2 family-name', 'text'], ['Indirizzo', 'section-2 address-line1', 'text'], ['Telefono', 'section-2 tel', 'tel']]); // nascita e codice fiscale restano fuori
+  assert.ok(await p.evaluate(() => { const r = document.querySelector('#dmine').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && document.querySelector('#dmine').scrollWidth <= document.querySelector('#dmine').clientWidth; }), 'la finestra esce dallo schermo');
+  if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT.replace(/(\.\w+)?$/, `-dati-${width}$1`) });
+  const put = v => p.evaluate(v => document.querySelectorAll('#mrows input').forEach((i, k) => { i.value = v[k]; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); }), v); // come il completamento del browser: senza tasti
+  const good = ['Lorena', 'Bianchi', 'lorena@example.com', '00100', 'Verdi', 'Via dei Glicini 4', '0600000000'];
+  await put(good.with(3, '00100-IT')); await p.click('#gomine'); assert.ok(await p.isVisible('#dmine')); assert.match(await p.textContent('#mrows'), /troppo lungo/); // un dato che non ci sta non viene tagliato
+  await put(good); await p.click('#gomine'); await p.waitForFunction(() => !document.querySelector('#dmine').open); assert.match(await p.textContent('#note'), /7 campi compilati/); assert.equal(await p.locator('#mrows input').count(), 0); await p.waitForTimeout(600);
+  if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT.replace(/(\.\w+)?$/, `-dopo-${width}$1`) });
+  const [d] = await Promise.all([p.waitForEvent('download'), p.click('#save')]), { readFile } = await import('node:fs/promises'), bytes = await readFile(await d.path()), F = (await PDFDocument.load(bytes)).getForm();
+  if (process.env.SHOT) await (await import('node:fs/promises')).writeFile(process.env.SHOT.replace(/(\.\w+)?$/, `-dati-${width}.pdf`), bytes);
+  assert.deepEqual(['nome', 'cognome', 'email', 'cap'].map(n => F.getTextField(n).getText()), good.slice(0, 4)); assert.ok(!F.getTextField('comune_di_nascita').getText()); const t = (await texts(p, bytes))[1]; for (const v of good.slice(4)) assert.ok(t.includes(v), v);
+  await p.click('#undo'); await p.waitForFunction(() => document.querySelector('#fhint').textContent === 'Compilati 0 di 10'); // un solo passo indietro toglie tutto
+  assert.deepEqual(errors, []); await c.close();
+}
+// Nome del campo -> tipo di dato. Nel dubbio nessuno.
+export async function checkKinds(p) {
+  const T = { Nome: 'given-name', Cognome: 'family-name', 'Cognome e nome': 'name', 'Il/La sottoscritto/a': 'name', Indirizzo: 'address-line1', 'residente in via': 'address-line1', Città: 'address-level2', 'Comune di residenza': 'address-level2', CAP: 'postal-code', '(Prov': 'address-level1', 'Indirizzo e-mail': 'email', 'Cell.': 'tel', 'Nome azienda': 'organization', 'First name': 'given-name', 'Last name': 'family-name', Name: 'name', Address: 'address-line1', City: 'address-level2', Postcode: 'postal-code',
+    'Comune di nascita': '', 'nato a': '', 'Nome del padre': '', 'Nome del corso': '', 'Name of course': '', 'Nome utente': '', 'Codice fiscale': '', IBAN: '', Data: '', Firma: '', 'Stato civile': '' };
+  assert.deepEqual(await p.evaluate(l => Object.fromEntries(l.map(k => [k, Forms.personal({ kind: 'text', label: k })])), Object.keys(T)), T); assert.equal(await p.evaluate(() => Forms.personal({ kind: 'text', label: 'Nome', secret: true }) + Forms.personal({ kind: 'check', label: 'Nome' })), '');
+}

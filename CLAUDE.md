@@ -51,6 +51,7 @@ Con `SHOT=percorso.png` davanti, le due prove salvano anche una schermata. Windo
 - **Condividi** (`#share`): compare solo dove il sistema sa condividere un file, quindi non nei programmi per Windows e Linux. Non conta come scaricare, perché non si sa se l'altra app ha conservato il file. Su Android il file passa da `SharedFile`, leggibile solo dall'app scelta.
 - **Peso dei programmi:** quasi tutto è Electron. Per l'AppImage si usa `zstd`: con `xz` pesa meno, ma per aprirsi impiega oltre 40 secondi. `scripts/alleggerisci.cjs` toglie da Windows solo `dxcompiler.dll`, che serve a WebGPU.
 - **Campi disegnati** (`forms.js`): si riconoscono dalla pagina disegnata a 144 punti per pollice. Se cambi una soglia, prova anche un modulo scansionato e leggermente storto, un indice con i puntini e un foglio a quadretti.
+- **Compila con i miei dati** (`#dmine`): `Forms.personal` dà un tipo solo ai campi dal nome chiaro. Nel dubbio nessuno: nascita, codice fiscale e dati di altre persone restano fuori. Nei programmi per computer è nascosto, perché Electron non ha il completamento automatico.
 - Un aggiornamento del documento avviene mentre l'utente può già scrivere nel campo successivo: non chiudere i riquadri aperti (`ff`) quando la pagina si ridisegna.
 
 ## Prima di pubblicare

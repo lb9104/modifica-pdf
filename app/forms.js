@@ -14,7 +14,7 @@ const Forms = (() => {
     list.forEach((x, idx) => {
       try {
         const f = { key: `${d}:F${idx}`, d, idx, real: true }, tu = x.acroField.dict.lookup(N('TU')), V = x.acroField.dict.lookup(N('V'));
-        if (x.isReadOnly()) return; f.label = tu?.decodeText?.().trim() || x.getName().split('.').pop().replace(/\[\d+\]$/, '');
+        if (x.isReadOnly()) return; f.name = x.getName().split('.').pop().replace(/\[\d+\]$/, ''); f.label = tu?.decodeText?.().trim() || f.name;
         if (x instanceof PDFTextField) { if (x.isFileSelector()) return; f.kind = 'text'; f.multi = x.isMultiline(); f.max = x.getMaxLength(); f.secret = x.isPassword(); f.value = (V?.decodeText?.() ?? '').replace(/\r\n?/g, '\n'); }
         else if (x instanceof PDFCheckBox || x instanceof PDFRadioGroup) { f.kind = 'check'; f.radio = x instanceof PDFRadioGroup; f.value = V instanceof PDFName && V.decodeText() !== 'Off' ? V.decodeText() : ''; }
         else if (x instanceof PDFDropdown || x instanceof PDFOptionList) { f.kind = 'choice'; f.options = x.acroField.getOptions().map(o => ({ v: o.value.decodeText(), t: (o.display || o.value).decodeText() })); f.many = x.isMultiselect(); f.free = x instanceof PDFDropdown && x.isEditable(); f.value = x.acroField.getValues().map(v => v.decodeText()).join('\n'); }
@@ -25,6 +25,17 @@ const Forms = (() => {
     });
     return out;
   }
+
+  // ---------- dati personali ----------
+  // Dal nome di un campo al tipo di dato che i browser sanno completare (attributo autocomplete). Nel dubbio nessuno: meglio un campo vuoto che un dato sbagliato.
+  const NOT = /\b(nascita|nat[oa]|birth|born|coniuge|padre|madre|figli[oa]|genitore|minore|tutore|delegat[oa]|delega|beneficiari[oa]|spouse|father|mother|child|parent|guardian|proxy|appoint|emergenza|emergency|banca|bank|iban|utente|user ?name|file|firma|signature|pec|fax|rilasciat[oa]|issued|animale|pet|evento|event|prodotto|product)\b/;
+  const KINDS = [
+    ['email', /\be ?mail\b|\bposta elettronica\b/], ['tel', /\b(telefono|tel|cell|cellulare|telephone|phone|mobile)\b/], ['postal-code', /\b(cap|codice postale|zip|post ?code|postal code)\b/],
+    ['organization', /\b(azienda|ditta|ragione sociale|societa|impresa|company|organi[sz]ation|employer|business name)\b/],
+    ['name', /\bcognome\b.*\bnome\b|\bnome\b.*\bcognome\b|\bnominativo\b|\bfull name\b|\bsottoscritt[oa]\b|\bundersigned\b|\bname and surname\b|\b(first|given) (name )?and (last|family)\b/],
+    ['family-name', /\b(cognome|surname|last ?name|family ?name)\b/], ['given-name', /\b(first ?name|given ?name|forename)\b|^nome( (cliente|richiedente|proprio|di battesimo))?$/], ['name', /^(your |applicant |customer )?name( (please print|in full|printed))?$/],
+    ['address-line1', /\b(indirizzo|domicilio|street|address)\b|^(residente )?(in )?via\b|\bresidente in via\b/], ['address-level2', /\b(citta|comune|localita|city|town)\b|\bresidente (a|in)\b/], ['address-level1', /\b(provincia|prov|province|county)\b|^state\b/], ['country-name', /\b(paese|nazione|country)\b/]];
+  const personal = f => { if (f.kind !== 'text' || f.secret || f.max < 2) return ''; for (const s of [f.label, f.name]) { const t = (s || '').replace(/([a-z])([A-Z])/g, '$1 $2').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]+/g, ' ').trim(); if (!t || NOT.test(t)) { if (t) return ''; continue; } const k = KINDS.find(([, r]) => r.test(t)); if (k) return k[0]; } return ''; };
 
   // ---------- campi disegnati ----------
   const S = 2; // punti immagine per punto tipografico
@@ -167,5 +178,5 @@ const Forms = (() => {
     });
     return fields;
   }
-  return { real, detect };
+  return { real, detect, personal };
 })();

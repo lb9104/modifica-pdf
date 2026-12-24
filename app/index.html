@@ -131,6 +131,7 @@ var early = { file: null, off: false };
 #editor .row,#fed .row{gap:6px}#fed label{font-weight:600;font-size:14px;overflow-wrap:anywhere}#fed textarea{font:16px/1.4 Inter,system-ui,sans-serif;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:100%;height:96px;resize:vertical}#fed select[multiple]{height:140px}#fderr{color:var(--err);font-size:14px;margin:0}#fderr:empty{display:none}#editor select,#fed select{font:15px Inter,system-ui,sans-serif;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:inherit;padding:0 8px;flex:1 1 110px}
 #edmsg{color:var(--err);font-size:14px;margin:0}#edmsg:empty,#msg:empty,#pinfo:empty,.out:empty,#terr:empty{display:none}#terr{color:var(--err)!important}
 dialog{border:0;box-shadow:var(--card);border-radius:22px;background:var(--bg);color:var(--ink);padding:22px;width:min(480px,calc(100vw - 24px));max-height:calc(100vh - 32px);overflow:auto}
+#mrows{display:grid;gap:16px}#mrows fieldset{gap:10px}#mrows.one legend{display:none}#mrows input{font:16px Inter,system-ui,sans-serif;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:inherit;padding:0 12px;width:100%}#mrows small{color:var(--err);font-weight:500;font-size:14px}#mrows small:empty{display:none}
 #upd{font-size:14px;color:var(--soft);margin-bottom:-12px}dialog::backdrop{background:#0009}dialog form{display:grid;gap:14px}dialog h2{font-size:24px}dialog p{margin:0;font-size:15px}
 dialog fieldset{border:0;margin:0;padding:0;display:grid;gap:4px}dialog legend{font-weight:600;padding:0 0 4px}
 dialog label{display:flex;gap:10px;align-items:center;min-height:44px}dialog label.t{display:grid;gap:4px;font-weight:600;font-size:15px}
@@ -139,7 +140,7 @@ input[type=radio],#cs{width:18px;height:18px;accent-color:#0c0c0c;flex:none}dial
 #parts{list-style:none;margin:0;padding:0;max-height:240px;overflow:auto}#parts li{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);font-size:15px}#parts span{flex:1;overflow-wrap:anywhere}#parts button{border:0;padding:0;text-decoration:underline}
 @media(max-width:999px){#side{position:absolute;right:0;top:0;bottom:0;z-index:15;box-shadow:-6px 0 20px #0003}}
 @media(max-width:860px){#ctx form{flex-wrap:wrap;flex:1 1 100%;padding-block:4px}#ctx form>input[type=text]{flex:1 1 120px}}
-@media(max-width:900px){#ctx p{white-space:normal;font-size:13px;line-height:1.3}#ctx>div{flex:0 1 auto}#hopt{flex-wrap:wrap}#ctx #hhint{flex:1 1 180px;min-height:44px;align-content:center}#ctx #thint{flex:1 1 90px;min-width:90px}}
+@media(max-width:900px){#ctx p{white-space:normal;font-size:13px;line-height:1.3}#ctx>div{flex:0 1 auto}#fopt{flex-wrap:wrap}#hopt{flex-wrap:wrap}#ctx #hhint{flex:1 1 180px;min-height:44px;align-content:center}#ctx #thint{flex:1 1 90px;min-width:90px}}
 @media(max-width:640px){#tok{order:-1}#thumbs{position:absolute;left:0;top:0;bottom:0;z-index:15;box-shadow:6px 0 20px #0003}#side{width:min(290px,86vw);padding-bottom:84px}#tl{padding-bottom:84px}#pages{padding:12px 8px 96px}.lg{display:none}#top{padding:6px 8px}#stat{grid-row:3;align-self:end;justify-self:center;z-index:16;margin:10px 8px;max-width:calc(100% - 16px);border:0;border-radius:18px;background:var(--bg);box-shadow:var(--card);padding:0 4px;font-size:13px;gap:0;display:grid;grid-template-columns:auto minmax(0,auto) repeat(4,auto)}#stat>*{grid-row:2}#pno{overflow:hidden;text-overflow:ellipsis}#stat .sp,#zf{display:none}#stat span{padding:0 3px}#app #stat button.i{padding:0 8px;min-width:36px;font-size:13px;gap:0;white-space:nowrap}#zv{min-width:3.2em}#stat #hint{grid-area:1/1/2/-1;text-align:center;padding:8px 8px 0}#app.touched #hint{display:none}}
 /* Effetto vetro solo sui riquadri sopra il documento; pieno per chi riduce la trasparenza nel sistema. */
 #ctx,.min>.gi,#tb .menu>.gi,#gmore>.gi{background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5)}
@@ -172,7 +173,7 @@ input[type=radio],#cs{width:18px;height:18px;accent-color:#0c0c0c;flex:none}dial
     <div id="ctx" hidden>
       <form id="fr" hidden><input type="text" id="find" aria-label="Trova" placeholder="Trova" autocomplete="off"><input type="text" id="repl" aria-label="Sostituisci con" placeholder="Sostituisci con" autocomplete="off"><label><input type="checkbox" id="cs">Maiuscole/minuscole</label><button id="all" disabled>Sostituisci tutto</button><span id="count" role="status"></span></form>
       <div id="topt" hidden><select id="tfont" aria-label="Carattere"><option value="Helvetica">Helvetica</option><option value="Times">Times</option><option value="Courier">Courier</option></select><select id="tsize" aria-label="Dimensione"></select><div class="g" id="fmt" role="group" aria-label="Stile"><button type="button" class="gb" id="gfmt" aria-haspopup="true" aria-expanded="false" data-ic="style"><span>Stile</span></button><div class="gi"><button class="tg" id="tb1" aria-pressed="false" aria-label="Grassetto" title="Grassetto"><b>G</b></button><button class="tg" id="ti1" aria-pressed="false" aria-label="Corsivo" title="Corsivo"><i>C</i></button><input type="color" id="tcol" value="#000000" aria-label="Colore del testo"></div></div><button id="tok" class="main" hidden>Applica</button><button id="tdel" hidden>Elimina testo</button><p id="thint">Tocca il punto in cui scrivere.</p><p id="terr" role="alert"></p></div>
-      <div id="fopt" hidden><button type="button" id="fnext1">Compila il prossimo</button><p id="fhint" role="status"></p></div>
+      <div id="fopt" hidden><button type="button" id="fmine" class="main" hidden>Compila con i miei dati</button><button type="button" id="fnext1">Compila il prossimo</button><p id="fhint" role="status"></p></div>
       <div id="hopt" hidden><div class="sw" id="hcol" role="group" aria-label="Colore"></div><button id="hdel" hidden>Rimuovi evidenziazione</button><p id="hhint">Trascina sul testo. Sulle scansioni disegna un rettangolo.</p></div>
     </div>
     <aside id="side"><h2>Modifiche</h2><p id="pinfo"></p><p id="empty">Qui trovi l’elenco di ciò che cambi, con la possibilità di ripristinarlo.</p><ul id="list"></ul></aside>
@@ -194,6 +195,11 @@ input[type=radio],#cs{width:18px;height:18px;accent-color:#0c0c0c;flex:none}dial
   <label class="t">Lingua<select id="olang"><option value="ita">Italiano</option><option value="eng">Inglese</option><option value="ita+eng">Italiano e inglese</option></select></label>
   <p class="out" id="ocrmsg" role="status"></p>
   <div class="row"><button class="main" id="goocr">Riconosci</button><button type="button" id="xocr">Chiudi</button></div></form></dialog>
+<dialog id="dmine"><form id="fmform" autocomplete="on"><h2>Compila con i miei dati</h2>
+  <p>Tocca un campo: se il browser ha salvato i tuoi dati, propone di compilarli. Controllali prima di inserirli nel PDF.</p>
+  <div id="mrows"></div>
+  <p class="out" id="mmsg" role="status"></p>
+  <div class="row"><button class="main" id="gomine">Inserisci nel PDF</button><button type="button" class="x">Chiudi</button></div></form></dialog>
 <dialog id="dadd"><form id="fadd"><h2>Aggiungi pagine</h2>
   <label class="t">Dove<select id="where"></select></label>
   <p>PDF e immagini JPG, PNG o WebP: puoi sceglierne più di uno. Anche il testo dei PDF aggiunti si può modificare.</p>
@@ -551,7 +557,7 @@ function fieldMark(b, x, i) {
   const t = document.createElement('button'), pt = place(b, frameOf(x)), v = filled(x.f), on = x.f.kind === 'check' && v === x.on; t.type = 'button'; t.className = 'f' + (x.f.kind === 'check' ? ' ck' : '') + (v ? ' ed' : ''); put(t, b, pt(0, 0), pt(x.w, 0), pt(0, -x.h)); t.box = x; t.dataset.k = x.f.key + '/' + i;
   if (x.f.kind === 'check') { t.setAttribute('role', x.f.radio ? 'radio' : 'checkbox'); t.setAttribute('aria-checked', on); } t.setAttribute('aria-label', (x.f.label || T('Campo')) + (x.f.kind !== 'check' && v && !x.f.secret ? ': ' + v : '')); return t;
 }
-function fieldHint() { const l = [...new Set(allFields().map(o => o.x.f))], n = l.filter(f => filled(f)).length; $('fnext1').hidden = !l.length; $('fhint').textContent = l.length ? T('Compilati {i} di {n}', { i: n, n: l.length }) : T('Nessun campo: premi “Rileva campi” per cercarli.'); }
+function fieldHint() { const l = [...new Set(allFields().map(o => o.x.f))], n = l.filter(f => filled(f)).length; $('fnext1').hidden = !l.length; $('fmine').hidden = !!window.desktop || !l.some(f => Forms.personal(f)); $('fhint').textContent = l.length ? T('Compilati {i} di {n}', { i: n, n: l.length }) : T('Nessun campo: premi “Rileva campi” per cercarli.'); }
 // Il clic si cerca per posizione: confermando un campo la pagina si ridisegna e il pulsante premuto puo' essere gia' stato sostituito.
 $('pages').addEventListener('click', e => { if (tool !== 'form' || e.target.closest('#fed')) return; const t = e.target.closest('.f') || (e.detail && document.elementsFromPoint(e.clientX, e.clientY).find(n => n.classList.contains('f'))); if (t) enter(t); });
 function enter(t) {
@@ -562,7 +568,7 @@ function enter(t) {
 function openField(b, x, t) {
   closeEd(); const f = x.f, v = filled(f), ed = $('fed'), sel = f.kind === 'choice' && !(f.free && !f.options.some(o => o.v === v) && v), c = document.createElement(sel ? 'select' : f.multi ? 'textarea' : 'input'); c.id = 'fdval';
   if (sel) { if (f.many) c.multiple = true; else c.append(new Option(T('(nessuna scelta)'), '')); c.append(...f.options.map(o => new Option(o.t, o.v))); const s = v.split('\n'); [...c.options].forEach(o => { o.selected = f.many ? s.includes(o.value) : o.value === v; }); }
-  else { if (!f.multi) c.type = f.secret ? 'password' : 'text'; if (f.max) c.maxLength = f.max; c.autocomplete = 'off'; c.spellcheck = false; c.value = v; }
+  else { if (!f.multi) c.type = f.secret ? 'password' : 'text'; if (f.max) c.maxLength = f.max; c.autocomplete = Forms.personal(f) || 'off'; if (Forms.personal(f)) c.name = Forms.personal(f); c.spellcheck = false; c.value = v; }
   $('fdlab').textContent = f.label || (f.shape === 'comb' ? T('Caselle: {n} caratteri', { n: f.max }) : T('Campo senza nome')); $('fdlab').htmlFor = 'fdval'; $('fdin').replaceChildren(c); $('fderr').textContent = ''; t.classList.add('now');
   const show = () => { const t = ff.el; t.classList.add('live'); t.classList.toggle('ml', !!f.multi); t.style.fontSize = (f.real ? Math.min(12, x.h * .7) : Engine.fillLayout(f, c.value).size) * b.k + 'px'; t.textContent = c.value; };
   ff = { x, b, el: t, c, show }; c.oninput = () => { $('fderr').textContent = ''; if (!sel && !f.secret) { ff.typed = true; show(); } };
@@ -571,10 +577,13 @@ function openField(b, x, t) {
   const below = r.bottom - p.top + 8, high = ed.offsetHeight; ed.style.top = (below + high > b.el.offsetHeight + 12 && r.top - p.top - high - 8 > 0 ? r.top - p.top - high - 8 : below) + 'px';
   c.focus({ preventScroll: true }); if (c.select && !f.multi) c.select(); t.scrollIntoView({ block: 'nearest' }); ed.scrollIntoView({ block: 'nearest' });
 }
+function refuse(f, v) { // perche' il valore non puo' essere scritto in quel campo
+  const bad = v === f.value ? [] : Engine.missing(f.kind === 'choice' ? v.split('\n').map(k => f.options.find(o => o.v === k)?.t ?? k).join('') : v, { font: 'Helvetica' }); if (bad.length) return T('Caratteri non disponibili: {c}', { c: bad.join(' ') });
+  return v && ((f.max && v.length > f.max && v !== f.value) || (!f.real && Engine.fillLayout(f, v).over)) ? T('Il testo è troppo lungo per questo spazio.') : '';
+}
 function commitField() { // false se il valore non puo' essere scritto
   if (!ff) return true; const { x: { f }, c } = ff, v = c.tagName === 'SELECT' ? [...c.selectedOptions].map(o => o.value).filter(Boolean).join('\n') : c.value.replace(/\s+$/, '');
-  const bad = v === f.value ? [] : Engine.missing(f.kind === 'choice' ? v.split('\n').map(k => f.options.find(o => o.v === k)?.t ?? k).join('') : v, { font: 'Helvetica' }); if (bad.length) { $('fderr').textContent = T('Caratteri non disponibili: {c}', { c: bad.join(' ') }); return false; }
-  if (v && !f.real && Engine.fillLayout(f, v).over) { $('fderr').textContent = T('Il testo è troppo lungo per questo spazio.'); return false; }
+  const why = refuse(f, v); if (why) { $('fderr').textContent = why; return false; }
   closeEd(); setFill(f, v); return true;
 }
 function walk(k) { // passa al campo di testo o scelta vicino, anche su un'altra pagina
@@ -584,6 +593,25 @@ function jump(from, k) {
   const l = plan.flatMap((p, i) => boxesOf(p).filter(o => o.x.f.kind !== 'check').map(o => ({ ...o, page: i }))), at = l.findIndex(o => o.x === from), n = from ? l[at + k] : l.find(o => !filled(o.x.f)) || l[0]; if (!n) return;
   const b = boxes[n.page]; if (!b.el.querySelector('.f')) marks(b); if (n.page !== page) go(n.page); const t = [...b.el.querySelectorAll('.f')].find(e => e.box === n.x); if (t) openField(b, n.x, t);
 }
+// I campi con dati personali diventano un modulo web vero: cosi' il browser o il telefono propone nome, indirizzo e contatti salvati. L'editor vede solo cio' che finisce nelle caselle.
+let asked = [];
+$('fmine').onclick = () => {
+  if (!commitField()) return; asked = []; $('mmsg').textContent = ''; let n = 1, box = null, seen = new Set(); const rows = $('mrows'); rows.replaceChildren();
+  for (const f of new Set(allFields().map(o => o.x.f))) {
+    const k = Forms.personal(f); if (!k) continue; if (seen.has(k)) { n++; seen = new Set(); box = null; } seen.add(k); // un dato che si ripete apre un gruppo nuovo, forse di un'altra persona
+    if (!box) { box = document.createElement('fieldset'); const l = document.createElement('legend'); l.textContent = T('Gruppo {n}', { n }); box.append(l); rows.append(box); }
+    const l = document.createElement('label'), c = document.createElement('input'), s = document.createElement('span'), e = document.createElement('small'); l.className = 't'; s.textContent = f.label || T('Campo senza nome'); c.id = 'mine' + asked.length; l.htmlFor = c.id; c.type = k === 'email' || k === 'tel' ? k : 'text'; c.name = n > 1 ? k + n : k; c.autocomplete = `section-${n} ${k}`; c.spellcheck = false; c.value = filled(f); e.id = c.id + 'e'; c.setAttribute('aria-describedby', e.id); c.addEventListener('input', () => { e.textContent = ''; });
+    l.append(s, c, e); box.append(l); asked.push({ f, c, e });
+  }
+  rows.classList.toggle('one', n === 1); $('dmine').showModal();
+};
+$('fmform').onsubmit = ev => {
+  ev.preventDefault(); let wrong = null; const n = new Map(fills); let k = 0;
+  for (const { f, c, e } of asked) { const v = c.value.trim(); e.textContent = v === filled(f) ? '' : refuse(f, v); if (e.textContent) { wrong = wrong || c; continue; } if (v === filled(f)) continue; k++; v === f.value ? n.delete(f.key) : n.set(f.key, { f, value: v }); }
+  if (wrong) { wrong.focus(); return; } if (!k) { $('mmsg').textContent = T('Scrivi o completa almeno un campo.'); return; }
+  $('dmine').close(); step({ fills: n }); fieldHint(); note(() => T('{n} con i tuoi dati. Rileggi il documento prima di scaricarlo.', { n: plural(k, 'campo compilato', 'campi compilati') }));
+};
+$('dmine').addEventListener('close', () => { asked = []; $('mrows').replaceChildren(); }); // i dati non restano nella pagina
 $('fprev').onclick = () => walk(-1); $('fnext').onclick = () => walk(1); $('fnext1').onclick = () => jump(null, 1); $('fed').onsubmit = e => { e.preventDefault(); commitField(); };
 addEventListener('pointerdown', e => { if (ff && !e.target.closest('#fed,#undo,#redo') && !commitField()) { e.preventDefault(); e.stopPropagation(); } }, true);
 $('fdet').onclick = async () => {

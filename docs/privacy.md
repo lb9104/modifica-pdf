@@ -12,6 +12,8 @@
 
 Anche il riconoscimento del testo nelle scansioni avviene sul dispositivo. Sul sito, al primo uso, il browser scarica dal sito stesso il motore e la lingua (circa 7 MB per l'italiano).
 
+Con **Compila con i miei dati** è il browser o il telefono a proporre i dati che ha salvato, secondo le sue regole. L'editor vede solo ciò che finisce nelle caselle, lo scrive nel PDF e non lo invia né lo conserva.
+
 Non ci sono account, pubblicità, statistiche o cookie.
 
 La lingua iniziale si sceglie dal fuso orario del dispositivo, letto dalla pagina senza inviare nulla. Se la cambi con la bandiera, la scelta resta salvata sul dispositivo.

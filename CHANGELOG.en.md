@@ -4,6 +4,10 @@
 
 Versions follow the `major.minor.patch` scheme. The online editor gets all of them right away. The apps come out less often: each one also includes the changes of the versions before it.
 
+## 1.7.0 - 24 December 2026
+
+- **Fill in with my details:** after **Detect fields**, the name, address, phone and email fields found in the PDF become a form that your browser or phone can complete with your saved details. You check them and add them all at once. Works in the online editor and the Android app, not in the desktop apps.
+
 ## 1.6.0 - 24 December 2026
 
 - **New look for the editor:** tools on the left on computers and at the bottom on phones, each with its own colour. The document gets more room. Warm gradients, glass-like panels and a blue-grey dark theme.

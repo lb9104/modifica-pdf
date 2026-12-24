@@ -28,9 +28,12 @@ Choose **Highlight** and drag over the text. On scans you draw a rectangle. Clic
 
 1. In **Forms** (on a phone, in **More**) choose **Detect fields**. The program finds the PDF's form fields and, on pages that have none, the blank spaces drawn on the page: lines, dots, boxes, empty cells, tick boxes and one-character boxes such as those used for codes.
 2. With **Fill in fields**, tap a field and type. **Next**, Enter or Tab move to the following field. Tick boxes are ticked with a tap; another tap clears them.
-3. The **Changes** list, opened from the bottom bar, shows what you wrote and lets you clear each field.
+3. **Fill in with my details** appears when the fields include a name, address, phone, email or similar. It opens a form: tap a box and, if your browser or phone has your details saved, it offers to complete it. Check them and press **Add to the PDF**. Place of birth, tax codes and other people's details must be typed by hand. If the same detail is needed more than once, the fields are split into groups.
+4. The **Changes** list, opened from the bottom bar, shows what you wrote and lets you clear each field.
 
 Detection also works on scans, but check it: it can miss a space or report one too many, for example in charts. Fields left empty do not change the PDF. Where a field is missing, use **Add**.
+
+Saved details are managed by your browser or phone: if it offers nothing, check that autofill is on in its settings. The editor only sees what ends up in the boxes and does not keep it. The Windows, Mac and Linux apps do not have this feature.
 
 ## Scans
 

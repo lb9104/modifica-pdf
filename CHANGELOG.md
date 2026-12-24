@@ -4,6 +4,10 @@
 
 Le versioni seguono lo schema `maggiore.minore.correzione`. L'editor online le riceve subito tutte. I programmi escono meno spesso: ognuno contiene anche le novità delle versioni precedenti.
 
+## 1.7.0 - 24 dicembre 2026
+
+- **Compila con i miei dati:** dopo **Rileva campi**, nome, indirizzo, telefono ed email riconosciuti nel PDF diventano un modulo che il browser o il telefono può completare con i dati salvati. Li controlli e li inserisci tutti insieme. Vale per l'editor online e l'app Android, non per i programmi per computer.
+
 ## 1.6.0 - 24 dicembre 2026
 
 - **Nuovo aspetto dell'editor:** strumenti a sinistra sul computer e in basso sul telefono, ognuno con il suo colore. Al documento resta più spazio. Sfumature calde, riquadri effetto vetro e tema scuro grigio-blu.

@@ -12,6 +12,8 @@
 
 Text recognition on scans also happens on the device. On the website, the first time you use it, the browser downloads the engine and the language from the site itself (about 7 MB for Italian).
 
+With **Fill in with my details**, your browser or phone offers the details it has saved, under its own rules. The editor only sees what ends up in the boxes, writes it to the PDF, and neither sends nor keeps it.
+
 There are no accounts, ads, statistics or cookies.
 
 The initial language is chosen from the device's time zone, read by the page without sending anything. If you change it with the flag button, the choice stays saved on the device.
