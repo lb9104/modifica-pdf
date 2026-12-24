@@ -2,7 +2,11 @@
 
 # Novità
 
-Le versioni seguono lo schema `maggiore.minore.correzione`.
+Le versioni seguono lo schema `maggiore.minore.correzione`. L'editor online le riceve subito tutte. I programmi escono meno spesso: ognuno contiene anche le novità delle versioni precedenti.
+
+## 1.5.4 - 24 dicembre 2026
+
+- Il numero di versione si legge in piccolo in fondo alla pagina iniziale dell'editor.
 
 ## 1.5.3 - 24 dicembre 2026
 

@@ -2,11 +2,12 @@
 // Prepara il sito in dist-web/: la pagina iniziale (site/) e l'editor in editor/, installabile e utilizzabile senza rete.
 import { cpSync, rmSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-const S = 'dist-web', D = `${S}/editor`, { version } = JSON.parse(readFileSync('package.json', 'utf8')); rmSync(S, { recursive: true, force: true });
+const S = 'dist-web', D = `${S}/editor`, { version, programmi } = JSON.parse(readFileSync('package.json', 'utf8')); rmSync(S, { recursive: true, force: true });
 cpSync('site', S, { recursive: true }); for (const f of readdirSync('app/vendor').filter(f => /\.woff2$|fonts\.css/.test(f))) cpSync(`app/vendor/${f}`, `${S}/font/${f}`);
 for (const f of ['icon-192.png', 'apple-touch-icon.png']) cpSync(`web/${f}`, `${S}/${f}`);
 cpSync('app/lingua.js', `${S}/lingua.js`);
-writeFileSync(`${S}/index.html`, readFileSync(`${S}/index.html`, 'utf8').replaceAll('{{versione}}', version));
+// I programmi escono meno spesso del sito: GitHub indica l'ultima release uscita.
+writeFileSync(`${S}/index.html`, readFileSync(`${S}/index.html`, 'utf8').replaceAll('{{versione}}', process.env.PROGRAMMI || programmi));
 cpSync('app', D, { recursive: true }); cpSync('web', D, { recursive: true });
 const head = '<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#161616" media="(prefers-color-scheme:dark)">\n</head>';
 let h = readFileSync(`${D}/index.html`, 'utf8'); if (h.split('</head>').length !== 2) throw Error('</head> non trovato');

@@ -6,7 +6,7 @@
 <meta name="claude:search" content="Editor PDF in italiano e inglese con barra strumenti, miniature delle pagine e zoom: si modifica il testo cliccandolo, si aggiunge testo, si evidenzia, si cerca e sostituisce, si ruotano, aggiungono, spostano ed eliminano pagine, si comprime il file o lo si divide. Tutto viene elaborato nel browser. PDF editor, annotate, highlight, merge, compress, split PDF. Interface in Italian and English.">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="lingua.js"></script>
-<script src="inglese.js"></script>
+<script src="inglese.js"></script><script src="vendor/versione.js"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#161616);--ink:light-dark(#0c0c0c,#f4f4f2);--soft:light-dark(#5c5c58,#aaa9a3);--line:light-dark(#d9d9d4,#3a3a38);--desk:light-dark(#dededa,#0b0b0b);--hover:light-dark(#efefeb,#2a2a29);--hi:#ffe14d;--err:light-dark(#b3180c,#ff8a7d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -23,17 +23,18 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-#start{position:relative;min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#start{position:relative;min-height:100vh;min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 #start>div{padding:clamp(24px,5vw,72px);display:flex;flex-direction:column;justify-content:center;gap:20px;align-items:flex-start}
 #start h1{font-size:clamp(34px,5vw,52px);font-weight:700}
 #start p{margin:0;max-width:46ch}
+#start #vers{position:absolute;left:clamp(24px,5vw,72px);bottom:max(12px,env(safe-area-inset-bottom));font-size:13px;line-height:18px;color:var(--soft)}
 #drop{background:var(--hi);color:#0c0c0c}#drop.over{background:#fff3a8}
 #drop .btn{background:#0c0c0c;color:#fff}
 #drop button,.lk{border:0;padding:0;text-decoration:underline;text-underline-offset:3px;font-weight:500}
 #drop :focus-within{outline:3px solid #2f6bff;outline-offset:2px}
 #start>.lingua{position:absolute;padding:0;display:block;top:12px;right:16px;color:#0c0c0c}
 .file{position:absolute;opacity:0;width:1px;height:1px}
-@media(max-width:640px){#start>.lingua{position:fixed;top:0;left:0;right:0;height:56px;z-index:20;padding:6px 16px;display:flex;justify-content:flex-end;background:var(--bg);color:inherit}#start>.lingua>div{right:16px}#start>div:first-child{padding-top:64px}#start{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}}
+@media(max-width:640px){#start>.lingua{position:fixed;top:0;left:0;right:0;height:56px;z-index:20;padding:6px 16px;display:flex;justify-content:flex-end;background:var(--bg);color:inherit}#start>.lingua>div{right:16px}#start>div:first-child{padding-top:64px}#start>#drop{padding-bottom:44px}#start #vers{color:#0c0c0c}#start{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}}
 </style>
 <main id="start">
   <div><h1>Modifica PDF</h1>
@@ -44,9 +45,10 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
     <button id="demo">Prova con una lettera di esempio</button>
     <p id="msg" role="status"></p><button id="back" hidden>Torna al documento aperto</button></div>
   <span data-lingua></span>
+  <p id="vers"><span>Versione</span> <span></span></p>
 </main>
 <script>
-Lingua.button(document.querySelector('#start [data-lingua]')); Lingua.apply(document.getElementById('start'));
+document.getElementById('vers').lastElementChild.textContent = VERSIONE; Lingua.button(document.querySelector('#start [data-lingua]')); Lingua.apply(document.getElementById('start'));
 // Finche' l'editor si carica, il PDF scelto o trascinato resta in attesa: lo apre lo script principale appena e' pronto.
 var early = { file: null, off: false };
 (function () {
@@ -187,7 +189,6 @@ input[type=radio],#cs{width:18px;height:18px;accent-color:#0c0c0c;flex:none}dial
 <script src="vendor/pdf-lib.min.js"></script>
 <script src="vendor/jszip.min.js"></script>
 <script src="vendor/ocr/tesseract.min.js"></script>
-<script src="vendor/versione.js"></script>
 <script src="glyphs.js"></script>
 <script src="engine.js"></script>
 <script src="ocr.js"></script>

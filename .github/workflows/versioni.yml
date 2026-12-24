@@ -1,6 +1,6 @@
 name: Versioni
-# Ogni invio su main compila e prova tutte le versioni, poi aggiorna il sito.
-# Quando cambia "version" in package.json si crea prima la release, con le novità di CHANGELOG.md.
+# Ogni pull request compila e prova tutto. Su main i programmi si ricompilano solo quando ne esce una versione nuova:
+# "programmi" uguale a "version" in package.json, e release non ancora fatta. Il sito esce sempre subito, con sito.yml.
 on:
   push:
     branches: [main]
@@ -9,10 +9,32 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-concurrency: { group: "versioni-${{ github.ref }}", cancel-in-progress: true }
+# Su main ogni invio ha il suo gruppo: una novita' del sito non deve fermare una release in corso.
+concurrency: { group: "versioni-${{ github.event_name == 'pull_request' && github.ref || github.sha }}", cancel-in-progress: "${{ github.event_name == 'pull_request' }}" }
 defaults: { run: { shell: bash } }
 jobs:
+  piano:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs: { compila: "${{ steps.p.outputs.compila }}", pubblica: "${{ steps.p.outputs.pubblica }}", ultima: "${{ steps.p.outputs.ultima }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - name: Decide se escono anche i programmi
+        id: p
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          v="$(node -p "require('./package.json').version")"; p="$(node -p "require('./package.json').programmi")"
+          ultima="$(gh release view --json tagName --jq .tagName)"; ultima="${ultima#v}"
+          node scripts/readme.mjs --controlla
+          nuova=false; if [ "$p" = "$v" ] && [ "$p" != "$ultima" ]; then nuova=true; node scripts/novita.mjs "$ultima"; fi
+          compila=$nuova; [ "$GITHUB_EVENT_NAME" = push ] || compila=true
+          pubblica=$nuova; [ "$GITHUB_REF" = refs/heads/main ] || pubblica=false
+          echo "Versione $v, programmi $p, ultima release $ultima: compila=$compila pubblica=$pubblica"
+          { echo "compila=$compila"; echo "pubblica=$pubblica"; echo "ultima=$ultima"; } >> "$GITHUB_OUTPUT"
+
   computer:
+    needs: piano
+    if: needs.piano.outputs.compila == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -37,6 +59,8 @@ jobs:
         with: { name: "${{ matrix.sigla }}", path: "dist/Modifica-PDF-*\n!dist/*.blockmap", retention-days: 1, if-no-files-found: error }
 
   android:
+    needs: piano
+    if: needs.piano.outputs.compila == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -83,6 +107,8 @@ jobs:
         with: { name: android, path: dist/*.apk, retention-days: 1, if-no-files-found: error }
 
   web:
+    needs: piano
+    if: needs.piano.outputs.compila == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -91,33 +117,26 @@ jobs:
         with: { node-version: 24, cache: npm }
       - run: npm ci
       - run: npm run test:web
-      - uses: actions/upload-pages-artifact@v5
-        with: { path: dist-web }
 
   release:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: [computer, android, web]
+    if: needs.piano.outputs.pubblica == 'true'
+    needs: [piano, computer, android, web]
     runs-on: ubuntu-24.04
     permissions: { contents: write }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with: { path: file, merge-multiple: true }
-      - name: Pubblica la release se la versione è nuova
+      - name: Pubblica la release
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           v="v$(node -p "require('./package.json').version")"
           if gh release view "$v" >/dev/null 2>&1; then echo "$v esiste già"; exit 0; fi
-          node scripts/readme.mjs --controlla; node scripts/novita.mjs > note.md; cat .github/note-release.md >> note.md
+          node scripts/novita.mjs "${{ needs.piano.outputs.ultima }}" > note.md; cat .github/note-release.md >> note.md
           ls -la file; gh release create "$v" file/Modifica-PDF-* --target "$GITHUB_SHA" --title "Modifica PDF $v" --notes-file note.md
 
-  # Il sito si aggiorna per ultimo, quando i file a cui rimanda esistono gia'.
+  # I link di download cambiano solo adesso, quando i file esistono.
   sito:
     needs: release
-    runs-on: ubuntu-24.04
-    permissions: { pages: write, id-token: write }
-    environment: { name: github-pages, url: "${{ steps.sito.outputs.page_url }}" }
-    steps:
-      - uses: actions/configure-pages@v6
-      - id: sito
-        uses: actions/deploy-pages@v5
+    permissions: { contents: read, pages: write, id-token: write }
+    uses: ./.github/workflows/sito.yml

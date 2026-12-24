@@ -1,0 +1,39 @@
+name: Sito
+# Sito ed editor online escono a ogni invio su main, senza aspettare i programmi. Dopo una release si ripubblica, per aggiornare i link.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**", ".github/ISSUE_TEMPLATE/**"]
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+# Si parte sempre dall'ultimo main: chi arriva dopo sostituisce chi e' in corso, senza mai tornare indietro.
+concurrency: { group: sito, cancel-in-progress: true }
+defaults: { run: { shell: bash } }
+jobs:
+  pubblica:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions: { contents: read, pages: write, id-token: write }
+    environment: { name: github-pages, url: "${{ steps.sito.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: main }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - name: Prepara e prova il sito, con i link all'ultima release uscita
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          v="$(gh release view --json tagName --jq .tagName)"; export PROGRAMMI="${v#v}"
+          npm run test:web
+      - name: Controlla che i file da scaricare esistano
+        run: |
+          l="$(grep -oE 'https://github.com/[^"]*/releases/download/[^"]*' dist-web/index.html | sort -u)"; [ -n "$l" ]
+          for u in $l; do curl -sfL --retry 3 -r 0-0 -o /dev/null "$u" || { echo "Manca $u: serve prima la release dei programmi"; exit 1; }; done
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: dist-web }
+      - uses: actions/configure-pages@v6
+      - id: sito
+        uses: actions/deploy-pages@v5

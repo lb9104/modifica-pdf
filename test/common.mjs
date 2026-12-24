@@ -71,6 +71,7 @@ export async function checkEarly(browser, url, late, drop, width) {
   const c = await browser.newContext({ timezoneId: 'Europe/Rome', serviceWorkers: 'block', viewport: { width, height: 800 } }), p = await c.newPage(), errors = []; p.on('pageerror', e => errors.push(e.message));
   let go; const gate = new Promise(r => { go = r; }); await p.route('**/' + late, async r => { await gate; await r.continue(); });
   await p.goto(url, { waitUntil: 'commit' }); await p.waitForSelector('#file', { state: 'attached' }); await p.waitForTimeout(300); const pdf = Buffer.from(await samplePdf());
+  assert.match(await p.textContent('#vers'), /^Versione \d+\.\d+\.\d+$/, 'il numero di versione si legge anche durante il caricamento');
   if (drop) assert.deepEqual(await p.evaluate(b64 => {
     const t = new DataTransfer(); t.items.add(new File([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], 'presto.pdf', { type: 'application/pdf' }));
     return ['dragover', 'drop'].map(n => !document.querySelector('#drop').dispatchEvent(new DragEvent(n, { dataTransfer: t, bubbles: true, cancelable: true }))); // se non viene fermato, il browser lascia l'editor e mostra il PDF
