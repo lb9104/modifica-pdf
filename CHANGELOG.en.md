@@ -6,7 +6,7 @@ Versions follow the `major.minor.patch` scheme. The online editor gets all of th
 
 ## 1.6.0 - 24 December 2026
 
-- **New look for the editor:** tools on the left on computers and at the bottom on phones, each with its own colour. The document gets more room.
+- **New look for the editor:** tools on the left on computers and at the bottom on phones, each with its own colour. The document gets more room. Warm gradients, glass-like panels and a blue-grey dark theme.
 - On phones Edit, Add, Highlight and Find are always one tap away; the other tools are in **More**.
 - Tool options appear above the document only when needed. The list of changes opens from **Changes**.
 - Hold Ctrl (Cmd on Mac) to see the shortcuts next to the commands.
