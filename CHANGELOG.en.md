@@ -4,6 +4,10 @@
 
 Versions follow the `major.minor.patch` scheme. The online editor gets all of them right away. The apps come out less often: each one also includes the changes of the versions before it.
 
+## 1.5.4 - 24 December 2026
+
+- The version number is shown in small print at the bottom of the editor's start page.
+
 ## 1.5.3 - 24 December 2026
 
 - **Mac:** two separate files, one for Apple Silicon and one for Intel. Each is about half the size of the previous single file.

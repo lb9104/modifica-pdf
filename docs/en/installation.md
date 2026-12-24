@@ -38,6 +38,6 @@ Open <https://lb9104.github.io/modifica-pdf/editor/> in Safari, then **Share > A
 
 ## Updating
 
-The apps do not update themselves. On the start page open **About and licences** and choose **Check for updates**: your browser opens the download page, where you can compare the version number. If there is a new one, download it and install it over the previous one. The app does not connect to the internet, only the browser does. The website updates itself when you open it again.
+The apps do not update themselves. The version in use is shown in small print at the bottom of the start page. There, open **About and licences** and choose **Check for updates**: your browser opens the download page, where you can compare the version number. If there is a new one, download it and install it over the previous one. The app does not connect to the internet, only the browser does. The website updates itself when you open it again.
 
 The online editor gets every change right away. The desktop and Android apps come out less often and gather several changes, so their version number may be lower.

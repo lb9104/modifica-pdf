@@ -4,6 +4,10 @@
 
 Le versioni seguono lo schema `maggiore.minore.correzione`. L'editor online le riceve subito tutte. I programmi escono meno spesso: ognuno contiene anche le novità delle versioni precedenti.
 
+## 1.5.4 - 24 dicembre 2026
+
+- Il numero di versione si legge in piccolo in fondo alla pagina iniziale dell'editor.
+
 ## 1.5.3 - 24 dicembre 2026
 
 - **Mac:** due file separati, uno per Apple Silicon e uno per Intel. Ognuno pesa circa la metà di quello unico di prima.

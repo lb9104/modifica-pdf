@@ -23,17 +23,18 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-#start{position:relative;min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#start{position:relative;min-height:100vh;min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 #start>div{padding:clamp(24px,5vw,72px);display:flex;flex-direction:column;justify-content:center;gap:20px;align-items:flex-start}
 #start h1{font-size:clamp(34px,5vw,52px);font-weight:700}
 #start p{margin:0;max-width:46ch}
+#start #vers{position:absolute;left:clamp(24px,5vw,72px);bottom:max(12px,env(safe-area-inset-bottom));font-size:13px;line-height:18px;color:var(--soft)}
 #drop{background:var(--hi);color:#0c0c0c}#drop.over{background:#fff3a8}
 #drop .btn{background:#0c0c0c;color:#fff}
 #drop button,.lk{border:0;padding:0;text-decoration:underline;text-underline-offset:3px;font-weight:500}
 #drop :focus-within{outline:3px solid #2f6bff;outline-offset:2px}
 #start>.lingua{position:absolute;padding:0;display:block;top:12px;right:16px;color:#0c0c0c}
 .file{position:absolute;opacity:0;width:1px;height:1px}
-@media(max-width:640px){#start>.lingua{position:fixed;top:0;left:0;right:0;height:56px;z-index:20;padding:6px 16px;display:flex;justify-content:flex-end;background:var(--bg);color:inherit}#start>.lingua>div{right:16px}#start>div:first-child{padding-top:64px}#start{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}}
+@media(max-width:640px){#start>.lingua{position:fixed;top:0;left:0;right:0;height:56px;z-index:20;padding:6px 16px;display:flex;justify-content:flex-end;background:var(--bg);color:inherit}#start>.lingua>div{right:16px}#start>div:first-child{padding-top:64px}#start>#drop{padding-bottom:44px}#start #vers{color:#0c0c0c}#start{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}}
 </style>
 <main id="start">
   <div><h1>Modifica PDF</h1>
@@ -44,6 +45,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
     <button id="demo">Prova con una lettera di esempio</button>
     <p id="msg" role="status"></p><button id="back" hidden>Torna al documento aperto</button></div>
   <span data-lingua></span>
+  <p id="vers"><span>Versione</span> <span></span></p>
 </main>
 <script>
 Lingua.button(document.querySelector('#start [data-lingua]')); Lingua.apply(document.getElementById('start'));
@@ -719,6 +721,7 @@ $('zip').onclick = async () => { const z = new JSZip(); parts.forEach(p => z.fil
 // ---------- informazioni ----------
 // Solo nei programmi: il sito si aggiorna da solo. L'indirizzo e' fisso nel programma, che resta senza rete: si collega il browser.
 const updates = window.NativeApp ? () => NativeApp.updates() : window.desktop?.updates; $('upd').hidden = !updates; $('upd').onclick = () => updates();
+$('vers').lastElementChild.textContent = VERSIONE;
 $('info').onclick = () => { $('ver').textContent = VERSIONE; $('lic').hidden = true; $('dinfo').showModal(); };
 document.querySelectorAll('[data-lic]').forEach(b => b.onclick = async () => { const p = $('lic'); p.textContent = await (await fetch('vendor/' + (b.dataset.lic === 'licenze.txt' && Lingua.now !== 'it' ? 'licenses.txt' : b.dataset.lic))).text(); p.hidden = false; p.scrollTop = 0; });
 
