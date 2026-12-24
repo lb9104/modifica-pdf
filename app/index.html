@@ -6,7 +6,7 @@
 <meta name="claude:search" content="Editor PDF in italiano e inglese con barra strumenti, miniature delle pagine e zoom: si modifica il testo cliccandolo, si aggiunge testo, si evidenzia, si cerca e sostituisce, si ruotano, aggiungono, spostano ed eliminano pagine, si comprime il file o lo si divide. Tutto viene elaborato nel browser. PDF editor, annotate, highlight, merge, compress, split PDF. Interface in Italian and English.">
 <link rel="stylesheet" href="vendor/fonts.css">
 <script src="lingua.js"></script>
-<script src="inglese.js"></script>
+<script src="inglese.js"></script><script src="vendor/versione.js"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#161616);--ink:light-dark(#0c0c0c,#f4f4f2);--soft:light-dark(#5c5c58,#aaa9a3);--line:light-dark(#d9d9d4,#3a3a38);--desk:light-dark(#dededa,#0b0b0b);--hover:light-dark(#efefeb,#2a2a29);--hi:#ffe14d;--err:light-dark(#b3180c,#ff8a7d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -48,7 +48,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
   <p id="vers"><span>Versione</span> <span></span></p>
 </main>
 <script>
-Lingua.button(document.querySelector('#start [data-lingua]')); Lingua.apply(document.getElementById('start'));
+document.getElementById('vers').lastElementChild.textContent = VERSIONE; Lingua.button(document.querySelector('#start [data-lingua]')); Lingua.apply(document.getElementById('start'));
 // Finche' l'editor si carica, il PDF scelto o trascinato resta in attesa: lo apre lo script principale appena e' pronto.
 var early = { file: null, off: false };
 (function () {
@@ -189,7 +189,6 @@ input[type=radio],#cs{width:18px;height:18px;accent-color:#0c0c0c;flex:none}dial
 <script src="vendor/pdf-lib.min.js"></script>
 <script src="vendor/jszip.min.js"></script>
 <script src="vendor/ocr/tesseract.min.js"></script>
-<script src="vendor/versione.js"></script>
 <script src="glyphs.js"></script>
 <script src="engine.js"></script>
 <script src="ocr.js"></script>
@@ -721,7 +720,6 @@ $('zip').onclick = async () => { const z = new JSZip(); parts.forEach(p => z.fil
 // ---------- informazioni ----------
 // Solo nei programmi: il sito si aggiorna da solo. L'indirizzo e' fisso nel programma, che resta senza rete: si collega il browser.
 const updates = window.NativeApp ? () => NativeApp.updates() : window.desktop?.updates; $('upd').hidden = !updates; $('upd').onclick = () => updates();
-$('vers').lastElementChild.textContent = VERSIONE;
 $('info').onclick = () => { $('ver').textContent = VERSIONE; $('lic').hidden = true; $('dinfo').showModal(); };
 document.querySelectorAll('[data-lic]').forEach(b => b.onclick = async () => { const p = $('lic'); p.textContent = await (await fetch('vendor/' + (b.dataset.lic === 'licenze.txt' && Lingua.now !== 'it' ? 'licenses.txt' : b.dataset.lic))).text(); p.hidden = false; p.scrollTop = 0; });
 
