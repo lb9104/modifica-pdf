@@ -4,17 +4,17 @@
 
 [Modificare il testo](#modificare-il-testo) · [Aggiungere testo](#aggiungere-testo) · [Evidenziare](#evidenziare) · [Trovare e sostituire](#trovare-e-sostituire) · [Moduli](#moduli) · [Scansioni](#scansioni) · [Pagine](#pagine) · [Comprimere](#comprimere) · [Dividere](#dividere) · [Lingua](#lingua) · [Scorciatoie](#scorciatoie) · [Limiti](#limiti)
 
-Apri un PDF trascinandolo nella finestra o con **Scegli un file**. Su schermi stretti i comandi si raccolgono in quattro menu: Testo, Moduli, Pagine e Documento.
+Apri un PDF trascinandolo nella finestra o con **Scegli un file**. Gli strumenti sono a sinistra del documento. Sul telefono sono in basso, e **Altro** apre quelli meno usati.
 
 ## Modificare il testo
 
-1. Scegli **Modifica testo** e clicca una riga.
+1. Scegli **Modifica** e clicca una riga.
 2. Riscrivila e premi **Applica**. Se la lasci vuota, il testo viene eliminato.
 3. Se la nuova riga è più lunga o più corta, scegli se tenerla allineata a sinistra, al centro o a destra.
 
 ## Aggiungere testo
 
-Scegli **Aggiungi testo**, clicca nel punto desiderato e scrivi. Carattere, dimensione, stile e colore sono nella riga sotto i comandi. Trascina il testo per spostarlo, cliccalo per cambiarlo.
+Scegli **Aggiungi**, clicca nel punto desiderato e scrivi. Carattere, dimensione, stile e colore sono nel riquadro sopra il documento. Trascina il testo per spostarlo, cliccalo per cambiarlo.
 
 ## Evidenziare
 
@@ -26,15 +26,15 @@ Scegli **Evidenzia** e trascina sul testo. Sulle scansioni disegni un rettangolo
 
 ## Moduli
 
-1. Scegli **Rileva campi**. Il programma trova i campi modulo del PDF e, nelle pagine che non ne hanno, gli spazi disegnati: righe, puntini, riquadri, celle vuote, caselle da barrare e caselle per un carattere alla volta, come quelle del codice fiscale.
+1. In **Moduli** (sul telefono in **Altro**) scegli **Rileva campi**. Il programma trova i campi modulo del PDF e, nelle pagine che non ne hanno, gli spazi disegnati: righe, puntini, riquadri, celle vuote, caselle da barrare e caselle per un carattere alla volta, come quelle del codice fiscale.
 2. Con **Compila campi** tocca un campo e scrivi. **Successivo**, Invio o Tab passano al campo seguente. Le caselle si barrano con un tocco; un altro tocco toglie il segno.
-3. L'elenco delle modifiche mostra ciò che hai scritto e permette di svuotare ogni campo.
+3. L'elenco **Modifiche**, che si apre dalla barra in basso, mostra ciò che hai scritto e permette di svuotare ogni campo.
 
-Il riconoscimento funziona anche sulle scansioni, ma va controllato: può saltare uno spazio o segnalarne uno di troppo, per esempio nei grafici. Quelli lasciati vuoti non cambiano il PDF. Dove manca un campo usa **Aggiungi testo**.
+Il riconoscimento funziona anche sulle scansioni, ma va controllato: può saltare uno spazio o segnalarne uno di troppo, per esempio nei grafici. Quelli lasciati vuoti non cambiano il PDF. Dove manca un campo usa **Aggiungi**.
 
 ## Scansioni
 
-1. Scegli **Riconosci testo**, le pagine e la lingua. Se la pagina è girata, prima raddrizzala con Ruota.
+1. Scegli **Riconosci**, le pagine e la lingua. Se la pagina è girata, prima raddrizzala con Ruota.
 2. Le righe riconosciute si modificano, cercano ed evidenziano come le altre. Rileggile: qualche carattere può essere sbagliato, soprattutto con scansioni poco nitide.
 3. Quando cambi una riga, solo le parole diverse diventano testo nuovo. Se il carattere scelto non somiglia all'originale, cambialo nel riquadro di modifica.
 
@@ -44,17 +44,17 @@ Le parole sostituite vengono tolte dall'immagine. La scrittura a mano di solito 
 
 ## Pagine
 
-Clicca una miniatura per selezionarla; con Ctrl o Maiusc ne selezioni più di una, con **Tutte** l'intero documento. Ruota ed Elimina agiscono sulla selezione. Per riordinare, trascina le miniature o usa le frecce.
+Clicca una miniatura per selezionarla; con Ctrl o Maiusc ne selezioni più di una, con **Tutte** l'intero documento. Ruota ed Elimina, in **Pagine**, agiscono sulla selezione. Per riordinare, trascina le miniature o usa le frecce.
 
 **Aggiungi pagine** inserisce altri PDF, immagini JPG, PNG e WebP o una pagina bianca nel punto scelto.
 
 ## Comprimere
 
-Scegli la qualità, controlla il peso prima e dopo, poi scarica. Si riducono soprattutto le immagini: un PDF di solo testo può essere già compatto.
+In **Documento**, **Comprimi**: scegli la qualità, controlla il peso prima e dopo, poi scarica. Si riducono soprattutto le immagini: un PDF di solo testo può essere già compatto.
 
 ## Dividere
 
-Un file per pagina, uno ogni tot pagine oppure intervalli, per esempio `1-3, 4, 5-8`. I file si scaricano uno per uno o in uno ZIP.
+In **Documento**, **Dividi**: un file per pagina, uno ogni tot pagine oppure intervalli, per esempio `1-3, 4, 5-8`. I file si scaricano uno per uno o in uno ZIP.
 
 ## Scaricare e condividere
 

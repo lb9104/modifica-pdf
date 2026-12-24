@@ -4,17 +4,17 @@
 
 [Edit text](#edit-text) · [Add text](#add-text) · [Highlight](#highlight) · [Find and replace](#find-and-replace) · [Forms](#forms) · [Scans](#scans) · [Pages](#pages) · [Compress](#compress) · [Split](#split) · [Language](#language) · [Shortcuts](#shortcuts) · [Limits](#limits)
 
-Open a PDF by dragging it into the window or with **Choose a file**. On narrow screens the commands are grouped into four menus: Text, Forms, Pages and Document.
+Open a PDF by dragging it into the window or with **Choose a file**. The tools are to the left of the document. On a phone they are at the bottom, and **More** opens the less common ones.
 
 ## Edit text
 
-1. Choose **Edit text** and click a line.
+1. Choose **Edit** and click a line.
 2. Rewrite it and press **Apply**. If you leave it empty, the text is deleted.
 3. If the new line is longer or shorter, choose whether to align it left, centre or right.
 
 ## Add text
 
-Choose **Add text**, click where you want it and type. Font, size, style and colour are in the row below the commands. Drag the text to move it, click it to change it.
+Choose **Add**, click where you want it and type. Font, size, style and colour are in the box above the document. Drag the text to move it, click it to change it.
 
 ## Highlight
 
@@ -26,15 +26,15 @@ Choose **Highlight** and drag over the text. On scans you draw a rectangle. Clic
 
 ## Forms
 
-1. Choose **Detect fields**. The program finds the PDF's form fields and, on pages that have none, the blank spaces drawn on the page: lines, dots, boxes, empty cells, tick boxes and one-character boxes such as those used for codes.
+1. In **Forms** (on a phone, in **More**) choose **Detect fields**. The program finds the PDF's form fields and, on pages that have none, the blank spaces drawn on the page: lines, dots, boxes, empty cells, tick boxes and one-character boxes such as those used for codes.
 2. With **Fill in fields**, tap a field and type. **Next**, Enter or Tab move to the following field. Tick boxes are ticked with a tap; another tap clears them.
-3. The list of changes shows what you wrote and lets you clear each field.
+3. The **Changes** list, opened from the bottom bar, shows what you wrote and lets you clear each field.
 
-Detection also works on scans, but check it: it can miss a space or report one too many, for example in charts. Fields left empty do not change the PDF. Where a field is missing, use **Add text**.
+Detection also works on scans, but check it: it can miss a space or report one too many, for example in charts. Fields left empty do not change the PDF. Where a field is missing, use **Add**.
 
 ## Scans
 
-1. Choose **Recognise text**, the pages and the language. If the page is turned, straighten it first with Rotate.
+1. Choose **Recognise**, the pages and the language. If the page is turned, straighten it first with Rotate.
 2. Recognised lines can be edited, searched and highlighted like any other. Check them: some characters may be wrong, especially on blurry scans.
 3. When you change a line, only the words that differ become new text. If the chosen font does not look like the original, change it in the editing box.
 
@@ -44,17 +44,17 @@ Replaced words are removed from the image. Handwriting is usually not recognised
 
 ## Pages
 
-Click a thumbnail to select it; use Ctrl or Shift to select more than one, or **All** for the whole document. Rotate and Delete act on the selection. To reorder pages, drag the thumbnails or use the arrows.
+Click a thumbnail to select it; use Ctrl or Shift to select more than one, or **All** for the whole document. Rotate and Delete, in **Pages**, act on the selection. To reorder pages, drag the thumbnails or use the arrows.
 
 **Add pages** inserts other PDFs, JPG, PNG and WebP images or a blank page where you choose.
 
 ## Compress
 
-Choose the quality, check the size before and after, then download. Mostly images are reduced: a text-only PDF may already be compact.
+In **Document**, **Compress**: choose the quality, check the size before and after, then download. Mostly images are reduced: a text-only PDF may already be compact.
 
 ## Split
 
-One file per page, one every few pages, or ranges such as `1-3, 4, 5-8`. Files can be downloaded one by one or as a ZIP.
+In **Document**, **Split**: one file per page, one every few pages, or ranges such as `1-3, 4, 5-8`. Files can be downloaded one by one or as a ZIP.
 
 ## Downloading and sharing
 

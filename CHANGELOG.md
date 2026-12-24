@@ -4,6 +4,13 @@
 
 Le versioni seguono lo schema `maggiore.minore.correzione`. L'editor online le riceve subito tutte. I programmi escono meno spesso: ognuno contiene anche le novità delle versioni precedenti.
 
+## 1.6.0 - 24 dicembre 2026
+
+- **Nuovo aspetto dell'editor:** strumenti a sinistra sul computer e in basso sul telefono, ognuno con il suo colore. Al documento resta più spazio.
+- Sul telefono Modifica, Aggiungi, Evidenzia e Trova sono sempre a un tocco; gli altri strumenti stanno in **Altro**.
+- Le opzioni dello strumento compaiono sopra il documento solo quando servono. L'elenco delle modifiche si apre da **Modifiche**.
+- Tenendo premuto Ctrl (Cmd su Mac) si leggono le scorciatoie accanto ai comandi.
+
 ## 1.5.4 - 24 dicembre 2026
 
 - Il numero di versione si legge in piccolo in fondo alla pagina iniziale dell'editor.
