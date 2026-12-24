@@ -62,4 +62,4 @@ Con `SHOT=percorso.png` davanti, le due prove salvano anche una schermata. Windo
 
 ## Limiti noti
 
-PDF con password non apribili; ogni riga è indipendente; calcoli automatici dei moduli non eseguiti; la firma digitale perde validità dopo una modifica; l'app per Mac è provata solo su Mac Intel.
+PDF con password non apribili; ogni riga è indipendente; calcoli automatici dei moduli non eseguiti; la firma digitale perde validità dopo una modifica.

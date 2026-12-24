@@ -19,7 +19,9 @@ If "Windows protected your PC" appears, choose **More info**, then **Run anyway*
 
 ## Mac
 
-Open `mac.dmg` and drag the app to Applications. Try to open it once, then go to **System Settings > Privacy & Security** and choose **Open Anyway**.
+There are two files: `mac-apple-silicon.dmg` for Macs with an M1 chip or later, `mac-intel.dmg` for the others. To find out which one you have, open the Apple menu and choose **About This Mac**: "Chip" means Apple Silicon, "Processor" means Intel.
+
+Open the file and drag the app to Applications. Try to open it once, then go to **System Settings > Privacy & Security** and choose **Open Anyway**.
 
 ## Linux
 
