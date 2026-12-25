@@ -28,9 +28,12 @@ Scegli **Evidenzia** e trascina sul testo. Sulle scansioni disegni un rettangolo
 
 1. In **Moduli** (sul telefono in **Altro**) scegli **Rileva campi**. Il programma trova i campi modulo del PDF e, nelle pagine che non ne hanno, gli spazi disegnati: righe, puntini, riquadri, celle vuote, caselle da barrare e caselle per un carattere alla volta, come quelle del codice fiscale.
 2. Con **Compila campi** tocca un campo e scrivi. **Successivo**, Invio o Tab passano al campo seguente. Le caselle si barrano con un tocco; un altro tocco toglie il segno.
-3. L'elenco **Modifiche**, che si apre dalla barra in basso, mostra ciò che hai scritto e permette di svuotare ogni campo.
+3. **Compila con i miei dati** compare se tra i campi ci sono nome, indirizzo, telefono, email o simili. Apre un modulo: tocca una casella e, se il browser o il telefono ha i tuoi dati salvati, propone di completarla. Controlla e premi **Inserisci nel PDF**. Luogo di nascita, codice fiscale e dati di altre persone vanno scritti a mano. Se lo stesso dato serve più volte, i campi sono divisi in gruppi.
+4. L'elenco **Modifiche**, che si apre dalla barra in basso, mostra ciò che hai scritto e permette di svuotare ogni campo.
 
 Il riconoscimento funziona anche sulle scansioni, ma va controllato: può saltare uno spazio o segnalarne uno di troppo, per esempio nei grafici. Quelli lasciati vuoti non cambiano il PDF. Dove manca un campo usa **Aggiungi**.
+
+I dati salvati li gestisce il browser o il telefono: se non propone nulla, controlla che il completamento automatico sia attivo nelle sue impostazioni. L'editor vede solo ciò che finisce nelle caselle e non lo conserva. Nei programmi per Windows, Mac e Linux questa funzione non c'è.
 
 ## Scansioni
 

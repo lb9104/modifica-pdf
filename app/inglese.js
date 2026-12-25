@@ -54,6 +54,8 @@ Lingua.add('en', {
   'Testo da aggiungere': 'Text to add', 'Caratteri non disponibili: {c}': 'Characters not available: {c}', 'Nuovo testo': 'New text', 'Allineamento': 'Alignment', 'A sinistra': 'Left', 'Al centro': 'Centre', 'A destra': 'Right',
   'Helvetica grassetto': 'Helvetica bold', 'Times grassetto': 'Times bold', 'Courier grassetto': 'Courier bold',
   // moduli
+  'Compila con i miei dati': 'Fill in with my details', 'Tocca un campo: se il browser ha salvato i tuoi dati, propone di compilarli. Controllali prima di inserirli nel PDF.': 'Tap a field: if your browser has saved your details, it offers to fill them in. Check them before adding them to the PDF.',
+  'Inserisci nel PDF': 'Add to the PDF', 'Gruppo {n}': 'Group {n}', 'Scrivi o completa almeno un campo.': 'Type or complete at least one field.', '{n} con i tuoi dati. Rileggi il documento prima di scaricarlo.': '{n} with your details. Read the document again before downloading it.', 'campo compilato': 'field filled in', 'campi compilati': 'fields filled in',
   'Campo': 'Field', 'Compilati {i} di {n}': '{i} of {n} filled in', 'Nessun campo: premi “Rileva campi” per cercarli.': 'No fields: press “Detect fields” to look for them.',
   '(nessuna scelta)': '(no choice)', 'Caselle: {n} caratteri': 'Boxes: {n} characters', 'Campo senza nome': 'Unnamed field', 'Il testo è troppo lungo per questo spazio.': 'The text is too long for this space.',
   'Campo precedente': 'Previous field', 'Precedente': 'Previous', 'Campo successivo': 'Next field', 'Successivo': 'Next', 'Fatto': 'Done',
