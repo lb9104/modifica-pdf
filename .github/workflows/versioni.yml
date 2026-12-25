@@ -118,6 +118,17 @@ jobs:
       - run: npm ci
       - run: npm run test:web
 
+  # Appena le prove del sito passano, la pull request si puo' provare in /test/. Parte dal flusso di main, l'unico che puo' pubblicare.
+  test:
+    needs: web
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: { actions: write }
+    steps:
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh workflow run sito.yml --ref main --repo "$GITHUB_REPOSITORY"
+
   release:
     if: needs.piano.outputs.pubblica == 'true'
     needs: [piano, computer, android, web]
@@ -138,5 +149,5 @@ jobs:
   # I link di download cambiano solo adesso, quando i file esistono.
   sito:
     needs: release
-    permissions: { contents: read, pages: write, id-token: write }
+    permissions: { contents: read, pull-requests: read, pages: write, id-token: write }
     uses: ./.github/workflows/sito.yml

@@ -1,5 +1,6 @@
 name: Sito
 # Sito ed editor online escono a ogni invio su main, senza aspettare i programmi. Dopo una release si ripubblica, per aggiornare i link.
+# In /test/ c'e' la versione in prova: la pull request aperta aggiornata per ultima oppure, se non ce ne sono, una copia di main.
 on:
   push:
     branches: [main]
@@ -8,6 +9,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  pull-requests: read
 # Si parte sempre dall'ultimo main: chi arriva dopo sostituisce chi e' in corso, senza mai tornare indietro.
 concurrency: { group: sito, cancel-in-progress: true }
 defaults: { run: { shell: bash } }
@@ -15,7 +17,7 @@ jobs:
   pubblica:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    permissions: { contents: read, pages: write, id-token: write }
+    permissions: { contents: read, pull-requests: read, pages: write, id-token: write }
     environment: { name: github-pages, url: "${{ steps.sito.outputs.page_url }}" }
     steps:
       - uses: actions/checkout@v7
@@ -32,6 +34,18 @@ jobs:
         run: |
           l="$(grep -oE 'https://github.com/[^"]*/releases/download/[^"]*' dist-web/index.html | sort -u)"; [ -n "$l" ]
           for u in $l; do curl -sfL --retry 3 -r 0-0 -o /dev/null "$u" || { echo "Manca $u: serve prima la release dei programmi"; exit 1; }; done
+      # Un difetto nella versione in prova non ferma il sito: in quel caso /test/ resta una copia di main. Le pull request da altri repo sono escluse.
+      - name: Aggiunge la versione di prova in /test/
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          v="$(gh release view --json tagName --jq .tagName)"; export PROGRAMMI="${v#v}"; da="$PWD/dist-web"; tag=main; rm -rf dist-web/test
+          read -r n sha <<< "$(gh pr list --base main --state open --limit 100 --json number,updatedAt,isCrossRepository,headRefOid --jq 'map(select(.isCrossRepository | not)) | max_by(.updatedAt) // empty | "\(.number) \(.headRefOid)"')" || true
+          if [ -n "$n" ]; then
+            nuova="$RUNNER_TEMP/nuova"
+            if git fetch --depth 1 origin "$sha" && git worktree add --detach "$nuova" "$sha" && (cd "$nuova" && env -u GH_TOKEN npm ci && env -u GH_TOKEN npm run web); then da="$nuova/dist-web"; tag="$n-${sha:0:7}"
+            else echo "::warning::La pull request $n non si compila: in /test/ resta una copia di main"; fi
+          fi
+          node scripts/test.mjs "$da" "$RUNNER_TEMP/test" "$tag"; mv "$RUNNER_TEMP/test" dist-web/test
       - uses: actions/upload-pages-artifact@v5
         with: { path: dist-web }
       - uses: actions/configure-pages@v6
