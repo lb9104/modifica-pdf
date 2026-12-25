@@ -4,7 +4,7 @@
 
 [Edit text](#edit-text) · [Add text](#add-text) · [Highlight](#highlight) · [Find and replace](#find-and-replace) · [Forms](#forms) · [Scans](#scans) · [Pages](#pages) · [Compress](#compress) · [Split](#split) · [Language](#language) · [Shortcuts](#shortcuts) · [Limits](#limits)
 
-Open a PDF by dragging it into the window or with **Choose a file**. The tools are to the left of the document. On a phone they are at the bottom, and **More** opens the less common ones.
+Open a PDF by dragging it into the window or with **Choose a file**. The tools are to the left of the document. On a phone they are at the bottom, and **More** opens the less common ones, split into Forms, Pages and Document.
 
 ## Edit text
 

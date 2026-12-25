@@ -4,6 +4,11 @@
 
 Le versioni seguono lo schema `maggiore.minore.correzione`. L'editor online le riceve subito tutte. I programmi escono meno spesso: ognuno contiene anche le novità delle versioni precedenti.
 
+## 1.7.1 - 25 dicembre 2026
+
+- **Altro**, sul telefono: i comandi sono divisi in Moduli, Pagine e Documento, ognuno con il suo titolo.
+- Corrette le icone **Ruota a sinistra** e **Ruota a destra**, che erano scambiate.
+
 ## 1.7.0 - 24 dicembre 2026
 
 - **Compila con i miei dati:** dopo **Rileva campi**, nome, indirizzo, telefono ed email riconosciuti nel PDF diventano un modulo che il browser o il telefono può completare con i dati salvati. Li controlli e li inserisci tutti insieme. Vale per l'editor online e l'app Android, non per i programmi per computer.

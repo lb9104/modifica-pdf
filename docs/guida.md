@@ -4,7 +4,7 @@
 
 [Modificare il testo](#modificare-il-testo) · [Aggiungere testo](#aggiungere-testo) · [Evidenziare](#evidenziare) · [Trovare e sostituire](#trovare-e-sostituire) · [Moduli](#moduli) · [Scansioni](#scansioni) · [Pagine](#pagine) · [Comprimere](#comprimere) · [Dividere](#dividere) · [Lingua](#lingua) · [Scorciatoie](#scorciatoie) · [Limiti](#limiti)
 
-Apri un PDF trascinandolo nella finestra o con **Scegli un file**. Gli strumenti sono a sinistra del documento. Sul telefono sono in basso, e **Altro** apre quelli meno usati.
+Apri un PDF trascinandolo nella finestra o con **Scegli un file**. Gli strumenti sono a sinistra del documento. Sul telefono sono in basso, e **Altro** apre quelli meno usati, divisi in Moduli, Pagine e Documento.
 
 ## Modificare il testo
 

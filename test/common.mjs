@@ -129,6 +129,11 @@ export async function checkLayout(browser, url, width, height, colorScheme) {
   for (const l of ['it', 'en']) {
     await p.evaluate(l => Lingua.set(l), l); assert.ok((await p.locator('#vs').boundingBox()).y - (await p.locator('#vt').boundingBox()).y < 5, `${at}: barra in basso su due righe`); for (const i of ['#tedit', '#ttext', '#thl', '#tfind']) await inside(i, 44);
     const cut = await p.evaluate(() => [...document.querySelectorAll('#tb button')].filter(b => b.offsetParent && b.scrollWidth > b.clientWidth + 1).map(b => b.textContent)); assert.deepEqual(cut, [], `${at}: scritte tagliate`);
+    if (phone) { // in "Altro" i comandi stanno sotto il titolo del loro gruppo
+      await p.click('#tmore'); const y = await p.evaluate(() => ['fdet', 'tform', 'rl', 'rr', 'add', 'delp', 'tocr', 'comp', 'spl'].map(i => Math.round(document.getElementById(i).getBoundingClientRect().top))), up = Math.max(y[0], y[1]) < Math.min(...y.slice(2, 6)) && Math.max(...y.slice(2, 6)) < Math.min(...y.slice(6)); assert.ok(up, 'gruppi mescolati ' + at + ' ' + y);
+      assert.ok(await p.evaluate(() => ['gform', 'gpages', 'gdoc'].every(i => { const e = document.getElementById(i), s = getComputedStyle(e, '::before'); return s.content === JSON.stringify(e.getAttribute('aria-label')) && parseFloat(s.height) > 10; })), 'manca il titolo di un gruppo ' + at); if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT.replace(/(\.\w+)?$/, `-altro-${width}-${colorScheme}$1`) }); await p.keyboard.press('Escape');
+    }
+    assert.match(await p.innerHTML('#rl'), /M20 13V9/); assert.match(await p.innerHTML('#rr'), /M4 13V9/); // la freccia parte dal lato opposto a quello verso cui gira
     for (const [g, list] of [['#gform', ['#fdet', '#tform']], ['#gpages', ['#rl', '#rr', '#add', '#delp']], ['#gdoc', ['#comp', '#spl']]]) { await p.click(phone ? '#tmore' : g + '>.gb'); for (const i of list) await inside(i, 44); if (phone) await inside('#tocr', 44); await p.keyboard.press('Escape'); assert.ok(await p.isHidden(list[0])); }
   }
   for (const [i, a] of [['#ttext', '#tfont'], ['#thl', '#hcol'], ['#tfind', '#find']]) {
