@@ -26,6 +26,7 @@ Il progetto si porta avanti da Claude Code. Quello che serve sapere sta nel repo
 - Guarda le schermate e il PDF scaricato, non solo l'esito delle prove.
 - Non cambiare parti che non c'entrano con la richiesta.
 - Lavora su un ramo e apri una pull request. **Non unirla senza l'ok di `lb9104`**: unirla a `main` pubblica subito il sito.
+- **Versione di prova:** ogni pull request, passate le prove del sito, si apre su `https://lb9104.github.io/modifica-pdf/test/` (editor in `/test/editor/`). Vale quella aggiornata per ultima; senza pull request aperte è una copia di `main`. Prima di chiedere l'ok manda l'indirizzo a `lb9104`. È pubblica, anche se nessun link ci porta. La prepara `scripts/test.mjs`, che dà nomi diversi a copia locale e lingua salvata: se ne aggiungi altri in un `localStorage` o in una cache, separali anche lì.
 - Prima di unire, controlla quale autore finirà nel commit: il pulsante e l'API di GitHub usano l'email del profilo, che può essere quella personale. Se non è un indirizzo `noreply`, non unire e avvisa.
 - Alla fine scrivi in italiano, in poche righe e senza gergo: cosa è cambiato, cosa hai provato, quali limiti restano.
 

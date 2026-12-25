@@ -63,7 +63,7 @@ If you add a library, add it to `scripts/licenze.mjs` too: without its licence t
 1. Describe what is new in `CHANGELOG.md` and `CHANGELOG.en.md`, in a section with the new number.
 2. Raise the version: `npm version minor --no-git-tag-version`.
 3. Only if the apps should come out too: `npm run programmi`. It sets `programmi` in `package.json` to the current version and updates the download links in both READMEs.
-4. Open a pull request: GitHub builds and tests everything, on every system. When you merge it into `main`, the website and the online editor are published right away. If you did step 3, GitHub also builds the apps again, creates the release with the changes of every version since the last one, and updates the links on the website.
+4. Open a pull request: GitHub builds and tests everything, on every system. Once the website tests pass, you can try the new version at [/test/](https://lb9104.github.io/modifica-pdf/test/), marked TEST. When you merge it into `main`, the website and the online editor are published right away. If you did step 3, GitHub also builds the apps again, creates the release with the changes of every version since the last one, and updates the links on the website.
 
 The Android app is signed with the key in the `ANDROID_KEYSTORE` and `ANDROID_KEYSTORE_PASSWORD` secrets. Without the same key, updates cannot be installed over the previous version.
 
