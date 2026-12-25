@@ -7,6 +7,7 @@ Le versioni seguono lo schema `maggiore.minore.correzione`. L'editor online le r
 ## 1.7.0 - 24 dicembre 2026
 
 - **Compila con i miei dati:** dopo **Rileva campi**, nome, indirizzo, telefono ed email riconosciuti nel PDF diventano un modulo che il browser o il telefono può completare con i dati salvati. Li controlli e li inserisci tutti insieme. Vale per l'editor online e l'app Android, non per i programmi per computer.
+- **Moduli sul telefono:** il campo che stai compilando sale in cima al documento, così la tastiera non lo copre più.
 
 ## 1.6.0 - 24 dicembre 2026
 

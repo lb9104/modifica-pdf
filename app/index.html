@@ -127,6 +127,8 @@ var early = { file: null, off: false };
 #hint{margin:0;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#zv{font-variant-numeric:tabular-nums}
 @keyframes pop{40%{scale:1.12}}#vs.pop{animation:pop .3s}
 #stat{grid-row:4;display:flex;align-items:center;gap:2px;border-top:1px solid var(--line);padding:0 8px;font-size:14px}#stat span{padding:0 8px;white-space:nowrap}#stat .sp{flex:1}#zv{min-width:5.2em;text-align:center}
+/* Con la tastiera sullo schermo il campo sale in cima: sotto l'ultima pagina serve posto per scorrere, e il riquadro delle opzioni si fa da parte. */
+@media(pointer:coarse){#app[data-tool=form] #pages{padding-bottom:75vh}#app.typing #ctx{visibility:hidden}}
 #editor,#fed{position:absolute;z-index:10;background:var(--bg);border-radius:18px;padding:12px;display:grid;gap:8px;box-shadow:var(--card)}
 #editor .row,#fed .row{gap:6px}#fed label{font-weight:600;font-size:14px;overflow-wrap:anywhere}#fed textarea{font:16px/1.4 Inter,system-ui,sans-serif;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:100%;height:96px;resize:vertical}#fed select[multiple]{height:140px}#fderr{color:var(--err);font-size:14px;margin:0}#fderr:empty{display:none}#editor select,#fed select{font:15px Inter,system-ui,sans-serif;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:inherit;padding:0 8px;flex:1 1 110px}
 #edmsg{color:var(--err);font-size:14px;margin:0}#edmsg:empty,#msg:empty,#pinfo:empty,.out:empty,#terr:empty{display:none}#terr{color:var(--err)!important}
@@ -528,7 +530,7 @@ function openEd(s, b, t) {
   ed.style.left = Math.max(q.left + 8, Math.min(r.left - 10, q.right - w - 20)) - p.left + 'px'; ed.style.top = r.bottom - p.top + 6 + 'px';
   $('val').focus({ preventScroll: true }); ed.scrollIntoView({ block: 'nearest' });
 }
-function closeEd() { $('editor').hidden = true; document.body.append($('editor')); cur = null; if (ff) { const e = ff.el; ff = null; e.classList.remove('now', 'live', 'ml'); e.textContent = ''; } $('fed').hidden = true; document.body.append($('fed')); }
+function closeEd() { $('editor').hidden = true; document.body.append($('editor')); cur = null; if (ff) { const e = ff.el; ff = null; $('app').classList.remove('typing'); e.classList.remove('now', 'live', 'ml'); e.textContent = ''; } $('fed').hidden = true; document.body.append($('fed')); }
 $('esc').onclick = closeEd;
 $('editor').onsubmit = e => {
   e.preventDefault(); if (!cur) return;
@@ -565,17 +567,24 @@ function enter(t) {
   if (f.kind === 'check') { const v = filled(f); setFill(f, v === x.on ? (f.radio ? v : '') : x.on); return; }
   openField(b, x, t);
 }
+const touch = matchMedia('(pointer:coarse)');
+function lift() { // porta il campo aperto in cima alla parte visibile: la tastiera del telefono copre quella bassa
+  if (!ff || !touch.matches) return; const v = window.visualViewport, top = Math.max(pane.getBoundingClientRect().top, v ? v.offsetTop : 0) + 14; pane.scrollTop += ff.el.getBoundingClientRect().top - top;
+}
+if (window.visualViewport) { let h = visualViewport.height; visualViewport.addEventListener('resize', () => { const less = visualViewport.height < h - 80; h = visualViewport.height; if (less && visualViewport.scale < 1.01) lift(); }); }
 function openField(b, x, t) {
   closeEd(); const f = x.f, v = filled(f), ed = $('fed'), sel = f.kind === 'choice' && !(f.free && !f.options.some(o => o.v === v) && v), c = document.createElement(sel ? 'select' : f.multi ? 'textarea' : 'input'); c.id = 'fdval';
   if (sel) { if (f.many) c.multiple = true; else c.append(new Option(T('(nessuna scelta)'), '')); c.append(...f.options.map(o => new Option(o.t, o.v))); const s = v.split('\n'); [...c.options].forEach(o => { o.selected = f.many ? s.includes(o.value) : o.value === v; }); }
   else { if (!f.multi) c.type = f.secret ? 'password' : 'text'; if (f.max) c.maxLength = f.max; c.autocomplete = Forms.personal(f) || 'off'; if (Forms.personal(f)) c.name = Forms.personal(f); c.spellcheck = false; c.value = v; }
   $('fdlab').textContent = f.label || (f.shape === 'comb' ? T('Caselle: {n} caratteri', { n: f.max }) : T('Campo senza nome')); $('fdlab').htmlFor = 'fdval'; $('fdin').replaceChildren(c); $('fderr').textContent = ''; t.classList.add('now');
   const show = () => { const t = ff.el; t.classList.add('live'); t.classList.toggle('ml', !!f.multi); t.style.fontSize = (f.real ? Math.min(12, x.h * .7) : Engine.fillLayout(f, c.value).size) * b.k + 'px'; t.textContent = c.value; };
+  if (touch.matches) { $('app').classList.add('typing'); $('note').hidden = true; }
   ff = { x, b, el: t, c, show }; c.oninput = () => { $('fderr').textContent = ''; if (!sel && !f.secret) { ff.typed = true; show(); } };
   c.onkeydown = e => { if (e.key === 'Tab') { e.preventDefault(); walk(e.shiftKey ? -1 : 1); } else if (e.key === 'Enter' && !f.multi) { e.preventDefault(); walk(1); } };
   b.el.append(ed); ed.hidden = false; const r = t.getBoundingClientRect(), p = b.el.getBoundingClientRect(), q = pane.getBoundingClientRect(), w = Math.min(q.width - 16, Math.max(340, Math.min(r.width + 20, 520))); ed.style.width = w + 'px'; ed.style.left = Math.max(q.left + 8, Math.min(r.left - 10, q.right - w - 20)) - p.left + 'px';
-  const below = r.bottom - p.top + 8, high = ed.offsetHeight; ed.style.top = (below + high > b.el.offsetHeight + 12 && r.top - p.top - high - 8 > 0 ? r.top - p.top - high - 8 : below) + 'px';
-  c.focus({ preventScroll: true }); if (c.select && !f.multi) c.select(); t.scrollIntoView({ block: 'nearest' }); ed.scrollIntoView({ block: 'nearest' });
+  const below = r.bottom - p.top + 8, high = ed.offsetHeight; ed.style.top = (!touch.matches && below + high > b.el.offsetHeight + 12 && r.top - p.top - high - 8 > 0 ? r.top - p.top - high - 8 : below) + 'px';
+  if (touch.matches) { t.scrollIntoView({ block: 'nearest' }); lift(); } // prima della tastiera, cosi' il telefono non sposta la pagina da solo
+  c.focus({ preventScroll: true }); if (c.select && !f.multi) c.select(); if (!touch.matches) { t.scrollIntoView({ block: 'nearest' }); ed.scrollIntoView({ block: 'nearest' }); }
 }
 function refuse(f, v) { // perche' il valore non puo' essere scritto in quel campo
   const bad = v === f.value ? [] : Engine.missing(f.kind === 'choice' ? v.split('\n').map(k => f.options.find(o => o.v === k)?.t ?? k).join('') : v, { font: 'Helvetica' }); if (bad.length) return T('Caratteri non disponibili: {c}', { c: bad.join(' ') });

@@ -172,3 +172,16 @@ export async function checkKinds(p) {
     'Comune di nascita': '', 'nato a': '', 'Nome del padre': '', 'Nome del corso': '', 'Name of course': '', 'Nome utente': '', 'Codice fiscale': '', IBAN: '', Data: '', Firma: '', 'Stato civile': '' };
   assert.deepEqual(await p.evaluate(l => Object.fromEntries(l.map(k => [k, Forms.personal({ kind: 'text', label: k })])), Object.keys(T)), T); assert.equal(await p.evaluate(() => Forms.personal({ kind: 'text', label: 'Nome', secret: true }) + Forms.personal({ kind: 'check', label: 'Nome' })), '');
 }
+// Sul telefono la tastiera copre la parte bassa senza rimpicciolire la pagina: campo e riquadro per scrivere devono stare sopra, anche per l'ultimo campo dell'ultima pagina.
+export async function checkKeyboard(browser, url, width, height, keys) {
+  const c = await browser.newContext({ timezoneId: 'Europe/Rome', serviceWorkers: 'block', viewport: { width, height }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }), p = await c.newPage(), errors = []; p.on('pageerror', e => errors.push(e.message)); await p.goto(url);
+  const d = await PDFDocument.load(await minePdf()), F = d.getForm(), last = d.addPage([595, 842]); for (const [n, y] of [['in_alto', 800], ['in_fondo', 12]]) F.createTextField(n).addToPage(last, { x: 330, y, width: 200, height: 22 });
+  await p.setInputFiles('#file', { name: 'tastiera.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await d.save()) }); await p.waitForSelector('.pg canvas'); await p.waitForTimeout(400);
+  await p.evaluate(() => document.querySelector('#fdet').click()); await p.waitForFunction(() => !document.querySelector('#fdet').disabled); await p.waitForTimeout(400);
+  const see = async at => { await p.waitForTimeout(350); const v = await p.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(), f = r('.f.now'), e = r('#fed'), x = f.left + f.width / 2, y = f.top + f.height / 2; return { name: document.querySelector('#fdlab').textContent, top: f.top, low: f.bottom, box: e.top, end: e.bottom, bar: r('#top').bottom, left: f.left, right: f.right, free: !!document.elementFromPoint(x, y)?.closest('.f.now'), on: document.activeElement.id === 'fdval' }; });
+    const s = `${at} ${width}x${height}: ${JSON.stringify(v)}`; assert.ok(v.top >= v.bar && v.free && v.on && v.left >= 0 && v.right <= width, 'campo coperto ' + s); assert.ok(v.end <= height - keys && (v.box >= v.low || v.end <= v.top), 'riquadro sotto la tastiera ' + s); return v.name; };
+  await p.locator('.f[aria-label^="codice_fiscale"]').tap(); await see('tocco'); if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT.replace(/(\.\w+)?$/, `-tastiera-${width}$1`) });
+  const seen = []; for (let i = 0; i < 6; i++) { await p.fill('#fdval', 'Prova ' + i); await p.tap('#fnext'); seen.push(await see('successivo')); } assert.deepEqual(seen, ['Cognome', 'Indirizzo', 'Telefono', 'Nato a', 'in_alto', 'in_fondo']);
+  if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT.replace(/(\.\w+)?$/, `-tastiera-fondo-${width}$1`) });
+  await p.tap('#fdone'); await p.waitForTimeout(400); assert.ok(await p.isVisible('#ctx')); assert.equal(await p.textContent('#fhint'), 'Compilati 6 di 12'); assert.deepEqual(errors, []); await c.close();
+}

@@ -53,6 +53,7 @@ Con `SHOT=percorso.png` davanti, le due prove salvano anche una schermata. Windo
 - **Peso dei programmi:** quasi tutto è Electron. Per l'AppImage si usa `zstd`: con `xz` pesa meno, ma per aprirsi impiega oltre 40 secondi. `scripts/alleggerisci.cjs` toglie da Windows solo `dxcompiler.dll`, che serve a WebGPU.
 - **Campi disegnati** (`forms.js`): si riconoscono dalla pagina disegnata a 144 punti per pollice. Se cambi una soglia, prova anche un modulo scansionato e leggermente storto, un indice con i puntini e un foglio a quadretti.
 - **Compila con i miei dati** (`#dmine`): `Forms.personal` dà un tipo solo ai campi dal nome chiaro. Nel dubbio nessuno: nascita, codice fiscale e dati di altre persone restano fuori. Nei programmi per computer è nascosto, perché Electron non ha il completamento automatico.
+- **Tastiera del telefono:** copre la pagina senza rimpicciolirla. `lift()` porta in cima il campo aperto, prima di dargli il cursore; `checkKeyboard` lo prova anche per l'ultimo campo dell'ultima pagina. Con il tocco il riquadro sta sempre sotto il campo.
 - Un aggiornamento del documento avviene mentre l'utente può già scrivere nel campo successivo: non chiudere i riquadri aperti (`ff`) quando la pagina si ridisegna.
 
 ## Prima di pubblicare

@@ -7,6 +7,7 @@ Versions follow the `major.minor.patch` scheme. The online editor gets all of th
 ## 1.7.0 - 24 December 2026
 
 - **Fill in with my details:** after **Detect fields**, the name, address, phone and email fields found in the PDF become a form that your browser or phone can complete with your saved details. You check them and add them all at once. Works in the online editor and the Android app, not in the desktop apps.
+- **Forms on phones:** the field you are filling in moves to the top of the document, so the keyboard no longer covers it.
 
 ## 1.6.0 - 24 December 2026
 
