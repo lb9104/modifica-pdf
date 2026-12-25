@@ -4,7 +4,7 @@
 
 [Edit text](#edit-text) · [Add text](#add-text) · [Highlight](#highlight) · [Find and replace](#find-and-replace) · [Forms](#forms) · [Scans](#scans) · [Pages](#pages) · [Compress](#compress) · [Split](#split) · [Language](#language) · [Shortcuts](#shortcuts) · [Limits](#limits)
 
-Open a PDF by dragging it into the window or with **Choose a file**. The tools are to the left of the document. On a phone they are at the bottom, and **More** opens the less common ones, split into Forms, Pages and Document.
+Open a PDF by dragging it into the window or with **Choose a file**. The tools are split into **Text**, **Forms**, **Pages** and **Document**. On a computer they are on the left, with the Text tools always visible. On a phone the categories are at the bottom: tap one to see its tools.
 
 ## Edit text
 
@@ -26,7 +26,7 @@ Choose **Highlight** and drag over the text. On scans you draw a rectangle. Clic
 
 ## Forms
 
-1. In **Forms** (on a phone, in **More**) choose **Detect fields**. The program finds the PDF's form fields and, on pages that have none, the blank spaces drawn on the page: lines, dots, boxes, empty cells, tick boxes and one-character boxes such as those used for codes.
+1. In **Forms** choose **Detect fields**. The program finds the PDF's form fields and, on pages that have none, the blank spaces drawn on the page: lines, dots, boxes, empty cells, tick boxes and one-character boxes such as those used for codes.
 2. With **Fill in fields**, tap a field and type. **Next**, Enter or Tab move to the following field. Tick boxes are ticked with a tap; another tap clears them.
 3. **Fill in with my details** appears when the fields include a name, address, phone, email or similar. It opens a form: tap a box and, if your browser or phone has your details saved, it offers to complete it. Check them and press **Add to the PDF**. Place of birth, tax codes and other people's details must be typed by hand. If the same detail is needed more than once, the fields are split into groups.
 4. The **Changes** list, opened from the bottom bar, shows what you wrote and lets you clear each field.
@@ -37,7 +37,7 @@ Saved details are managed by your browser or phone: if it offers nothing, check 
 
 ## Scans
 
-1. Choose **Recognise**, the pages and the language. If the page is turned, straighten it first with Rotate.
+1. In **Document** choose **Recognise text**, then the pages and the language. If the page is turned, straighten it first with Rotate.
 2. Recognised lines can be edited, searched and highlighted like any other. Check them: some characters may be wrong, especially on blurry scans.
 3. When you change a line, only the words that differ become new text. If the chosen font does not look like the original, change it in the editing box.
 

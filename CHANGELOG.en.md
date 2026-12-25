@@ -4,9 +4,9 @@
 
 Versions follow the `major.minor.patch` scheme. The online editor gets all of them right away. The apps come out less often: each one also includes the changes of the versions before it.
 
-## 1.7.1 - 25 December 2026
+## 1.8.0 - 25 December 2026
 
-- **More**, on phones: commands are split into Forms, Pages and Document, each with its own heading.
+- **Tools in categories:** Text, Forms, Pages and Document. On phones the bottom bar shows only these four, and **Text** has the icon of the tool in use. On computers the Text tools stay visible and **Recognise text** moves to Document.
 - Fixed the **Rotate left** and **Rotate right** icons, which were swapped.
 
 ## 1.7.0 - 24 December 2026

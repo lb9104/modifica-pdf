@@ -4,9 +4,9 @@
 
 Le versioni seguono lo schema `maggiore.minore.correzione`. L'editor online le riceve subito tutte. I programmi escono meno spesso: ognuno contiene anche le novità delle versioni precedenti.
 
-## 1.7.1 - 25 dicembre 2026
+## 1.8.0 - 25 dicembre 2026
 
-- **Altro**, sul telefono: i comandi sono divisi in Moduli, Pagine e Documento, ognuno con il suo titolo.
+- **Strumenti in categorie:** Testo, Moduli, Pagine e Documento. Sul telefono la barra in basso mostra solo queste quattro, e **Testo** ha l'icona dello strumento in uso. Sul computer gli strumenti di Testo restano sempre in vista e **Riconosci testo** passa in Documento.
 - Corrette le icone **Ruota a sinistra** e **Ruota a destra**, che erano scambiate.
 
 ## 1.7.0 - 24 dicembre 2026
