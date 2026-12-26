@@ -4,7 +4,7 @@
 
 [Modificare il testo](#modificare-il-testo) · [Aggiungere testo](#aggiungere-testo) · [Evidenziare](#evidenziare) · [Trovare e sostituire](#trovare-e-sostituire) · [Moduli](#moduli) · [Scansioni](#scansioni) · [Pagine](#pagine) · [Comprimere](#comprimere) · [Dividere](#dividere) · [Lingua](#lingua) · [Scorciatoie](#scorciatoie) · [Limiti](#limiti)
 
-Apri un PDF trascinandolo nella finestra o con **Scegli un file**. Gli strumenti sono a sinistra del documento. Sul telefono sono in basso, e **Altro** apre quelli meno usati.
+Apri un PDF trascinandolo nella finestra o con **Scegli un file**. Gli strumenti sono divisi in **Testo**, **Moduli**, **Pagine** e **Documento**. Sul computer stanno a sinistra, con quelli di Testo sempre in vista. Sul telefono le categorie sono in basso: toccane una per vedere i suoi strumenti.
 
 ## Modificare il testo
 
@@ -26,7 +26,7 @@ Scegli **Evidenzia** e trascina sul testo. Sulle scansioni disegni un rettangolo
 
 ## Moduli
 
-1. In **Moduli** (sul telefono in **Altro**) scegli **Rileva campi**. Il programma trova i campi modulo del PDF e, nelle pagine che non ne hanno, gli spazi disegnati: righe, puntini, riquadri, celle vuote, caselle da barrare e caselle per un carattere alla volta, come quelle del codice fiscale.
+1. In **Moduli** scegli **Rileva campi**. Il programma trova i campi modulo del PDF e, nelle pagine che non ne hanno, gli spazi disegnati: righe, puntini, riquadri, celle vuote, caselle da barrare e caselle per un carattere alla volta, come quelle del codice fiscale.
 2. Con **Compila campi** tocca un campo e scrivi. **Successivo**, Invio o Tab passano al campo seguente. Le caselle si barrano con un tocco; un altro tocco toglie il segno.
 3. **Compila con i miei dati** compare se tra i campi ci sono nome, indirizzo, telefono, email o simili. Apre un modulo: tocca una casella e, se il browser o il telefono ha i tuoi dati salvati, propone di completarla. Controlla e premi **Inserisci nel PDF**. Luogo di nascita, codice fiscale e dati di altre persone vanno scritti a mano. Se lo stesso dato serve più volte, i campi sono divisi in gruppi.
 4. L'elenco **Modifiche**, che si apre dalla barra in basso, mostra ciò che hai scritto e permette di svuotare ogni campo.
@@ -37,7 +37,7 @@ I dati salvati li gestisce il browser o il telefono: se non propone nulla, contr
 
 ## Scansioni
 
-1. Scegli **Riconosci**, le pagine e la lingua. Se la pagina è girata, prima raddrizzala con Ruota.
+1. In **Documento** scegli **Riconosci testo**, poi le pagine e la lingua. Se la pagina è girata, prima raddrizzala con Ruota.
 2. Le righe riconosciute si modificano, cercano ed evidenziano come le altre. Rileggile: qualche carattere può essere sbagliato, soprattutto con scansioni poco nitide.
 3. Quando cambi una riga, solo le parole diverse diventano testo nuovo. Se il carattere scelto non somiglia all'originale, cambialo nel riquadro di modifica.
 

@@ -30,7 +30,7 @@ Lingua.add('en', {
   // barra in alto e strumenti
   'Annulla (Ctrl+Z)': 'Undo (Ctrl+Z)', 'Annulla': 'Undo', 'Ripeti (Ctrl+Y)': 'Redo (Ctrl+Y)', 'Ripeti': 'Redo',
   'Apri un altro PDF': 'Open another PDF', 'Apri': 'Open', 'Ctrl+S': 'Ctrl+S', 'Ctrl+F': 'Ctrl+F',
-  'Strumenti': 'Tools', 'Testo': 'Text', 'Modifica': 'Edit', 'Aggiungi': 'Add', 'Altro': 'More', 'Trova e sostituisci (Ctrl+F)': 'Find and replace (Ctrl+F)', 'Modifica testo': 'Edit text', 'Aggiungi testo': 'Add text', 'Evidenzia': 'Highlight', 'Trova': 'Find', 'Riconosci testo': 'Recognise text',
+  'Strumenti': 'Tools', 'Testo': 'Text', 'Modifica': 'Edit', 'Aggiungi': 'Add', 'Trova e sostituisci (Ctrl+F)': 'Find and replace (Ctrl+F)', 'Modifica testo': 'Edit text', 'Aggiungi testo': 'Add text', 'Evidenzia': 'Highlight', 'Trova': 'Find', 'Riconosci testo': 'Recognise text',
   'Moduli': 'Forms', 'Rileva campi': 'Detect fields', 'Compila campi': 'Fill in fields',
   'Pagine': 'Pages', 'Ruota a sinistra': 'Rotate left', 'Ruota a destra': 'Rotate right', 'Ruota le pagine selezionate a sinistra': 'Rotate the selected pages left', 'Ruota le pagine selezionate a destra': 'Rotate the selected pages right',
   'Aggiungi pagine': 'Add pages', 'Elimina pagina': 'Delete page', 'Elimina pagine': 'Delete pages', 'Elimina le pagine selezionate': 'Delete the selected pages',

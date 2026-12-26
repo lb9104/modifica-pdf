@@ -70,25 +70,25 @@ var early = { file: null, off: false };
 #top button{position:relative}#app.keys [data-k]{position:relative}#app.keys [data-k]:enabled::before{content:attr(data-k);position:absolute;right:-1px;top:-1px;min-width:17px;height:17px;padding:0 4px;border-radius:5px;background:var(--ink);color:var(--bg);font:600 11px/17px Inter,system-ui,sans-serif;text-align:center;z-index:1}
 #top .main{width:44px;padding:0;margin-inline:4px}#top button:disabled{opacity:.55}#top .main:disabled{opacity:1;background:none;color:var(--soft);border-color:var(--line)}
 #fname{flex:1;font:600 17px/1.2 "Space Grotesk",Inter,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-/* Strumenti: colonna a sinistra; fino a 640 px barra in basso con i quattro principali e "Altro", che raccoglie il resto. */
+/* Strumenti in quattro categorie: Testo, Moduli, Pagine, Documento. Colonna a sinistra, con gli strumenti di Testo sempre in vista; fino a 640 px barra in basso, e ogni categoria apre il suo riquadro. */
 #tb{grid-area:2/1/-1/2;display:flex;flex-direction:column;gap:2px;padding:10px 6px;overflow:hidden auto;scrollbar-width:none;border:solid var(--line);border-width:1px 1px 0 0;background:var(--bg);--a:#dfe3ea;--b:#b9c1ce}
 #tb button{flex:none;border:0;flex-direction:column;gap:4px;min-height:60px;padding:4px 2px;font-size:12.5px;font-weight:500;white-space:nowrap}
 #tb svg{width:34px;height:34px;padding:6px;border-radius:11px;background:color-mix(in srgb,var(--b) 30%,var(--bg));transition:background-color .15s}
-#tb button:hover:enabled:not([aria-pressed=true]){background:var(--hover)}#tb button[aria-pressed=true],#tb .act>.gb{background:linear-gradient(135deg,var(--a),var(--b));color:#0c0c0c;font-weight:650;box-shadow:0 3px 10px color-mix(in srgb,var(--b) 45%,transparent)}#tb button[aria-pressed=true] svg,#tb .act>.gb svg{background:#ffffff8c}
-#tb .gb[aria-expanded=true]{background:var(--hover)}#tb hr{flex:none;width:44px;margin:6px auto;border:0;border-top:1px solid var(--line)}
+#tb button:hover:enabled:not([aria-pressed=true],.act>*){background:var(--hover)}#tb button[aria-pressed=true],#tb .act>.gb{background:linear-gradient(135deg,var(--a),var(--b));color:#0c0c0c;font-weight:650;box-shadow:0 3px 10px color-mix(in srgb,var(--b) 45%,transparent)}#tb button[aria-pressed=true] svg,#tb .act>.gb svg{background:#ffffff8c}
+#tb :not(.act)>.gb[aria-expanded=true]{background:var(--hover)}#tb hr{flex:none;width:44px;margin:6px auto;border:0;border-top:1px solid var(--line)}
 #tedit{--a:#ffd36b;--b:#ff8f66}#ttext{--a:#ffc2d1;--b:#f2809f}#thl{--a:#d9f59a;--b:#8fd672}#tfind{--a:#bfe3ff;--b:#7db8fb}#gform{--a:#b4f0e2;--b:#5ecdbb}#tocr{--a:#ddd2ff;--b:#ab97fa}#gpages{--a:#ecc9f2;--b:#cf94de}#gdoc{--a:#d3dcf0;--b:#9db0d6}
-#gmore,#gmore>.gi,#tb .g>.gi.x{display:contents}#gmore>.gb{display:none}
-.gi{display:flex;gap:2px}#fmt .gi{gap:8px}#fmt:not(.min)>.gb{display:none}#tb .g:not(#gmore){display:grid;flex:none}
+#gtext,#gtext>.gi{display:contents}#gtext>.gb{display:none}#gtext::before{content:attr(aria-label);flex:none;text-align:center;font-size:12px;font-weight:650;color:var(--soft);padding-bottom:2px}
+#gtext,#gtext[data-on=tedit]{--a:#ffd36b;--b:#ff8f66}#gtext[data-on=ttext]{--a:#ffc2d1;--b:#f2809f}#gtext[data-on=thl]{--a:#d9f59a;--b:#8fd672}#gtext[data-on=tfind]{--a:#bfe3ff;--b:#7db8fb}
+.gi{display:flex;gap:2px}#fmt .gi{gap:8px}#fmt:not(.min)>.gb{display:none}#tb .menu{display:grid;flex:none}
 #fmt>.gb::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.8px 1.8px 0;transform:rotate(45deg) translate(-2px,-2px);flex:none}
 #ctx .gb svg{display:none}#ctx .gb{gap:8px;padding:0 12px;border-color:var(--line);font-weight:500}
 .min>.gi,#tb .menu>.gi{display:none;position:fixed;z-index:40;background:var(--bg);border-radius:16px;padding:8px;box-shadow:var(--card);max-width:calc(100vw - 16px)}.min.open>.gi,#tb .menu.open>.gi{display:flex}
 #tb .menu>.gi{flex-direction:column;min-width:230px}#tb .menu>.gi button{flex-direction:row;justify-content:flex-start;gap:12px;min-height:48px;padding:0 10px;font-size:15px}
 @media(max-width:640px){
 #app{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr)}#tb{grid-area:4/1;flex-direction:row;gap:2px;padding:5px 6px max(5px,env(safe-area-inset-bottom));overflow:visible;border-width:1px 0 0;z-index:18}
-#tb>button,#gmore>.gb{flex:1 1 0;display:inline-flex;min-height:58px}#tb hr{display:none}#gmore{display:flex;flex:1 1 0}
-#gmore>.gi{display:none;position:fixed;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:40;background:var(--bg);border-radius:20px;padding:10px;box-shadow:var(--card);grid-template-columns:1fr 1fr;gap:2px;max-height:calc(100dvh - 150px);overflow:auto}#gmore.open>.gi{display:grid}
-#tb #gmore .menu,#tb #gmore .menu>.gi{display:contents}#gmore .menu>.gb{display:none}
-#tb #gmore>.gi button:not(.gb){flex-direction:row;justify-content:flex-start;gap:10px;min-height:50px;padding:0 8px;font-size:14.5px;white-space:normal;text-align:left}}
+#tb hr,#gtext::before{display:none}#tb .g{display:flex;flex:1 1 0}#tb .g>.gb{display:inline-flex;flex:1 1 0;min-height:58px}
+#tb .g>.gi{display:none;position:fixed;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:40;max-width:none;border-radius:20px;padding:10px;box-shadow:var(--card);grid-template-columns:1fr 1fr;gap:4px;max-height:calc(100dvh - 150px);overflow:auto}#tb .g.open>.gi{display:grid}
+#tb .g>.gi button{flex-direction:row;justify-content:flex-start;gap:10px;min-height:52px;padding:0 8px;font-size:14.5px;white-space:normal;text-align:left}}
 @media(max-height:620px) and (min-width:641px){#tb button{min-height:48px;gap:1px;font-size:12px}#tb svg{width:28px;height:28px;padding:4px}#tb hr{margin:2px auto}#tb{padding-block:4px}}
 /* Opzioni dello strumento: riquadro sopra il documento, solo quando servono. room() gli lascia il posto senza spostare la pagina. */
 #ctx{grid-area:1/2;align-self:start;justify-self:center;z-index:9;margin:10px;max-width:calc(100% - 20px);background:var(--bg);border-radius:18px;box-shadow:var(--card);display:flex;align-items:center;gap:8px;min-height:56px;padding:6px 10px;overflow-x:auto;scrollbar-width:thin;font-size:15px}
@@ -145,8 +145,8 @@ input[type=radio],#cs{width:18px;height:18px;accent-color:#0c0c0c;flex:none}dial
 @media(max-width:900px){#ctx p{white-space:normal;font-size:13px;line-height:1.3}#ctx>div{flex:0 1 auto}#fopt{flex-wrap:wrap}#hopt{flex-wrap:wrap}#ctx #hhint{flex:1 1 180px;min-height:44px;align-content:center}#ctx #thint{flex:1 1 90px;min-width:90px}}
 @media(max-width:640px){#tok{order:-1}#thumbs{position:absolute;left:0;top:0;bottom:0;z-index:15;box-shadow:6px 0 20px #0003}#side{width:min(290px,86vw);padding-bottom:84px}#tl{padding-bottom:84px}#pages{padding:12px 8px 96px}.lg{display:none}#top{padding:6px 8px}#stat{grid-row:3;align-self:end;justify-self:center;z-index:16;margin:10px 8px;max-width:calc(100% - 16px);border:0;border-radius:18px;background:var(--bg);box-shadow:var(--card);padding:0 4px;font-size:13px;gap:0;display:grid;grid-template-columns:auto minmax(0,auto) repeat(4,auto)}#stat>*{grid-row:2}#pno{overflow:hidden;text-overflow:ellipsis}#stat .sp,#zf{display:none}#stat span{padding:0 3px}#app #stat button.i{padding:0 8px;min-width:36px;font-size:13px;gap:0;white-space:nowrap}#zv{min-width:3.2em}#stat #hint{grid-area:1/1/2/-1;text-align:center;padding:8px 8px 0}#app.touched #hint{display:none}}
 /* Effetto vetro solo sui riquadri sopra il documento; pieno per chi riduce la trasparenza nel sistema. */
-#ctx,.min>.gi,#tb .menu>.gi,#gmore>.gi{background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5)}
-@media(max-width:640px){#stat{background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5)}#tb #gmore .menu>.gi{background:none;-webkit-backdrop-filter:none;backdrop-filter:none}}
+#ctx,.min>.gi,#tb .menu>.gi{background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5)}
+@media(max-width:640px){#stat{background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5)}#tb #gtext>.gi{background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5)}}
 #ctx:has(.g.open){background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none} /* con il filtro il menu Stile si aprirebbe dentro il riquadro, tagliato */
 @media(prefers-reduced-transparency:reduce){:root{--glass:var(--bg)}}
 @media(max-width:374px){#stat{padding:0 2px;gap:0}#app #stat button.i{padding:0 4px;min-width:0;font-size:12px}#stat #zv{min-width:2.8em}#stat span{padding:0 2px;font-size:12px}}
@@ -156,17 +156,15 @@ input[type=radio],#cs{width:18px;height:18px;accent-color:#0c0c0c;flex:none}dial
     <button class="i" id="undo" data-k="Z" title="Annulla (Ctrl+Z)" aria-label="Annulla" disabled data-ic="undo"></button><button class="i" id="redo" data-k="Y" title="Ripeti (Ctrl+Y)" aria-label="Ripeti" disabled data-ic="redo"></button>
     <button class="i" id="other" title="Apri un altro PDF" aria-label="Apri un altro PDF" data-ic="open"><span class="lg">Apri</span></button><button class="i" id="share" title="Condividi il PDF" aria-label="Condividi il PDF" disabled hidden data-ic="share"></button><button id="save" data-k="S" class="main" title="Scarica il PDF (Ctrl+S)" aria-label="Scarica il PDF" disabled data-ic="save"></button><span data-lingua></span></header>
   <div id="tb" role="toolbar" aria-label="Strumenti">
+    <div class="g" id="gtext" role="group" aria-label="Testo" data-on="tedit"><button type="button" class="gb" aria-haspopup="true" aria-expanded="false" data-ic="edit"><span>Testo</span></button><div class="gi">
     <button id="tedit" data-tool="edit" aria-pressed="true" title="Modifica testo" aria-label="Modifica testo" data-ic="edit">Modifica</button>
     <button id="ttext" data-tool="text" aria-pressed="false" title="Aggiungi testo" aria-label="Aggiungi testo" data-ic="text">Aggiungi</button>
     <button id="thl" data-tool="hl" aria-pressed="false" data-ic="hl">Evidenzia</button>
-    <button id="tfind" aria-pressed="false" title="Trova e sostituisci (Ctrl+F)" data-k="F" data-ic="find">Trova</button>
+    <button id="tfind" aria-pressed="false" title="Trova e sostituisci (Ctrl+F)" data-k="F" data-ic="find">Trova</button></div></div>
     <hr>
-    <div class="g" id="gmore"><button type="button" class="gb" id="tmore" aria-haspopup="true" aria-expanded="false" data-ic="more"><span>Altro</span></button><div class="gi">
-      <div class="g menu" id="gform" role="group" aria-label="Moduli"><button type="button" class="gb" aria-haspopup="true" aria-expanded="false" data-ic="fill"><span>Moduli</span></button><div class="gi"><button id="fdet" data-ic="det">Rileva campi</button><button id="tform" data-tool="form" aria-pressed="false" data-ic="fill">Compila campi</button></div></div>
-      <button id="tocr" title="Riconosci testo" aria-label="Riconosci testo" data-ic="ocr">Riconosci</button>
-      <hr>
-      <div class="g menu" id="gpages" role="group" aria-label="Pagine"><button type="button" class="gb" aria-haspopup="true" aria-expanded="false" data-ic="rr"><span>Pagine</span></button><div class="gi"><button id="rl" title="Ruota le pagine selezionate a sinistra" data-ic="rl">Ruota a sinistra</button><button id="rr" title="Ruota le pagine selezionate a destra" data-ic="rr">Ruota a destra</button><button id="add" data-ic="add">Aggiungi pagine</button><button id="delp" title="Elimina le pagine selezionate" data-ic="del">Elimina pagina</button></div></div>
-      <div class="g menu" id="gdoc" role="group" aria-label="Documento"><button type="button" class="gb" aria-haspopup="true" aria-expanded="false" data-ic="comp"><span>Documento</span></button><div class="gi"><button id="comp" data-ic="comp">Comprimi</button><button id="spl" data-ic="split">Dividi</button></div></div></div></div>
+    <div class="g menu" id="gform" role="group" aria-label="Moduli"><button type="button" class="gb" aria-haspopup="true" aria-expanded="false" data-ic="fill"><span>Moduli</span></button><div class="gi"><button id="fdet" data-ic="det">Rileva campi</button><button id="tform" data-tool="form" aria-pressed="false" data-ic="fill">Compila campi</button></div></div>
+    <div class="g menu" id="gpages" role="group" aria-label="Pagine"><button type="button" class="gb" aria-haspopup="true" aria-expanded="false" data-ic="rr"><span>Pagine</span></button><div class="gi"><button id="rl" title="Ruota le pagine selezionate a sinistra" data-ic="rl">Ruota a sinistra</button><button id="rr" title="Ruota le pagine selezionate a destra" data-ic="rr">Ruota a destra</button><button id="add" data-ic="add">Aggiungi pagine</button><button id="delp" title="Elimina le pagine selezionate" data-ic="del">Elimina pagina</button></div></div>
+    <div class="g menu" id="gdoc" role="group" aria-label="Documento"><button type="button" class="gb" aria-haspopup="true" aria-expanded="false" data-ic="comp"><span>Documento</span></button><div class="gi"><button id="tocr" data-ic="ocr">Riconosci testo</button><button id="comp" data-ic="comp">Comprimi</button><button id="spl" data-ic="split">Dividi</button></div></div>
   </div>
   <div id="note" role="status" hidden><span></span><button id="nocr" hidden>Riconosci testo</button><button id="nx">Chiudi</button></div>
   <div id="work">
@@ -234,11 +232,11 @@ try { await import('./pdfjs.mjs'); } catch (e) { early.off = true; document.getE
 const $ = i => document.getElementById(i);
 Lingua.button(document.querySelector('#top [data-lingua]')); Lingua.apply(document.body);
 const IC = {
-  more: 'M5.5 12h.01M12 12h.01M18.5 12h.01',
+
   share: 'M12 15V3M7.500 7.500L12 3l4.500 4.500M8 11H5v10h14V11h-3', save: 'M12 3v12M7 10.500l5 5 5-5M4 20h16',
   undo: 'M4 5v6h6M4.500 11a8 8 0 1 1 1.500 6', redo: 'M20 5v6h-6M19.500 11a8 8 0 1 0-1.500 6', open: 'M3 19V5h6l2 3h9v3M3 19l3-8h16l-3 8z',
   edit: 'M4 6h10M4 11h7M4 16h5M13 19l1-4 6-6 3 3-6 6z', text: 'M4 7V4h12v3M10 4v13M7 17h6M19 14v7M15.500 17.500h7', hl: 'M4 21h16M8 14l3 3 9-9-3-3zM8 14l-2 4 5-1', ocr: 'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 9h8M8 12h8M8 15h5', find: 'M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13M15.500 15.500 21 21',
-  rl: 'M9 10h11v11H9zM4 13V9a5 5 0 0 1 5-5h4M10 1 13 4l-3 3', rr: 'M4 10h11v11H4zM20 13V9a5 5 0 0 0-5-5h-4M14 1l-3 3 3 3', add: 'M13 3H5v18h7M13 3l5 5v4M13 3v5h5M18 15v7M14.500 18.500h7', del: 'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6',
+  rl: 'M4 10h11v11H4zM20 13V9a5 5 0 0 0-5-5h-4M14 1l-3 3 3 3', rr: 'M9 10h11v11H9zM4 13V9a5 5 0 0 1 5-5h4M10 1 13 4l-3 3', add: 'M13 3H5v18h7M13 3l5 5v4M13 3v5h5M18 15v7M14.500 18.500h7', del: 'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6',
   det: 'M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 9h10v6H7z', fill: 'M3 6h18v12H3zM7 9.500v5M10 14.500h4', style: 'M5 20 11 4h1l6 16M7.500 14h8M20 20h2', comp: 'M12 2v7M9 6l3 3 3-3M12 22v-7M9 18l3-3 3 3M4 12h16', split: 'M5 3h14v6H5zM5 15h14v6H5zM2 12h3M8 12h3M13 12h3M19 12h3', up: 'M12 20V5M6 11l6-6 6 6', down: 'M12 4v15M6 13l6 6 6-6', panel: 'M3 4h18v16H3zM9 4v16', minus: 'M5 12h14', plus: 'M5 12h14M12 5v14' };
 document.querySelectorAll('[data-ic]').forEach(b => b.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[b.dataset.ic]}"/></svg>`));
 
@@ -419,7 +417,7 @@ function options() {
   $('tok').hidden = !ted; $('tdel').hidden = !ted?.o; $('thint').hidden = !!ted; $('terr').textContent = '';
   const s = ted || style; $('tfont').value = s.font; if (![...$('tsize').options].some(o => +o.value === s.size)) $('tsize').add(new Option(s.size)); $('tsize').value = s.size; $('tb1').setAttribute('aria-pressed', s.bold); $('ti1').setAttribute('aria-pressed', s.italic); $('tcol').value = s.color;
   const h = objs.find(o => o.id === hsel); $('hdel').hidden = !h; $('hhint').hidden = !!h; $('hcol').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === (h?.color || hcolor)));
-  $('gform').classList.toggle('act', tool === 'form'); $('gmore').classList.toggle('act', tool === 'form');
+  $('gform').classList.toggle('act', tool === 'form'); const on = findOn ? 'tfind' : { edit: 'tedit', text: 'ttext', hl: 'thl' }[tool]; $('gtext').classList.toggle('act', !!on); if (on && $('gtext').dataset.on !== on) { $('gtext').dataset.on = on; $('gtext').querySelector('.gb svg').replaceWith($(on).querySelector('svg').cloneNode(true)); } // sul telefono Testo mostra lo strumento in uso
   $('ctx').hidden = tool === 'edit' && !findOn && !ted; if ($('app').offsetWidth) { collapse($('ctx')); room(); }
 }
 document.querySelectorAll('#tb [data-tool]').forEach(b => b.onclick = () => setTool(b.dataset.tool));
@@ -436,14 +434,15 @@ function collapse(bar) { // chiude un gruppo alla volta, partendo dall'ultimo, f
   for (const g of gs) { if (bar.scrollWidth <= bar.clientWidth) break; g.classList.add('min'); }
   if (gs.map(g => g.classList.contains('min')).join() !== was) shut();
 }
+const narrow = matchMedia('(max-width:640px)');
 for (const g of groups$) {
   const [bt, list] = g.children, items = () => [...list.querySelectorAll('button')].filter(b => !b.disabled && b.offsetParent);
-  bt.onclick = () => { const on = g.classList.contains('open'); shut(); if (on) return; g.classList.add('open'); bt.setAttribute('aria-expanded', true); if (g.id === 'gmore') return; const r = bt.getBoundingClientRect(), side = g.id !== 'fmt'; list.style.top = side ? Math.max(8, Math.min(r.top, innerHeight - list.offsetHeight - 8)) + 'px' : r.bottom + 6 + 'px'; list.style.left = side ? r.right + 10 + 'px' : Math.max(8, Math.min(r.left, innerWidth - list.offsetWidth - 8)) + 'px'; };
+  bt.onclick = () => { const on = g.classList.contains('open'); shut(); if (on) return; g.classList.add('open'); bt.setAttribute('aria-expanded', true); list.style.top = list.style.left = ''; if (g.id !== 'fmt' && narrow.matches) return; const r = bt.getBoundingClientRect(), side = g.id !== 'fmt'; list.style.top = side ? Math.max(8, Math.min(r.top, innerHeight - list.offsetHeight - 8)) + 'px' : r.bottom + 6 + 'px'; list.style.left = side ? r.right + 10 + 'px' : Math.max(8, Math.min(r.left, innerWidth - list.offsetWidth - 8)) + 'px'; };
   list.addEventListener('click', e => { if (g.id !== 'fmt' && !e.target.closest('.gb')) shut(); });
   g.addEventListener('keydown', e => { if (!g.classList.contains('open')) return; const k = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (k) { e.preventDefault(); const l = items(), i = l.indexOf(document.activeElement); l[(i + k + l.length) % l.length]?.focus(); } if (e.key === 'Escape') { e.stopPropagation(); shut(true); } });
 }
 addEventListener('pointerdown', e => { const g = e.target.closest('.g.open'); if (!g) shut(); }, true);
-const refit = () => { collapse($('ctx')); room(); }, bars = new ResizeObserver(refit); bars.observe($('ctx')); bars.observe($('work')); document.fonts?.ready.then(refit); matchMedia('(max-width:640px)').addEventListener('change', () => shut());
+const refit = () => { collapse($('ctx')); room(); }, bars = new ResizeObserver(refit); bars.observe($('ctx')); bars.observe($('work')); document.fonts?.ready.then(refit); narrow.addEventListener('change', () => shut());
 // Tenendo premuto Ctrl (Cmd su Mac) ogni comando mostra la sua scorciatoia.
 let kt = 0; const keys = on => { clearTimeout(kt); if (on) kt = setTimeout(() => $('app').classList.add('keys'), 350); else $('app').classList.remove('keys'); };
 addEventListener('keydown', e => { if (!e.repeat) keys(e.key === 'Control' || e.key === 'Meta'); }); addEventListener('keyup', () => keys(false)); addEventListener('blur', () => keys(false)); addEventListener('pointerdown', () => keys(false));
