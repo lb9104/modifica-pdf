@@ -34,15 +34,15 @@ The interface is in English and Italian: use the flag button at the top right to
 
 <!-- scarica: questa parte si aggiorna da sola con la versione (scripts/readme.mjs) -->
 
-**Version 1.5.3** · [what's new](CHANGELOG.en.md) · [all versions](https://github.com/lb9104/modifica-pdf/releases)
+**Version 1.8.0** · [what's new](CHANGELOG.en.md) · [all versions](https://github.com/lb9104/modifica-pdf/releases)
 
 | System | Download |
 | --- | --- |
-| Windows 10 and 11 | [**Portable**](https://github.com/lb9104/modifica-pdf/releases/download/v1.5.3/Modifica-PDF-1.5.3-windows-portatile.exe) (no installation) · [**Installer**](https://github.com/lb9104/modifica-pdf/releases/download/v1.5.3/Modifica-PDF-1.5.3-windows-installa.exe) |
-| Mac | [**Apple Silicon**](https://github.com/lb9104/modifica-pdf/releases/download/v1.5.3/Modifica-PDF-1.5.3-mac-apple-silicon.dmg) · [**Intel**](https://github.com/lb9104/modifica-pdf/releases/download/v1.5.3/Modifica-PDF-1.5.3-mac-intel.dmg) |
-| Ubuntu, Debian, Mint | [**.deb file**](https://github.com/lb9104/modifica-pdf/releases/download/v1.5.3/Modifica-PDF-1.5.3-linux.deb) |
-| Other Linux distributions | [**AppImage**](https://github.com/lb9104/modifica-pdf/releases/download/v1.5.3/Modifica-PDF-1.5.3-linux.AppImage) |
-| Android 8 or later | [**.apk file**](https://github.com/lb9104/modifica-pdf/releases/download/v1.5.3/Modifica-PDF-1.5.3-android.apk) |
+| Windows 10 and 11 | [**Portable**](https://github.com/lb9104/modifica-pdf/releases/download/v1.8.0/Modifica-PDF-1.8.0-windows-portatile.exe) (no installation) · [**Installer**](https://github.com/lb9104/modifica-pdf/releases/download/v1.8.0/Modifica-PDF-1.8.0-windows-installa.exe) |
+| Mac | [**Apple Silicon**](https://github.com/lb9104/modifica-pdf/releases/download/v1.8.0/Modifica-PDF-1.8.0-mac-apple-silicon.dmg) · [**Intel**](https://github.com/lb9104/modifica-pdf/releases/download/v1.8.0/Modifica-PDF-1.8.0-mac-intel.dmg) |
+| Ubuntu, Debian, Mint | [**.deb file**](https://github.com/lb9104/modifica-pdf/releases/download/v1.8.0/Modifica-PDF-1.8.0-linux.deb) |
+| Other Linux distributions | [**AppImage**](https://github.com/lb9104/modifica-pdf/releases/download/v1.8.0/Modifica-PDF-1.8.0-linux.AppImage) |
+| Android 8 or later | [**.apk file**](https://github.com/lb9104/modifica-pdf/releases/download/v1.8.0/Modifica-PDF-1.8.0-android.apk) |
 
 <!-- /scarica -->
 
