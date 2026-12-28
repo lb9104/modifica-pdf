@@ -245,7 +245,8 @@ const inkIn = (p, bytes, n) => p.evaluate(async ([b64, n]) => { // dove si vede 
 export async function checkSign(browser, url, width) {
   const shot = async (p, n) => process.env.SHOT && p.screenshot({ path: process.env.SHOT.replace(/(\.\w+)?$/, `-firma-${n}-${width}$1`) }), { degrees } = await import('pdf-lib');
   const c = await browser.newContext({ timezoneId: 'Europe/Rome', serviceWorkers: 'block', acceptDownloads: true, viewport: { width, height: 800 } }), p = await c.newPage(), errors = []; p.on('pageerror', e => errors.push(e.message)); p.on('console', m => m.type() === 'error' && errors.push(m.text()));
-  const d = await PDFDocument.load(await samplePdf()); d.getPage(1).setRotation(degrees(90)); const file = { name: 'prova.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await d.save()) };
+  // niente testo: su alcuni sistemi i bordi delle lettere hanno sfumature blu e si confonderebbero con l'inchiostro
+  const d = await PDFDocument.create(); for (const r of [0, 90]) { const g = d.addPage([595, 842]); g.setRotation(degrees(r)); g.drawRectangle({ x: 60, y: 700, width: 200, height: 12, color: rgb(.3, .3, .3) }); } const file = { name: 'prova.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await d.save()) };
   const open = async () => { await p.setInputFiles('#file', file); await p.waitForSelector('.pg canvas'); }, save = async () => { await p.waitForTimeout(700); const [x] = await Promise.all([p.waitForEvent('download'), p.click('#save')]); return readFileSync(await x.path()); };
   await p.goto(url); await open(); await tap(p, '#tsign'); assert.ok(await p.isVisible('#dsign')); await p.click('#gosign'); assert.match(await p.textContent('#smsg'), /Firma prima/);
   await p.click('#scol button:nth-child(2)'); const r = await p.locator('#spad').boundingBox(), at = (x, y) => [r.x + r.width * x, r.y + r.height * y];
