@@ -1,4 +1,4 @@
-import { PDFDocument, PDFName, PDFRawStream, StandardFonts } from 'pdf-lib';
+import { PDFDocument, PDFName, PDFOperator, PDFRawStream, StandardFonts, rgb } from 'pdf-lib';
 import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import assert from 'node:assert/strict';
@@ -195,4 +195,45 @@ export async function checkKeyboard(browser, url, width, height, keys) {
   const seen = []; for (let i = 0; i < 6; i++) { await p.fill('#fdval', 'Prova ' + i); await p.tap('#fnext'); seen.push(await see('successivo')); } assert.deepEqual(seen, ['Cognome', 'Indirizzo', 'Telefono', 'Nato a', 'in_alto', 'in_fondo']);
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT.replace(/(\.\w+)?$/, `-tastiera-fondo-${width}$1`) });
   await p.tap('#fdone'); await p.waitForTimeout(400); assert.ok(await p.isVisible('#ctx')); assert.equal(await p.textContent('#fhint'), 'Compilati 6 di 12'); assert.deepEqual(errors, []); await c.close();
+}
+// La stessa scritta nel PDF due volte, come nei volantini: due copie di testo ("doppio", "spezzato"), oppure testo vero sotto le stesse lettere disegnate ("curve") o in un'immagine trasparente ("figura").
+export const TITLE = 'SCARICA LA NOSTRA APP';
+export async function twicePdf(p, kind, turned) {
+  const d = await PDFDocument.create(), f = await d.embedFont(StandardFonts.HelveticaBold), a = d.addPage([400, 300]), blue = rgb(0, .44, .75);
+  a.drawRectangle({ x: 20, y: 180, width: 360, height: 100, color: rgb(1, .95, .56) }); const text = (t, x, y, size, o = {}) => a.drawText(t, { x, y, size, font: f, color: blue, ...o });
+  const raw = s => a.pushOperators(PDFOperator.of(s));
+  if (kind === 'doppio') raw('2 Tr 0 0.44 0.75 RG 1.5 w'); text(TITLE, 40, 240, 22); if (kind === 'doppio') raw('0 Tr');
+  if (kind === 'doppio') text(TITLE, 40, 240, 22);
+  if (kind === 'spezzato') { text('SCARICA LA', 40, 240, 22); text('NOSTRA APP', 40 + f.widthOfTextAtSize('SCARICA LA ', 22), 240, 22, { color: rgb(0, .44, .749) }); }
+  if (kind === 'curve' || kind === 'figura') {
+    // le lettere si ricavano dal PDF disegnato, cosi' combaciano con il testo qualunque carattere abbia il sistema
+    const solo = await PDFDocument.create(); solo.addPage([360, 40]).drawText(TITLE, { x: 20, y: 10, size: 22, font: await solo.embedFont(StandardFonts.HelveticaBold) });
+    const px = await p.evaluate(async b64 => { const k = 4, v = await (await openPdf(Uint8Array.from(atob(b64), c => c.charCodeAt(0)))).getPage(1), c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }); c.width = 360 * k; c.height = 40 * k; await v.render({ canvas: c, viewport: v.getViewport({ scale: k }) }).promise; const im = g.getImageData(0, 0, c.width, c.height), D = im.data, r = [];
+      for (let i = 0; i < D.length; i += 4) { D[i + 3] = 255 - D[i]; D[i] = 0; D[i + 1] = 112; D[i + 2] = 191; } g.putImageData(im, 0, 0);
+      for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (D[(y * c.width + x) * 4 + 3] > 127) { let e = x; while (e < c.width && D[(y * c.width + e) * 4 + 3] > 127) e++; r.push([x / k, y / k, (e - x) / k]); x = e; } return { r, png: c.toDataURL().split(',')[1] }; }, Buffer.from(await solo.save()).toString('base64'));
+    if (kind === 'figura') a.drawImage(await d.embedPng(Buffer.from(px.png, 'base64')), { x: 20, y: 230, width: 360, height: 40 });
+    else raw('q 0 0.44 0.75 rg ' + px.r.map(([x, y, w]) => `${20 + x} ${(270 - y - .25).toFixed(2)} ${w} 0.27 re`).join(' ') + ' f Q');
+  }
+  text('DOWNLOAD OUR APP', 40, 210, 14); text('Testo normale da non toccare', 40, 120, 12, { color: rgb(0, 0, 0) });
+  if (kind === 'filigrana') a.drawRectangle({ x: 0, y: 0, width: 400, height: 300, color: rgb(.8, .8, .8), opacity: .3 }); // una velatura sopra a tutto: il testo sotto si vede e resta testo
+  if (turned) { const { degrees } = await import('pdf-lib'); a.setRotation(degrees(90)); } return d.save();
+}
+// Dopo la modifica: "APP" deve sparire, il resto del titolo e le altre righe devono restare.
+export async function checkTwice(p, bytes, kind) {
+  const n = await p.evaluate(async b64 => { const v = await (await openPdf(Uint8Array.from(atob(b64), c => c.charCodeAt(0)))).getPage(1), vp = v.getViewport({ scale: 3, rotation: 0 }), c = document.createElement('canvas'); c.width = 1200; c.height = 900; await v.render({ canvas: c, viewport: vp }).promise; const n = (x, y, w, h) => { const d = c.getContext('2d').getImageData(x * 3, y * 3, w * 3, h * 3).data; let k = 0; for (let i = 0; i < d.length; i += 4) k += d[i] < 120; return k; }; return [n(280, 40, 90, 24), n(40, 40, 220, 24), n(40, 74, 200, 20), n(40, 165, 200, 20)]; }, Buffer.from(bytes).toString('base64'));
+  const at = `${kind} ${n}`; assert.ok(n[0] < 20, 'il testo vecchio si vede ancora: ' + at); assert.ok(n[1] > 5000, 'il resto del titolo manca: ' + at); assert.ok(n[2] > 800 && n[3] > 500, 'altre righe perse: ' + at);
+}
+export async function checkDouble(browser, url, kind, width, turned = false) {
+  const c = await browser.newContext({ timezoneId: 'Europe/Rome', serviceWorkers: 'block', viewport: { width, height: 800 }, acceptDownloads: true }), p = await c.newPage(), errors = []; p.on('pageerror', e => errors.push(e.message)); await p.goto(url); await p.waitForFunction(() => typeof openPdf === 'function' && typeof Engine === 'object');
+  await p.setInputFiles('#file', { name: kind + '.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await twicePdf(p, kind, turned)) }); await p.waitForSelector('.pg .s'); const { readFile } = await import('node:fs/promises');
+  const change = async (find, f) => { await p.locator(`.pg .s[aria-label*="${find}"]`).last().click(); await p.waitForSelector('#editor:not([hidden])'); await p.fill('#val', f(await p.inputValue('#val'))); await p.click('#editor .main'); await p.waitForSelector('#editor', { state: 'hidden' }); };
+  const save = async () => { const [d] = await Promise.all([p.waitForEvent('download'), p.click('#save')]); return readFile(await d.path()); }, shot = n => process.env.SHOT && p.screenshot({ path: process.env.SHOT.replace(/(\.\w+)?$/, `-due-${kind}-${width}${turned ? '-ruotata' : ''}${n}$1`) });
+  await p.evaluate(() => { const f = Engine.build; Engine.build = async (...a) => { await new Promise(r => setTimeout(r, 700)); return f(...a); }; }); // come con un documento grande o un dispositivo lento
+  await change('Testo normale', t => t.replace('non toccare', 'tenere cosi')); // senza pause: la modifica precedente finisce mentre si scrive la successiva, e il riquadro deve restare aperto
+  await p.locator('.pg .s[aria-label*="NOSTRA"]').last().click(); await p.waitForTimeout(1500); assert.ok(await p.isVisible('#editor'), 'il riquadro si chiude mentre si scrive'); await p.fill('#val', (await p.inputValue('#val')).replace(/ ?APP$/, '')); await p.click('#editor .main'); await p.waitForSelector('#editor', { state: 'hidden' }); await p.waitForTimeout(2200); await shot('');
+  const one = await save(); await checkTwice(p, one, kind); if (kind === 'doppio') await assertGone(one, TITLE); const t = (await texts(p, one))[0]; assert.ok(t.includes('tenere cosi'), 'la modifica di prima e’ andata persa: ' + t); assert.equal((await p.locator('#list li').count()), 2);
+  if (kind === 'doppio' || kind === 'filigrana') assert.ok(!one.includes('/DCTDecode'), 'la pagina e’ diventata un’immagine senza motivo');
+  await p.click('#undo'); await p.waitForTimeout(1900); const back = await save(); await assert.rejects(checkTwice(p, back, kind), /si vede ancora/); assert.ok((await texts(p, back))[0].includes('tenere cosi')); // Annulla riporta il titolo e tiene l'altra modifica
+  if (width > 640) { await p.click('#tfind'); await p.fill('#find', 'NOSTRA APP'); await p.fill('#repl', 'NOSTRA'); await p.waitForFunction(() => !document.querySelector('#all').disabled); await p.click('#all'); await p.waitForFunction(() => /aggiornat/.test(document.querySelector('#count').textContent)); await p.waitForTimeout(1900); await checkTwice(p, await save(), kind + ' sostituisci'); }
+  assert.deepEqual(errors, []); await c.close();
 }

@@ -46,6 +46,7 @@ Con `SHOT=percorso.png` davanti, le due prove salvano anche una schermata. Windo
 - **Il testo sostituito deve sparire dal file**, non solo dalla vista: `sweep()` in `engine.js` toglie gli oggetti rimasti orfani, `assertGone` lo verifica.
 - **Il testo nuovo va scritto nel punto del flusso in cui stava il vecchio** (`inPlace`): scriverlo alla fine farebbe ricomparire testi coperti.
 - **Testo nascosto sotto un'immagine:** `unseen` in `engine.js` lo riconosce, `adopt` in `ocr.js` lo collega a ciò che si vede. Dopo una modifica quella pagina viene salvata come immagine con il testo sopra.
+- **Scritte presenti due volte:** `pair` in `engine.js` unisce le copie identiche (`twins`), che si modificano insieme. Se sopra o sotto una riga c'è altro (`doubtful`), aprendola `OCR.ghosts` la toglie e guarda se la pagina cambia: se resta uguale, `convert` tratta la pagina come quelle con il testo nascosto e vi porta le modifiche già fatte. Una velatura o una filigrana sopra il testo non deve farla diventare un'immagine.
 - **Le modifiche partono sempre dal file originale**: `Engine.build` ricostruisce tutto a ogni passo, così annulla e ripeti sono esatti.
 - **PDF.js:** non si includono il motore degli script dei PDF né i font Liberation. La versione è fissata; se la cambi, controlla i browser minimi in `docs/installazione.md`.
 - **Barra in alto** (`#top`, e quella con la bandiera nella schermata iniziale su telefono): deve restare fissa, opaca e larga quanto lo schermo. Altrimenti iOS 26 la sfuma quando l'editor si apre dalla schermata Home, e qui non si può riprodurre.
@@ -54,7 +55,7 @@ Con `SHOT=percorso.png` davanti, le due prove salvano anche una schermata. Windo
 - **Campi disegnati** (`forms.js`): si riconoscono dalla pagina disegnata a 144 punti per pollice. Se cambi una soglia, prova anche un modulo scansionato e leggermente storto, un indice con i puntini e un foglio a quadretti.
 - **Compila con i miei dati** (`#dmine`): `Forms.personal` dà un tipo solo ai campi dal nome chiaro. Nel dubbio nessuno: nascita, codice fiscale e dati di altre persone restano fuori. Nei programmi per computer è nascosto, perché Electron non ha il completamento automatico.
 - **Tastiera del telefono:** copre la pagina senza rimpicciolirla. `lift()` porta in cima il campo aperto, prima di dargli il cursore; `checkKeyboard` lo prova anche per l'ultimo campo dell'ultima pagina. Con il tocco il riquadro sta sempre sotto il campo.
-- Un aggiornamento del documento avviene mentre l'utente può già scrivere nel campo successivo: non chiudere i riquadri aperti (`ff`) quando la pagina si ridisegna.
+- Un aggiornamento del documento avviene mentre l'utente può già scrivere nel campo successivo: non chiudere i riquadri aperti (`ff` per i campi, `cur` per le righe) quando la pagina si ridisegna.
 
 ## Prima di pubblicare
 

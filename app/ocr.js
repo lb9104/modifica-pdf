@@ -22,7 +22,7 @@ const OCR = (() => {
   async function prepare(model, i, turn) { // risoluzione: quella dell'immagine, tra 150 e 400 punti per pollice
     model.raster = model.raster || openPdf(model.bytes.slice());
     const p = await (await model.raster).getPage(i + 1), v = p.getViewport({ scale: 1 }), s = model.pages[i].info.scans || [], own = Math.max(0, ...s.map(x => x.density));
-    return { model, i, R: (p.rotate + turn + 360) % 360, scale: Math.min(Math.max(own || 0, 150 / 72), 400 / 72, Math.sqrt(1.5e7 / (v.width * v.height))), bilevel: s.length > 0 && s.every(x => x.bpc === 1) };
+    return { model, i, R: (p.rotate + turn + 720) % 360, scale: Math.min(Math.max(own || 0, 150 / 72), 400 / 72, Math.sqrt(1.5e7 / (v.width * v.height))), bilevel: s.length > 0 && s.every(x => x.bpc === 1) };
   }
 
   // ---------- riconoscimento ----------
@@ -71,8 +71,8 @@ const OCR = (() => {
   async function adopt(model, i, turn) {
     const page = model.pages[i], scan = await prepare(model, i, turn), v = (await (await model.raster).getPage(i + 1)).getViewport({ scale: 1 }); scan.adopted = true; if (!scan.bilevel) { const own = Math.max(...(page.info.scans || []).filter(x => x.area > .02).map(x => x.density), 0), max = Math.sqrt(1.5e7 / (v.width * v.height)); scan.scale = Math.min(own && own < 250 / 72 ? own * Math.ceil(250 / 72 / own) : Math.max(scan.scale, 250 / 72), max); } // un multiplo intero della figura la lascia nitida
     const { c, vp } = await render(model, i, scan), ctx = c.getContext('2d', { willReadFrequently: true }), lines = [];
-    for (const s of page.segs) {
-      const m = Engine.mul(s.m, s.ctx.base), at = (u, v) => vp.convertToViewportPoint(m[4] + u * m[0] + v * m[2], m[5] + u * m[1] + v * m[3]), O = at(0, 0), E = at(s.end, 0), T = at(0, 1), em1 = Math.hypot(T[0] - O[0], T[1] - O[1]); if (E[0] <= O[0] || Math.abs(E[1] - O[1]) > (E[0] - O[0]) * .1 + 1 || em1 < 5) continue;
+    for (const s of page.segs.toSorted((a, b) => b.end * Math.hypot(b.m[0], b.m[1]) - a.end * Math.hypot(a.m[0], a.m[1]))) { // le righe piu' lunghe per prime: le copie a pezzi si scartano
+      const m = Engine.mul(s.m, s.ctx.base), at = (u, v) => vp.convertToViewportPoint(m[4] + u * m[0] + v * m[2], m[5] + u * m[1] + v * m[3]), O = at(0, 0), E = at(s.end, 0), T = at(0, 1), em1 = Math.hypot(T[0] - O[0], T[1] - O[1]); if (E[0] <= O[0] || Math.abs(E[1] - O[1]) > (E[0] - O[0]) * .1 + 1 || em1 < 5) continue; if (lines.some(l => Math.abs(l.b.y0 - O[1]) < em1 * .35 && Math.min(l.b.x1, E[0]) - Math.max(l.b.x0, O[0]) > (E[0] - O[0]) * .6)) continue;
       const ws = [], feet = []; let w = null; const close = () => { if (w) ws.push(w); w = null; };
       for (const g of s.gl) { if (!g.u.trim()) { close(); continue; } const a = at(g.x, 0)[0], b = at(g.x + g.w, 0)[0]; w = w || { u: '', x0: a, sy: [], conf: 100 }; w.u += g.u; w.x1 = b; for (const [k, ch] of [...g.u].entries()) w.sy.push({ u: ch, x0: a + (b - a) * k / [...g.u].length, x1: a + (b - a) * (k + 1) / [...g.u].length }); } close();
       if (ws.length) { // il testo nascosto puo' avere spaziature diverse: i confini si spostano sugli spazi bianchi veri
@@ -94,6 +94,24 @@ const OCR = (() => {
       if (best > .45) lines.push({ ws: ok, b: { x0: O[0], x1: E[0], y0: y, y1: y + (E[1] - O[1]) } }); // altrimenti l'immagine non mostra quel testo
     }
     const segs = lines.length ? shape(lines, ctx, vp, c.width) : []; c.width = 0; page.live = page.live || page.segs; page.segs = segs; page.ocr = scan; return segs;
+  }
+
+  // Quali di queste righe, tolte dal PDF ("without"), si vedono ancora uguali? Sono coperte da un disegno o ripetute altrove.
+  async function ghosts(model, i, without, segs) {
+    model.raster = model.raster || openPdf(model.bytes.slice()); const other = await openPdf(without);
+    try {
+      const pages = [await (await model.raster).getPage(i + 1), await other.getPage(1)], v = pages[0].getViewport({ scale: 1, rotation: 0 }), em1 = Math.min(...segs.map(s => Math.hypot(s.pm[0], s.pm[1]))), scale = Math.min(Math.max(2, 40 / em1), Math.sqrt(1.5e7 / (v.width * v.height)));
+      const [a, b] = await Promise.all(pages.map(async p => { const vp = p.getViewport({ scale, rotation: 0 }), c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height); c.getContext('2d', { willReadFrequently: true }); await p.render({ canvas: c, viewport: vp, annotationMode: pdfjsLib.AnnotationMode.DISABLE }).promise; return { c, vp }; }));
+      const out = segs.filter(s => {
+        const r = Engine.boxOf(s), p = a.vp.convertToViewportPoint(r[0], r[1]), q = a.vp.convertToViewportPoint(r[2], r[3]), x = Math.max(0, Math.floor(Math.min(p[0], q[0]))), y = Math.max(0, Math.floor(Math.min(p[1], q[1]))), w = Math.min(a.c.width, Math.ceil(Math.max(p[0], q[0]))) - x, h = Math.min(a.c.height, Math.ceil(Math.max(p[1], q[1]))) - y; if (w < 2 || h < 2) return false;
+        const [A, B] = [a, b].map(t => t.c.getContext('2d').getImageData(x, y, w, h).data); const d = new Uint8Array(w * h), all = [], lo = [255, 255, 255], hi = [0, 0, 0]; let solid = 0;
+        for (let k = 0, i = 0; i < d.length; i++, k += 4) { d[i] = Math.max(Math.abs(A[k] - B[k]), Math.abs(A[k + 1] - B[k + 1]), Math.abs(A[k + 2] - B[k + 2])); if (d[i] > 24) all.push(d[i]); for (let j = 0; j < 3; j++) { if (A[k + j] < lo[j]) lo[j] = A[k + j]; if (A[k + j] > hi[j]) hi[j] = A[k + j]; } }
+        // due copie sovrapposte differiscono appena, e solo lungo i bordi: se spariscono zone piene o contrasti netti, la riga si vedeva davvero
+        for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; if (d[i] > 24 && [-w - 1, -w, -w + 1, -1, 1, w - 1, w, w + 1].every(o => d[i + o] > 24)) solid++; }
+        all.sort((a, b) => a - b); return solid < w * h * .003 && (!all.length || all[all.length * .75 | 0] < Math.max(...hi.map((v, j) => v - lo[j])) * .65); // misurato: 0,5 al massimo per le righe coperte, 1 per quelle visibili, anche sottili o chiare
+      });
+      a.c.width = b.c.width = 0; return out;
+    } finally { closePdf(other); }
   }
 
   async function recognize(model, i, turn, l, onProgress) {
@@ -162,5 +180,5 @@ const OCR = (() => {
     c.width = 0; return scan.done = done;
   }
   const release = models => { for (const m of models) if (m.raster) { m.raster.then(closePdf).catch(() => {}); m.raster = null; } };
-  return { isScan, recognize, adopt, layout, flatten, stop, release };
+  return { isScan, recognize, adopt, ghosts, layout, flatten, stop, release };
 })();

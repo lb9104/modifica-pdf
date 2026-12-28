@@ -295,7 +295,7 @@ function box(x) {
 let framed = null;
 function label(b) { b.el.setAttribute('aria-label', T('Pagina {n}', { n: b.i + 1 })); b.bt.setAttribute('aria-label', T('Vai alla pagina {n}', { n: b.i + 1 })); }
 async function frame(v, order) {
-  if (order === framed && boxes.length === order.length) return () => { if (!ff) closeEd(); }; // le pagine non sono cambiate
+  if (order === framed && boxes.length === order.length) return () => {}; // le pagine non sono cambiate: un riquadro aperto nel frattempo resta aperto, con cio' che vi si sta scrivendo
   const old = new Map(boxes.map(b => [b.id, b])), next = [];
   for (let i = 0; i < order.length; i++) next.push([old.get(order[i].id) || box(order[i]), (await v.getPage(i + 1)).getViewport({ scale: 1 }), order[i]]);
   return () => {
@@ -350,7 +350,7 @@ function marks(b) {
   else for (const s of docs[b.x.d].pages[b.x.p].segs) {
     const e = edits.get(s.key), pt = place(b, Engine.mul(s.m, s.ctx.base)), x0 = e ? e.lay.dx : 0, len = Math.max(e ? e.lay.end : s.end, 0.6), t = document.createElement('button');
     t.className = 's' + (e ? ' ed' : '') + (q && q.test(textOf(s)) ? ' hit' : ''); if (q) q.lastIndex = 0;
-    put(t, b, pt(x0, .85), pt(x0 + len, .85), pt(x0, -.25)); t.setAttribute('aria-label', T('Modifica: {t}', { t: textOf(s) || T('testo eliminato') })); t.onclick = () => openEd(s, b, t); f.append(t);
+    put(t, b, pt(x0, .85), pt(x0 + len, .85), pt(x0, -.25)); t.setAttribute('aria-label', T('Modifica: {t}', { t: textOf(s) || T('testo eliminato') })); t.seg = s; t.onclick = () => openEd(s, b, t); f.append(t);
   }
   for (const o of mine(b)) if (o.type === 'text' && o !== ted?.o) {
     const pt = place(b, frameOf(o)), z = Engine.textSize(o), t = document.createElement('button'); t.className = 't'; put(t, b, pt(0, 0), pt(Math.max(z.w, 6), 0), pt(0, -z.h)); t.setAttribute('aria-label', T('Testo aggiunto: {t}', { t: o.text })); t.onpointerdown = e => dragText(e, o, b, t); t.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); editText(b, o); } if (e.key === 'Delete') dropObj(o.id); }; f.append(t);
@@ -361,9 +361,28 @@ function marks(b) {
 }
 // Testo sotto un'immagine: prima di modificarlo va collegato a cio' che si vede.
 const hiddenText = x => { const p = docs[x.d].pages[x.p]; return p.info.under && !p.ocr && !p.failed; };
+const adopt = (x, r = x.r) => OCR.adopt(docs[x.d], x.p, r).then(l => l.forEach((s, k) => { s.d = x.d; s.page = x.p; s.key = `${x.d}:${x.p}:t${k}`; }));
+// Scritte presenti due volte: se togliendo la riga la pagina non cambia, cio' che si vede e' un disegno o un'altra copia, e la modifica non si vedrebbe.
+// In quel caso la pagina si tratta come quelle con il testo sotto un'immagine. Risponde false se una riga non si riesce a collegare a cio' che si vede.
+async function solid(x, segs) {
+  const base = docs, m = docs[x.d], p = m.pages[x.p], ask = p.ocr ? [] : segs.filter(s => !edits.has(s.key) && s.ghost === undefined && Engine.doubtful(p, s));
+  if (ask.length) try {
+    const out = await Engine.build(docs, [{ ...x, r: 0 }], ask.map(s => ({ seg: s, text: '', align: 'left', lay: Engine.layout(s, '') }))), l = await OCR.ghosts(m, x.p, out, ask); ask.forEach(s => { s.ghost = l.includes(s); });
+  } catch (e) { console.error(e); }
+  return docs === base;
+}
+const under = (p, s) => { const [a, b, c, d] = Engine.boxOf(s), X = (a + c) / 2, Y = (b + d) / 2; return p.segs.find(t => { const m = t.m, q = m[0] * m[0] + m[1] * m[1], u = ((X - m[4]) * m[0] + (Y - m[5]) * m[1]) / q, v = ((Y - m[5]) * m[0] - (X - m[4]) * m[1]) / q; return u > -.2 && u < t.end + .2 && v > -.2 && v < 1 && (t.text.includes(s.text) || s.text.includes(t.text)); }); };
+async function convert(x, segs) { // le modifiche gia' fatte sulla pagina, anche quelle da annullare o ripetere, passano alle righe nuove
+  const base = docs, p = docs[x.d].pages[x.p], live = p.segs, m = segs[0].pm, a = Math.round(Math.atan2(m[1], m[0]) / Math.PI * 2) * 90; await adopt(x, a - docs[x.d].doc.getPage(x.p).getRotation().angle); // la pagina si legge nel verso della riga, anche se e' ruotata
+  if (docs !== base) return false;
+  const move = l => { const n = new Map(); for (const [k, e] of l) { if (e.seg.scan || e.seg.d !== x.d || e.seg.page !== x.p) { n.set(k, e); continue; } const t = under(p, e.seg), r = t && make(t, t.text.replace(e.seg.text, () => e.text), e.align); if (!r?.edit) throw new Error('riga non collegata'); n.set(t.key, r.edit); } return n; };
+  try { if (segs.some(s => !under(p, s))) throw new Error('riga non collegata'); const n = [edits, ...past.map(s => s.edits), ...future.map(s => s.edits)].map(move); edits = n[0]; past = past.map((s, i) => ({ ...s, edits: n[i + 1] })); future = future.map((s, i) => ({ ...s, edits: n[i + 1 + past.length] })); }
+  catch { p.segs = live; p.ocr = p.live = null; return false; }
+  search(); boxes.forEach(b => b.x.d === x.d && b.x.p === x.p && b.on && marks(b)); return true;
+}
 function reveal(x) {
   const m = docs[x.d], p = m.pages[x.p], base = docs; if (!hiddenText(x)) return Promise.resolve(true);
-  return p.reveal ??= OCR.adopt(m, x.p, x.r).then(l => { l.forEach((s, k) => { s.d = x.d; s.page = x.p; s.key = `${x.d}:${x.p}:t${k}`; }); if (docs === base) search(); return docs === base; }).catch(e => { console.error(e); p.failed = true; return docs === base; });
+  return p.reveal ??= adopt(x).then(() => { if (docs === base) search(); return docs === base; }).catch(e => { console.error(e); p.failed = true; return docs === base; });
 }
 function shape(b, quads, color, cls = 'q tmp') {
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('class', cls); s.setAttribute('viewBox', `0 0 ${b.vp.width} ${b.vp.height}`);
@@ -528,11 +547,20 @@ function openEd(s, b, t) {
   const w = Math.min(Math.max(W, 300), q.width - 16, Math.max(340, r.width + 40)); ed.style.width = w + 'px';
   ed.style.left = Math.max(q.left + 8, Math.min(r.left - 10, q.right - w - 20)) - p.left + 'px'; ed.style.top = r.bottom - p.top + 6 + 'px';
   $('val').focus({ preventScroll: true }); ed.scrollIntoView({ block: 'nearest' });
+  s.wait ??= !s.scan && s.ghost !== false && verify(s, b);
 }
+async function verify(s, b) { // si controlla mentre si scrive, cosi' la tastiera del telefono resta aperta
+  try {
+    if (!await solid(b.x, [s]) || !s.ghost || cur !== s) return;
+    const ok = await convert(b.x, [s]); if (cur !== s) return; if (!ok) { $('edmsg').textContent = lost(); return; }
+    const p = docs[b.x.d].pages[b.x.p], n = under(p, s), v = $('val').value, al = $('al').value, t = [...b.el.querySelectorAll('.s')].find(t => t.seg === n); if (!t) return; openEd(n, b, t); $('val').value = n.text.replace(s.text, () => v); $('al').value = al;
+  } finally { s.wait = null; }
+}
+const lost = () => T('Questa scritta è un disegno: il testo nascosto si può cambiare, ma sulla pagina non si vedrebbe.');
 function closeEd() { $('editor').hidden = true; document.body.append($('editor')); cur = null; if (ff) { const e = ff.el; ff = null; $('app').classList.remove('typing'); e.classList.remove('now', 'live', 'ml'); e.textContent = ''; } $('fed').hidden = true; document.body.append($('fed')); }
 $('esc').onclick = closeEd;
-$('editor').onsubmit = e => {
-  e.preventDefault(); if (!cur) return;
+$('editor').onsubmit = async e => {
+  e.preventDefault(); if (!cur) return; if (cur.wait) { await cur.wait; if (!cur) return; } if (cur.ghost) { $('edmsg').textContent = lost(); return; }
   const f = $('sf').value, r = make(cur, $('val').value, $('al').value, { font: f.replace('+', ''), bold: f.endsWith('+') });
   if (r.bad) { $('edmsg').textContent = T('Caratteri non disponibili: {c}', { c: r.bad.join(' ') }); return; }
   const o = edits.get(cur.key), s = cur; closeEd();
@@ -645,9 +673,10 @@ function search() {
 let ft = 0; for (const i of ['find', 'cs']) $(i).addEventListener('input', () => { clearTimeout(ft); ft = setTimeout(() => { search(); boxes.forEach(b => b.on && marks(b)); }, 150); });
 $('fr').onsubmit = async e => {
   e.preventDefault(); const q = needle(), base = docs; if (!q || !plan.length) return; closeEd();
-  for (const x of plan) if (hiddenText(x) && docs[x.d].pages[x.p].segs.some(s => { q.lastIndex = 0; return q.test(s.text); })) { await reveal(x); if (docs !== base) return; } q.lastIndex = 0;
+  for (const x of plan) if (hiddenText(x) && docs[x.d].pages[x.p].segs.some(s => { q.lastIndex = 0; return q.test(s.text); })) { await reveal(x); if (docs !== base) return; }
+  for (const x of plan) { const p = docs[x.d].pages[x.p], l = p.segs.filter(s => { q.lastIndex = 0; return q.test(textOf(s)); }); if (!l.length || p.ocr) continue; if (!await solid(x, l)) return; const g = l.filter(s => s.ghost); if (g.length) await convert(x, g); if (docs !== base) return; } q.lastIndex = 0;
   const ch = [], bad = new Set(), to = $('repl').value;
-  for (const s of live()) { const t = textOf(s), u = t.replace(q, () => to); if (u === t) continue; const r = make(s, u, edits.get(s.key)?.align || 'left'); if (r.bad) r.bad.forEach(c => bad.add(c)); else ch.push([s, r.edit]); }
+  for (const s of live()) { const t = textOf(s), u = t.replace(q, () => to); if (u === t || s.ghost) continue; const r = make(s, u, edits.get(s.key)?.align || 'left'); if (r.bad) r.bad.forEach(c => bad.add(c)); else ch.push([s, r.edit]); }
   if (ch.length) commit(ch);
   $('count').textContent = bad.size ? T('Caratteri non disponibili: {c}', { c: [...bad].join(' ') }) : plural(ch.length, 'riga aggiornata', 'righe aggiornate');
 };
