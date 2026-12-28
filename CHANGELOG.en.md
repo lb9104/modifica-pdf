@@ -4,6 +4,10 @@
 
 Versions follow the `major.minor.patch` scheme. The online editor gets all of them right away. The apps come out less often: each one also includes the changes of the versions before it.
 
+## 1.8.1 - 28 December 2026
+
+- **Fixed:** some flyers and graphic PDFs contain the same lettering twice, one copy on top of the other. The edit appeared in the list, but the page still showed the old text. Now what you see changes.
+
 ## 1.8.0 - 25 December 2026
 
 - **Tools in categories:** Text, Forms, Pages and Document. On phones the bottom bar shows only these four, and **Text** has the icon of the tool in use. On computers the Text tools stay visible and **Recognise text** moves to Document.

@@ -175,7 +175,9 @@ const Engine = (() => {
     // Tracciati: servono i limiti dei ritagli e di cio' che viene dipinto tra una parola e l'altra.
     const paints = []; let path = null, clipping = false, boxes = [];
     const reach = (...p) => { for (let k = 0; k < p.length; k += 2) { const x = p[k] * g.ctm[0] + p[k + 1] * g.ctm[2] + g.ctm[4], y = p[k] * g.ctm[1] + p[k + 1] * g.ctm[3] + g.ctm[5]; path = path ? [Math.min(path[0], x), Math.min(path[1], y), Math.max(path[2], x), Math.max(path[3], y)] : [x, y, x, y]; } };
-    const endPath = paint => { if (paint && path) paints.push(path); if (paint) for (const r of boxes) if (info.rects.length < 3000) info.rects.push(r); boxes = []; if (clipping && path) { const c = g.clip; g = { ...g, clip: c ? [Math.max(c[0], path[0]), Math.max(c[1], path[1]), Math.min(c[2], path[2]), Math.min(c[3], path[3])] : path }; } path = null; clipping = false; };
+    // info.over: cio' che viene dipinto, in ordine e nello spazio della pagina. Dice quali righe potrebbero avere sopra un disegno.
+    const over = (r, m) => { const p = [[r[0], r[1]], [r[2], r[1]], [r[0], r[3]], [r[2], r[3]]], xs = p.map(([x, y]) => x * m[0] + y * m[2] + m[4]), ys = p.map(([x, y]) => x * m[1] + y * m[3] + m[5]); info.over.push([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]); }, ALL = [-1e9, -1e9, 1e9, 1e9];
+    const endPath = paint => { if (paint && path) { paints.push(path); over(path, base); } if (paint) for (const r of boxes) if (info.rects.length < 3000) info.rects.push(r); boxes = []; if (clipping && path) { const c = g.clip; g = { ...g, clip: c ? [Math.max(c[0], path[0]), Math.max(c[1], path[1]), Math.min(c[2], path[2]), Math.min(c[3], path[3])] : path }; } path = null; clipping = false; };
     const nl = (x, y) => { off = 0; tm = tlm = mul([1, 0, 0, 1, x, y], tlm); };
     const show = (items, i, pre) => {
       const f = g.font, rec = { pre, items: [], fs: g.fs }; ctx.shows[i] = rec;
@@ -187,7 +189,8 @@ const Engine = (() => {
           const code = B === 2 ? it.s.charCodeAt(k) * 256 + it.s.charCodeAt(k + 1) : it.s.charCodeAt(k), w = f ? f.w(code) : 0;
           const ex = g.tc + (B === 1 && code === 32 ? g.tw : 0), adv = w * g.fs + ex;
           const m = mul([g.fs * g.tz, 0, 0, g.fs, 0, g.ts], mul(tm, g.ctm));
-          const o = { op: i, raw: it.s.substr(k, B), code, u: f ? f.u.get(code) ?? null : null, w, ex: g.fs ? ex / g.fs : 0, adv, m, g, z: paints.length, zi: info.covers.length };
+          const o = { op: i, raw: it.s.substr(k, B), code, u: f ? f.u.get(code) ?? null : null, w, ex: g.fs ? ex / g.fs : 0, adv, m, g, z: paints.length, zi: info.covers.length, zo: info.over.length };
+          if (g.tr !== 3 && (o.u === null || !f.editable)) over([0, -.2, w, .8], mul(m, base)); // lettere visibili che non si possono leggere
           if (f) f.used.add(code); rec.items.push(o); glyphs.push(o); off += adv * g.tz; tm = mul([1, 0, 0, 1, adv * g.tz, 0], tm);
         }
       }
@@ -202,7 +205,7 @@ const Engine = (() => {
         case 'm': case 'l': case 'c': case 'v': case 'y': reach(...a.filter(v => typeof v === 'number')); break;
         case 'W': case 'W*': clipping = true; break; case 'n': endPath(false); break;
         case 'f': case 'F': case 'f*': case 'b': case 'b*': case 'B': case 'B*': case 's': case 'S': endPath(true); break;
-        case 'sh': paints.push([-1e9, -1e9, 1e9, 1e9]); break;
+        case 'sh': paints.push(ALL); info.over.push(ALL); break;
         case 'BI': reach(0, 0, 1, 0, 0, 1, 1, 1); endPath(true); break;
         case 'cm': if (a.length >= 6) set({ ctm: mul(a.slice(-6), g.ctm) }); break;
         case 'BT': tm = tlm = ID; off = 0; break;
@@ -226,7 +229,7 @@ const Engine = (() => {
           const n = a[0] && a[0].n, x = n && xo && xo.lookup(N(n));
           if (!(x instanceof PDFRawStream)) break;
           const t = nameOf(x.dict.lookup(N('Subtype')));
-          if (t === 'Image') { reach(0, 0, 1, 0, 0, 1, 1, 1); endPath(true); } else paints.push([-1e9, -1e9, 1e9, 1e9]);
+          if (t === 'Image') { reach(0, 0, 1, 0, 0, 1, 1, 1); endPath(true); } else { paints.push(ALL); if (ctx.forms[n]) info.over.push(ALL); }
           if (t === 'Image') { // quanto copre la pagina e con quale risoluzione, per riconoscere le scansioni
             info.images = true; if (g.ca > .99 && !g.mix && !x.dict.has(N('ImageMask')) && !x.dict.has(N('Mask'))) info.covers.push({ m: mul(g.ctm, base), x, clip: g.clip, base }); const m = mul(g.ctm, base), w = Math.hypot(m[0], m[1]), W = numOf(x.dict.lookup(N('Width')), 0);
             (info.scans = info.scans || []).push({ area: Math.abs(m[0] * m[3] - m[1] * m[2]) / (info.size || 1), density: w ? W / w : 0, bpc: x.dict.lookup(N('ImageMask')) ? 1 : numOf(x.dict.lookup(N('BitsPerComponent')), 8) });
@@ -302,16 +305,32 @@ const Engine = (() => {
     });
   }
 
+  // La stessa riga scritta piu' volte nello stesso punto (contorno e riempimento, ombra, finto grassetto): resta una riga sola, con le copie in "twins", e si modificano tutte insieme.
+  function pair(segs) {
+    const same = new Map(), out = []; for (const s of segs) {
+      const m = s.pm = mul(s.m, s.ctx.base), z = Math.hypot(m[0], m[1]), l = same.get(s.text) || []; same.set(s.text, l);
+      const g = l.find(g => { const n = g[0].pm; return [0, 1, 2, 3].every(i => Math.abs(m[i] - n[i]) < .06 * z) && Math.hypot(m[4] - n[4], m[5] - n[5]) < .15 * z && Math.abs(s.end - g[0].end) < .15 + .03 * s.end; }); if (g) g.push(s); else { const n = [s]; l.push(n); out.push(n); }
+    }
+    return out.map(g => { const s = g.findLast(s => !s.under) || g[g.length - 1]; if (g.length > 1) s.twins = g.filter(t => t !== s); return s; });
+  }
+  const boxOf = (s, a = 0, b = .7) => { const m = s.pm, xs = [0, s.end].flatMap(u => [a, b].map(v => m[4] + u * m[0] + v * m[2])), ys = [0, s.end].flatMap(u => [a, b].map(v => m[5] + u * m[1] + v * m[3])); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
+  // Potrebbe esserci la stessa scritta anche altrove, sopra o sotto? Se si', prima di modificarla conviene guardare la pagina disegnata. Le linee sottili non contano.
+  function doubtful(page, s) {
+    if (s.scan || !/[\p{L}\p{N}]/u.test(s.text)) return false; const b = boxOf(s), z = .12 * Math.hypot(s.pm[0], s.pm[1]), hit = r => Math.min(r[2], b[2]) - Math.max(r[0], b[0]) > z && Math.min(r[3], b[3]) - Math.max(r[1], b[1]) > z, over = page.info.over;
+    for (let k = s.gl.find(o => !o.o.virtual).o.zo; k < over.length; k++) if (hit(over[k])) return true;
+    return page.segs.some(t => t !== s && hit(boxOf(t)));
+  }
+
   async function open(bytes, onProgress) {
     if (!scratch) await initMetrics();
     const doc = await PDFDocument.load(bytes, { updateMetadata: false });
     const model = { bytes, doc, fonts: new Map(), pages: [], info: {} }, pages = doc.getPages();
     let t = performance.now();
     for (let i = 0; i < pages.length; i++) {
-      const info = { size: pages[i].getWidth() * pages[i].getHeight(), rects: [], covers: [] }; let ctx = null;
+      const info = { size: pages[i].getWidth() * pages[i].getHeight(), rects: [], covers: [], over: [] }; let ctx = null;
       try { ctx = run(model, contentString(doc, pages[i]), pages[i].node.Resources(), ID, 0, info); } catch (e) { info.error = String(e); }
-      const segs = [], walk = c => { segs.push(...c.segs); Object.values(c.forms).forEach(walk); }; if (ctx) walk(ctx);
-      segs.forEach((s, k) => { s.key = i + ':' + k; s.page = i; if (unseen(s, info.covers)) info.under = (info.under || 0) + 1; }); info.covers = null;
+      let segs = []; const walk = c => { segs.push(...c.segs); Object.values(c.forms).forEach(walk); }; if (ctx) walk(ctx);
+      segs.forEach((s, k) => { s.key = i + ':' + k; s.page = i; s.under = unseen(s, info.covers); }); info.covers = null; segs = pair(segs); info.under = segs.filter(s => s.under).length;
       model.pages.push({ ctx, segs, info });
       if (performance.now() - t > 40) { onProgress && onProgress(i + 1, pages.length); await new Promise(r => setTimeout(r)); t = performance.now(); }
     }
@@ -387,7 +406,7 @@ const Engine = (() => {
   // Carica una copia del documento e vi applica righe modificate (edits), testi aggiunti ed evidenziazioni (objs).
   async function apply(model, all, marks) {
     const form = marks.filter(o => o.type === 'field' && o.f.real), objs = marks.filter(o => !form.includes(o));
-    const edits = all.filter(e => !e.seg.scan), scans = model.pages.map((p, i) => p.ocr && (!p.ocr.adopted || all.some(e => e.seg.scan && e.seg.page === i)) ? { i, p, e: all.filter(e => e.seg.scan && e.seg.page === i) } : null).filter(Boolean);
+    const edits = all.filter(e => !e.seg.scan).flatMap(e => [e, ...(e.seg.twins || []).map(seg => { const lay = layout(seg, e.text, e.align); return { ...e, seg, lay: lay.bad ? layout(seg, '') : lay }; })]), scans = model.pages.map((p, i) => p.ocr && (!p.ocr.adopted || all.some(e => e.seg.scan && e.seg.page === i)) ? { i, p, e: all.filter(e => e.seg.scan && e.seg.page === i) } : null).filter(Boolean);
     const doc = await PDFDocument.load(model.bytes, { updateMetadata: false });
     if (form.length) fillForm(doc, form);
     if (!edits.length && !objs.length && !scans.length) return doc;
@@ -644,5 +663,5 @@ const Engine = (() => {
     }
     return { bytes: await doc.save(SAVE), images: changed };
   }
-  return { open, layout, build, split, blank, fromImage, compress, mul, plain: t => norm(t.normalize('NFC')), missing, textSize, fillLayout, FAM, LEAD };
+  return { open, layout, doubtful, boxOf, build, split, blank, fromImage, compress, mul, plain: t => norm(t.normalize('NFC')), missing, textSize, fillLayout, FAM, LEAD };
 })();

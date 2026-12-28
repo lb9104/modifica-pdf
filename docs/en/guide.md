@@ -41,7 +41,7 @@ Saved details are managed by your browser or phone: if it offers nothing, check 
 2. Recognised lines can be edited, searched and highlighted like any other. Check them: some characters may be wrong, especially on blurry scans.
 3. When you change a line, only the words that differ become new text. If the chosen font does not look like the original, change it in the editing box.
 
-In some PDFs the text is already there but hidden under an image: recognition is not needed and the lines can be edited straight away. As with scans, after a change that page becomes an image with the text on top.
+In some PDFs the text is already there but hidden under an image or under drawn letters, as in many flyers: recognition is not needed and the lines can be edited straight away. As with scans, after a change that page becomes an image with the text on top.
 
 Replaced words are removed from the image. Handwriting is usually not recognised. If the document is signed, keep the original: the edited copy is no longer the signed one.
 

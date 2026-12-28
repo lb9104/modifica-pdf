@@ -4,6 +4,10 @@
 
 Le versioni seguono lo schema `maggiore.minore.correzione`. L'editor online le riceve subito tutte. I programmi escono meno spesso: ognuno contiene anche le novità delle versioni precedenti.
 
+## 1.8.1 - 28 dicembre 2026
+
+- **Corretto:** in alcuni volantini e PDF grafici la stessa scritta è presente due volte, una sull'altra. La modifica finiva nell'elenco, ma sulla pagina si vedeva ancora il testo vecchio. Ora cambia ciò che si vede.
+
 ## 1.8.0 - 25 dicembre 2026
 
 - **Strumenti in categorie:** Testo, Moduli, Pagine e Documento. Sul telefono la barra in basso mostra solo queste quattro, e **Testo** ha l'icona dello strumento in uso. Sul computer gli strumenti di Testo restano sempre in vista e **Riconosci testo** passa in Documento.
