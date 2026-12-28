@@ -4,6 +4,11 @@
 
 Versions follow the `major.minor.patch` scheme. The online editor gets all of them right away. The apps come out less often: each one also includes the changes of the versions before it.
 
+## 1.9.0 - 28 December 2026
+
+- **Signature:** in **Forms**, draw your signature with a finger, mouse or pen, or take it from a photo or image: the paper becomes transparent. Then tap where it should go, drag it and resize it. It stays on your device and is remembered only if you ask.
+- **Print:** the new button next to Share prints the document with your changes. Ctrl+P works too.
+
 ## 1.8.1 - 28 December 2026
 
 - **Fixed:** some flyers and graphic PDFs contain the same lettering twice, one copy on top of the other. The edit appeared in the list, but the page still showed the old text. Now what you see changes.

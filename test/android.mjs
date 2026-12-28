@@ -30,6 +30,9 @@ try {
   let focus = ''; for (let i = 0; i < 40 && !/chooser|resolver/i.test(focus); i++) { await new Promise(r => setTimeout(r, 1000)); focus = adb('shell', 'dumpsys window | grep mCurrentFocus'); } assert.match(focus, /chooser|resolver/i);
   writeFileSync('android-condividi.png', await dev.screenshot()); adb('shell', 'input', 'keyevent', 'BACK');
   const id = adb('shell', `run-as ${PKG} ls cache/condivisi`).trim().split(/\s+/).at(-1), sent = execFileSync('adb', ['exec-out', 'run-as', PKG, 'cat', `cache/condivisi/${id}`], { maxBuffer: 1e8 }); assert.match((await texts(p, sent))[0], /31\/01\/2027/);
+  // Stampa: si apre la finestra di stampa del sistema.
+  await p.evaluate(() => document.querySelector('#print').click()); focus = ''; for (let i = 0; i < 40 && !/printspooler/i.test(focus); i++) { await new Promise(r => setTimeout(r, 1000)); focus = adb('shell', 'dumpsys window | grep mCurrentFocus'); } assert.match(focus, /printspooler/i);
+  writeFileSync('android-stampa.png', await dev.screenshot()); adb('shell', 'input', 'keyevent', 'BACK'); await new Promise(r => setTimeout(r, 1500));
   assert.deepEqual(errors, []);
   adb('logcat', '-c'); await p.evaluate(() => { document.querySelector('#info').click(); document.querySelector('#upd').click(); }); let log = '';
   for (let i = 0; i < 20 && !/START .*VIEW.*lb9104\.github\.io/.test(log); i++) { await new Promise(r => setTimeout(r, 500)); log = adb('logcat', '-d', '-s', 'ActivityTaskManager'); } assert.match(log, /START .*VIEW.*lb9104\.github\.io/);

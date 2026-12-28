@@ -55,9 +55,10 @@ The first time, your system may ask you to confirm, because the apps do not have
 | **Text** | Rewrites a line with one click, keeping the PDF's font when possible. Adds new text. Finds and replaces across all pages. |
 | **Scans** | Recognises Italian and English text and lets you edit it, removing the old words from the image. |
 | **Forms** | Detects form fields and blank spaces, even on scans, and fills them in one after another. |
+| **Signature** | Drawn with a finger or taken from a photo, placed where you need it, moved and resized. |
 | **Highlights** | Five colours, saved as standard PDF annotations. |
 | **Pages** | Rotates, moves, deletes; adds PDFs, images and blank pages. |
-| **Document** | Compresses with three quality levels and splits into several files. |
+| **Document** | Prints, compresses with three quality levels and splits into several files. |
 | **Control** | List of changes, undo and redo. No file is sent over the network. |
 
 ## Folder structure

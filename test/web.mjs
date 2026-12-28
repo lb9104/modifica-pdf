@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import assert from 'node:assert/strict';
-import { samplePdf, texts, editDates, editScan, assertGone, trickyPdf, checkTricky, formPdf, fillForms, checkForms, coveredPdf, checkCovered, checkEarly, checkOutline, checkTopBar, checkLayout, checkShare, checkMine, checkKinds, checkKeyboard, checkDouble } from './common.mjs';
+import { samplePdf, texts, editDates, editScan, assertGone, trickyPdf, checkTricky, formPdf, fillForms, checkForms, coveredPdf, checkCovered, checkEarly, checkOutline, checkTopBar, checkLayout, checkShare, checkMine, checkKinds, checkKeyboard, checkDouble, checkSign, checkPrint } from './common.mjs';
 import { checkLanguages } from './lingua.mjs';
 import { checkTest } from './prova.mjs';
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
@@ -31,7 +31,7 @@ await Promise.all([[390, 'dark'], [390, 'light'], [1200, 'dark'], [1200, 'light'
 await Promise.all([[390, 800, 'light'], [390, 800, 'dark'], [320, 568, 'light'], [844, 390, 'light'], [1200, 800, 'light'], [1200, 800, 'dark']].map(a => checkLayout(b, home + 'editor/', ...a)));
 await checkKinds(p); await Promise.all([...[390, 1200].map(w => checkMine(b, home + 'editor/', w)), checkKeyboard(b, home + 'editor/', 390, 664, 336), checkKeyboard(b, home + 'editor/', 360, 640, 290)]);
 await Promise.all([['doppio', 390], ['doppio', 1200], ['spezzato', 390], ['curve', 390], ['curve', 1200], ['curve', 390, true], ['figura', 1200], ['filigrana', 390]].map(a => checkDouble(b, home + 'editor/', ...a)));
-await Promise.all([390, 1200].map(w => checkShare(b, home + 'editor/', w)));
+await Promise.all([390, 1200].flatMap(w => [checkShare, checkSign, checkPrint].map(f => f(b, home + 'editor/', w))));
 await Promise.all([checkLanguages(b, home), checkTest(b, home)]);
 srv.close(); srv.closeAllConnections(); await c.setOffline(true); p.on('dialog', d => d.accept()); await p.reload(); await p.click('#info'); await p.click('[data-lic="licenze.txt"]'); await p.waitForFunction(() => /Leptonica/.test(document.querySelector('#lic').textContent)); await p.click('#dinfo .main'); await p.click('#demo'); await p.waitForSelector('.pg .s'); await editScan(p); assert.deepEqual(errors, []);
 await b.close(); console.log('Prova web superata, anche senza rete.');
