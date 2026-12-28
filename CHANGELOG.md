@@ -7,6 +7,7 @@ Le versioni seguono lo schema `maggiore.minore.correzione`. L'editor online le r
 ## 1.8.1 - 28 dicembre 2026
 
 - **Corretto:** in alcuni volantini e PDF grafici la stessa scritta è presente due volte, una sull'altra. La modifica finiva nell'elenco, ma sulla pagina si vedeva ancora il testo vecchio. Ora cambia ciò che si vede.
+- **Corretto:** passando in fretta da una riga all'altra, il riquadro di modifica poteva chiudersi mentre si scriveva.
 
 ## 1.8.0 - 25 dicembre 2026
 

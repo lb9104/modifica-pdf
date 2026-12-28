@@ -295,7 +295,7 @@ function box(x) {
 let framed = null;
 function label(b) { b.el.setAttribute('aria-label', T('Pagina {n}', { n: b.i + 1 })); b.bt.setAttribute('aria-label', T('Vai alla pagina {n}', { n: b.i + 1 })); }
 async function frame(v, order) {
-  if (order === framed && boxes.length === order.length) return () => { if (!ff) closeEd(); }; // le pagine non sono cambiate
+  if (order === framed && boxes.length === order.length) return () => {}; // le pagine non sono cambiate: un riquadro aperto nel frattempo resta aperto, con cio' che vi si sta scrivendo
   const old = new Map(boxes.map(b => [b.id, b])), next = [];
   for (let i = 0; i < order.length; i++) next.push([old.get(order[i].id) || box(order[i]), (await v.getPage(i + 1)).getViewport({ scale: 1 }), order[i]]);
   return () => {

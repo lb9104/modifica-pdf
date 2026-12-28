@@ -7,6 +7,7 @@ Versions follow the `major.minor.patch` scheme. The online editor gets all of th
 ## 1.8.1 - 28 December 2026
 
 - **Fixed:** some flyers and graphic PDFs contain the same lettering twice, one copy on top of the other. The edit appeared in the list, but the page still showed the old text. Now what you see changes.
+- **Fixed:** when moving quickly from one line to the next, the editing box could close while you were typing.
 
 ## 1.8.0 - 25 December 2026
 
