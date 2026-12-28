@@ -104,11 +104,11 @@ const OCR = (() => {
       const [a, b] = await Promise.all(pages.map(async p => { const vp = p.getViewport({ scale, rotation: 0 }), c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height); c.getContext('2d', { willReadFrequently: true }); await p.render({ canvas: c, viewport: vp, annotationMode: pdfjsLib.AnnotationMode.DISABLE }).promise; return { c, vp }; }));
       const out = segs.filter(s => {
         const r = Engine.boxOf(s), p = a.vp.convertToViewportPoint(r[0], r[1]), q = a.vp.convertToViewportPoint(r[2], r[3]), x = Math.max(0, Math.floor(Math.min(p[0], q[0]))), y = Math.max(0, Math.floor(Math.min(p[1], q[1]))), w = Math.min(a.c.width, Math.ceil(Math.max(p[0], q[0]))) - x, h = Math.min(a.c.height, Math.ceil(Math.max(p[1], q[1]))) - y; if (w < 2 || h < 2) return false;
-        const [A, B] = [a, b].map(t => t.c.getContext('2d').getImageData(x, y, w, h).data); const d = new Uint8Array(w * h), all = []; let lo = 255, hi = 0, solid = 0;
-        for (let k = 0, i = 0; i < d.length; i++, k += 4) { d[i] = Math.max(Math.abs(A[k] - B[k]), Math.abs(A[k + 1] - B[k + 1]), Math.abs(A[k + 2] - B[k + 2])); if (d[i] > 24) all.push(d[i]); for (let j = k; j < k + 3; j++) { if (A[j] < lo) lo = A[j]; if (A[j] > hi) hi = A[j]; } }
+        const [A, B] = [a, b].map(t => t.c.getContext('2d').getImageData(x, y, w, h).data); const d = new Uint8Array(w * h), all = [], lo = [255, 255, 255], hi = [0, 0, 0]; let solid = 0;
+        for (let k = 0, i = 0; i < d.length; i++, k += 4) { d[i] = Math.max(Math.abs(A[k] - B[k]), Math.abs(A[k + 1] - B[k + 1]), Math.abs(A[k + 2] - B[k + 2])); if (d[i] > 24) all.push(d[i]); for (let j = 0; j < 3; j++) { if (A[k + j] < lo[j]) lo[j] = A[k + j]; if (A[k + j] > hi[j]) hi[j] = A[k + j]; } }
         // due copie sovrapposte differiscono appena, e solo lungo i bordi: se spariscono zone piene o contrasti netti, la riga si vedeva davvero
         for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; if (d[i] > 24 && [-w - 1, -w, -w + 1, -1, 1, w - 1, w, w + 1].every(o => d[i + o] > 24)) solid++; }
-        all.sort((a, b) => a - b); return solid < w * h * .003 && (!all.length || all[all.length * .95 | 0] < (hi - lo) * .45);
+        all.sort((a, b) => a - b); return solid < w * h * .003 && (!all.length || all[all.length * .75 | 0] < Math.max(...hi.map((v, j) => v - lo[j])) * .65); // misurato: 0,5 al massimo per le righe coperte, 1 per quelle visibili, anche sottili o chiare
       });
       a.c.width = b.c.width = 0; return out;
     } finally { closePdf(other); }

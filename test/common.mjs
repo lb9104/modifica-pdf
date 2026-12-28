@@ -206,7 +206,11 @@ export async function twicePdf(p, kind, turned) {
   if (kind === 'doppio') text(TITLE, 40, 240, 22);
   if (kind === 'spezzato') { text('SCARICA LA', 40, 240, 22); text('NOSTRA APP', 40 + f.widthOfTextAtSize('SCARICA LA ', 22), 240, 22, { color: rgb(0, .44, .749) }); }
   if (kind === 'curve' || kind === 'figura') {
-    const px = await p.evaluate(t => { const c = document.createElement('canvas'), g = c.getContext('2d'), k = 4; c.width = 360 * k; c.height = 40 * k; g.font = `bold ${22 * k}px Helvetica,Arial,"Liberation Sans",sans-serif`; g.fillStyle = '#0070bf'; g.fillText(t, 20 * k, 30 * k); const D = g.getImageData(0, 0, c.width, c.height).data, r = []; for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (D[(y * c.width + x) * 4 + 3] > 127) { let e = x; while (e < c.width && D[(y * c.width + e) * 4 + 3] > 127) e++; r.push([x / k, y / k, (e - x) / k]); x = e; } return { r, png: c.toDataURL().split(',')[1] }; }, TITLE);
+    // le lettere si ricavano dal PDF disegnato, cosi' combaciano con il testo qualunque carattere abbia il sistema
+    const solo = await PDFDocument.create(); solo.addPage([360, 40]).drawText(TITLE, { x: 20, y: 10, size: 22, font: await solo.embedFont(StandardFonts.HelveticaBold) });
+    const px = await p.evaluate(async b64 => { const k = 4, v = await (await openPdf(Uint8Array.from(atob(b64), c => c.charCodeAt(0)))).getPage(1), c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }); c.width = 360 * k; c.height = 40 * k; await v.render({ canvas: c, viewport: v.getViewport({ scale: k }) }).promise; const im = g.getImageData(0, 0, c.width, c.height), D = im.data, r = [];
+      for (let i = 0; i < D.length; i += 4) { D[i + 3] = 255 - D[i]; D[i] = 0; D[i + 1] = 112; D[i + 2] = 191; } g.putImageData(im, 0, 0);
+      for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (D[(y * c.width + x) * 4 + 3] > 127) { let e = x; while (e < c.width && D[(y * c.width + e) * 4 + 3] > 127) e++; r.push([x / k, y / k, (e - x) / k]); x = e; } return { r, png: c.toDataURL().split(',')[1] }; }, Buffer.from(await solo.save()).toString('base64'));
     if (kind === 'figura') a.drawImage(await d.embedPng(Buffer.from(px.png, 'base64')), { x: 20, y: 230, width: 360, height: 40 });
     else raw('q 0 0.44 0.75 rg ' + px.r.map(([x, y, w]) => `${20 + x} ${(270 - y - .25).toFixed(2)} ${w} 0.27 re`).join(' ') + ' f Q');
   }
