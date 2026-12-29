@@ -2,7 +2,7 @@
 
 # Privacy
 
-**I PDF non lasciano il dispositivo.** Vengono letti, modificati e salvati in locale in tutte le versioni. L'unica eccezione la decidi tu: con **Condividi** il file passa all'app che scegli, e da lì valgono le sue regole.
+**I PDF non lasciano il dispositivo.** Vengono letti, modificati e salvati in locale in tutte le versioni. Le uniche eccezioni le decidi tu, con **Stampa** e **Condividi**: condividendo, il file passa all'app che scegli, e da lì valgono le sue regole.
 
 | Versione | Rete |
 | --- | --- |
@@ -13,6 +13,10 @@
 Anche il riconoscimento del testo nelle scansioni avviene sul dispositivo. Sul sito, al primo uso, il browser scarica dal sito stesso il motore e la lingua (circa 7 MB per l'italiano).
 
 Con **Compila con i miei dati** è il browser o il telefono a proporre i dati che ha salvato, secondo le sue regole. L'editor vede solo ciò che finisce nelle caselle, lo scrive nel PDF e non lo invia né lo conserva.
+
+La **firma** resta sul dispositivo. Vale finché l'editor è aperto e viene salvata solo se scegli di ricordarla: chi usa lo stesso dispositivo e lo stesso browser potrebbe allora vederla. Togliendo la spunta viene cancellata.
+
+Con **Stampa** il documento passa alla stampa del sistema: con una stampante in rete o un servizio online valgono le loro regole.
 
 Non ci sono account, pubblicità, statistiche o cookie.
 

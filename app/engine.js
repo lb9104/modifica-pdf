@@ -432,7 +432,7 @@ const Engine = (() => {
       node.set(N('Contents'), cx.register(cx.flateStream(fromBin(r.src)))); node.set(N('Resources'), r.res);
     }
     for (const s of scans) await writeScan(doc, pages[s.i], s.p, s.e);
-    for (const o of objs) ({ hl: highlight, field: fillDrawn })[o.type]?.(doc, pages[o.p], o) ?? (o.type === 'text' && addText(doc, pages[o.p], o));
+    for (const o of objs) await (({ hl: highlight, field: fillDrawn, sign: addSign })[o.type]?.(doc, pages[o.p], o) ?? (o.type === 'text' && addText(doc, pages[o.p], o)));
     return doc;
   }
 
@@ -485,6 +485,11 @@ const Engine = (() => {
       if (!t) return; const v = (FAM[o.font].asc + i * LEAD) * o.size;
       page.drawText(t, { x: o.x + sn * v, y: o.y - cs * v, size: o.size, font, color: PDFLib.rgb(...rgb(o.color)), rotate: PDFLib.radians(o.a) });
     });
+  }
+  // Firma: un'immagine con lo sfondo trasparente. La stessa firma messa piu' volte entra nel file una volta sola.
+  async function addSign(doc, page, o) {
+    const all = doc.__signs ??= new Map(); if (!all.has(o.sig)) all.set(o.sig, await doc.embedPng(o.sig.bytes));
+    page.drawImage(all.get(o.sig), { x: o.x, y: o.y, width: o.w, height: o.h, rotate: PDFLib.radians(o.a) });
   }
   // ---------- campi compilati ----------
   // Disposizione del valore in un campo disegnato: { size, items: [{ u, v, t }] }, con u verso destra e v verso il basso dall'angolo in alto.

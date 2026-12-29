@@ -20,6 +20,8 @@ await p.click('#save'); for (let i = 0; i < 50 && !existsSync(out); i++) await p
 assert.equal(await p.evaluate(() => window.hasChanges()), false);
 assert.deepEqual(await texts(p, readFileSync(out)), ['Scadenza 21/01/2027 pagina 1', 'Scadenza 21/01/2027 pagina 2']);
 await editScan(p); await p.evaluate(() => { document.querySelector('#save').click(); }); await p.waitForFunction(() => !window.hasChanges()); assert.match((await texts(p, readFileSync(out)))[0], /31\/01\/2027/);
+// Stampa: le pagine arrivano alla finestra di sistema, qui sostituita.
+await p.evaluate(() => { window.print = () => { window.printed = [...document.querySelectorAll('#paper img')].map(i => i.naturalWidth); }; }); await p.click('#print'); await p.waitForFunction(() => window.printed); assert.ok((await p.evaluate(() => window.printed)).every(w => w > 1000));
 // Condividi c'e' solo su Mac, dove il file passa al menu di sistema.
 assert.equal(await p.isVisible('#share'), process.platform === 'darwin');
 if (process.platform === 'darwin') {

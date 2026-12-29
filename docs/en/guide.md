@@ -2,7 +2,7 @@
 
 # User guide
 
-[Edit text](#edit-text) · [Add text](#add-text) · [Highlight](#highlight) · [Find and replace](#find-and-replace) · [Forms](#forms) · [Scans](#scans) · [Pages](#pages) · [Compress](#compress) · [Split](#split) · [Language](#language) · [Shortcuts](#shortcuts) · [Limits](#limits)
+[Edit text](#edit-text) · [Add text](#add-text) · [Highlight](#highlight) · [Find and replace](#find-and-replace) · [Forms](#forms) · [Signing](#signing) · [Scans](#scans) · [Pages](#pages) · [Compress](#compress) · [Split](#split) · [Language](#language) · [Shortcuts](#shortcuts) · [Limits](#limits)
 
 Open a PDF by dragging it into the window or with **Choose a file**. The tools are split into **Text**, **Forms**, **Pages** and **Document**. On a computer they are on the left, with the Text tools always visible. On a phone the categories are at the bottom: tap one to see its tools.
 
@@ -35,6 +35,16 @@ Detection also works on scans, but check it: it can miss a space or report one t
 
 Saved details are managed by your browser or phone: if it offers nothing, check that autofill is on in its settings. The editor only sees what ends up in the boxes and does not keep it. The Windows, Mac and Linux apps do not have this feature.
 
+## Signing
+
+1. In **Forms** choose **Signature**. Draw it in the box with a finger, mouse or pen, or switch to **Image** and choose a photo or a JPG, PNG or WebP file.
+2. With **Remove the paper background** only the writing is kept. It works best with a dark signature on light paper.
+3. Press **Use signature** and tap the point on the page where it should go. Drag it to move it and use the dot to resize it. **Add another** places it somewhere else too, **Change** replaces it, **Remove** takes it away.
+
+The signature is kept while the editor is open. With **Remember the signature on this device** you will find it next time; untick the box to delete it. Avoid this on a shared device.
+
+It is a picture of your signature, as if you signed a sheet and scanned it: it is not a certificate-based digital signature. If you need a qualified signature, for example for some contracts or public offices, use your provider's service. The editor does not send documents to other people to sign.
+
 ## Scans
 
 1. In **Document** choose **Recognise text**, then the pages and the language. If the page is turned, straighten it first with Rotate.
@@ -59,9 +69,11 @@ In **Document**, **Compress**: choose the quality, check the size before and aft
 
 In **Document**, **Split**: one file per page, one every few pages, or ranges such as `1-3, 4, 5-8`. Files can be downloaded one by one or as a ZIP.
 
-## Downloading and sharing
+## Downloading, sharing and printing
 
-There are two icons at the top right, active as soon as you change something. The arrow pointing down downloads the PDF. The arrow leaving the box passes it to another app, such as mail or messages, through your device's share window.
+There are three icons at the top right. The arrow pointing down downloads the PDF. The printer prints it with the changes made so far. The arrow leaving the box passes it to another app, such as mail or messages, through your device's share window. Downloading and sharing become active as soon as you change something.
+
+To print, pages are first turned into images, so a long document takes a few seconds. The Android app prints the PDF directly. If pages have different sizes, they are fitted to the size of the first one.
 
 Sharing is not the same as downloading: if you close without downloading, the editor still warns you. If the device or browser cannot share files, the icon is not shown: this is the case in the Windows and Linux apps and in some desktop browsers.
 
@@ -78,6 +90,7 @@ The first time, the language depends on the device's time zone: Italian if it is
 | Ctrl+Z, Ctrl+Y | Undo, redo |
 | Ctrl+F | Find |
 | Ctrl+S | Download the PDF |
+| Ctrl+P | Print |
 | Esc | Close the tool |
 
 On a Mac, use Cmd instead of Ctrl.

@@ -14,6 +14,13 @@ import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.CancellationSignal;
+import android.os.ParcelFileDescriptor;
+import android.print.PageRange;
+import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintDocumentInfo;
+import android.print.PrintManager;
 import android.provider.OpenableColumns;
 import android.util.Base64;
 import android.view.WindowInsets;
@@ -44,6 +51,7 @@ public class MainActivity extends Activity {
     private static final String HOST = "modifica-pdf.app", HOME = "https://" + HOST + "/index.html";
     private static final String UPDATES = "https://lb9104.github.io/modifica-pdf/#scarica";
     private static final int PICK = 1, SAVE = 2;
+    private static final String PRINTED = "stampa.pdf";
     private WebView web;
     private ValueCallback<Uri[]> picking;
     private volatile Uri incoming;
@@ -59,6 +67,7 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
         SharedFile.clean(this);
+        new File(getCacheDir(), PRINTED).delete();
         web = new WebView(this);
         FrameLayout root = new FrameLayout(this);
         root.addView(web);
@@ -83,10 +92,10 @@ public class MainActivity extends Activity {
             @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 if (picking != null) picking.onReceiveValue(null);
                 picking = cb;
-                boolean images = false;
-                for (String t : p.getAcceptTypes()) if (t.contains("image")) images = true;
-                Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(images ? "*/*" : "application/pdf");
-                if (images) i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/pdf", "image/jpeg", "image/png", "image/webp"});
+                boolean images = false, pdf = false;
+                for (String t : p.getAcceptTypes()) { if (t.contains("image")) images = true; if (t.contains("pdf")) pdf = true; }
+                Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(images ? pdf ? "*/*" : "image/*" : "application/pdf");
+                if (images && pdf) i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/pdf", "image/jpeg", "image/png", "image/webp"});
                 i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
                 try { startActivityForResult(i, PICK); } catch (ActivityNotFoundException e) { picking = null; return false; }
                 return true;
@@ -180,6 +189,17 @@ public class MainActivity extends Activity {
                 try { startActivityForResult(i, SAVE); } catch (ActivityNotFoundException e) { saved("errore"); }
             });
         }
+        /** Come end(), ma apre la finestra di stampa del sistema. */
+        @JavascriptInterface public void print() {
+            try { if (stream != null) stream.close(); } catch (IOException e) { failed = true; }
+            File file = new File(getCacheDir(), PRINTED);
+            if (!failed && !out.renameTo(file)) failed = true;
+            runOnUiThread(() -> {
+                PrintManager m = (PrintManager) getSystemService(PRINT_SERVICE);
+                if (failed || m == null) { saved("errore"); return; }
+                try { m.print(saveName, new Printed(file, saveName), null); saved("ok"); } catch (RuntimeException e) { saved("errore"); }
+            });
+        }
         /** Come end(), ma apre la finestra di condivisione: l'altra app riceve il permesso di leggere solo questo file. */
         @JavascriptInterface public void share() {
             try { if (stream != null) stream.close(); } catch (IOException e) { failed = true; }
@@ -194,6 +214,27 @@ public class MainActivity extends Activity {
         }
     }
     private String saveName, saveType;
+
+    /** Consegna al servizio di stampa il PDF cosi' com'e', quindi il testo resta nitido. */
+    private class Printed extends PrintDocumentAdapter {
+        private final File file;
+        private final String name;
+        Printed(File file, String name) { this.file = file; this.name = name; }
+        @Override public void onLayout(PrintAttributes was, PrintAttributes now, CancellationSignal stop, LayoutResultCallback done, Bundle extra) {
+            if (stop.isCanceled()) { done.onLayoutCancelled(); return; }
+            done.onLayoutFinished(new PrintDocumentInfo.Builder(name).setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT).build(), !now.equals(was));
+        }
+        @Override public void onWrite(PageRange[] pages, ParcelFileDescriptor to, CancellationSignal stop, WriteResultCallback done) {
+            new Thread(() -> {
+                try (InputStream in = new FileInputStream(file); OutputStream o = new FileOutputStream(to.getFileDescriptor())) {
+                    byte[] b = new byte[65536];
+                    for (int n; (n = in.read(b)) > 0 && !stop.isCanceled(); ) o.write(b, 0, n);
+                    if (stop.isCanceled()) done.onWriteCancelled(); else done.onWriteFinished(new PageRange[]{PageRange.ALL_PAGES});
+                } catch (IOException e) { done.onWriteFailed(null); }
+            }).start();
+        }
+        @Override public void onFinish() { file.delete(); }
+    }
 
     private void saved(String esito) {
         if (out != null) out.delete();

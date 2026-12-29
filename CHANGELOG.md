@@ -4,6 +4,11 @@
 
 Le versioni seguono lo schema `maggiore.minore.correzione`. L'editor online le riceve subito tutte. I programmi escono meno spesso: ognuno contiene anche le novità delle versioni precedenti.
 
+## 1.9.0 - 28 dicembre 2026
+
+- **Firma:** in **Moduli** disegni la firma con il dito, il mouse o la penna, oppure la prendi da una foto o da un'immagine: il foglio diventa trasparente. Poi tocchi dove metterla, la trascini e la ridimensioni. Resta sul dispositivo, e viene ricordata solo se lo chiedi.
+- **Stampa:** il pulsante nuovo, vicino a Condividi, stampa il documento con le modifiche. Funziona anche Ctrl+P.
+
 ## 1.8.1 - 28 dicembre 2026
 
 - **Corretto:** in alcuni volantini e PDF grafici la stessa scritta è presente due volte, una sull'altra. La modifica finiva nell'elenco, ma sulla pagina si vedeva ancora il testo vecchio. Ora cambia ciò che si vede.
